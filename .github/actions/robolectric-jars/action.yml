@@ -1,0 +1,100 @@
+name: Robolectric android-all jars
+description: Restore or save the android-all jars Robolectric downloads from Maven Central at test time
+inputs:
+  mode:
+    description: restore before the unit tests, save after them
+    required: true
+  group:
+    description: Jobs in the same group share cached jars
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Resolve Robolectric version
+      id: version
+      shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+        GROUP: ${{ inputs.group }}
+      run: |
+        set -euo pipefail
+        case "$MODE" in
+          restore | save) ;;
+          *)
+            echo "::error::Unknown mode '$MODE', expected restore or save"
+            exit 1
+            ;;
+        esac
+        robolectric_version() {
+          sed -n 's/.*"org\.robolectric:robolectric:\([^"]*\)".*/\1/p' "$1" | head -n 1
+        }
+        manager=$(robolectric_version manager/build.gradle.kts)
+        server=$(robolectric_version server/build.gradle.kts)
+        if [ -z "$manager" ] || [ -z "$server" ]; then
+          echo "::error::No org.robolectric:robolectric version in manager/build.gradle.kts ('$manager') or server/build.gradle.kts ('$server')"
+          exit 1
+        fi
+        if [ "$manager" != "$server" ]; then
+          echo "::error::manager uses Robolectric $manager but server uses $server, so one cache entry cannot hold both"
+          exit 1
+        fi
+        echo "Robolectric $manager"
+        echo "prefix=$RUNNER_OS-robolectric-$GROUP-$manager-" >> "$GITHUB_OUTPUT"
+    - name: Restore cached jars
+      if: inputs.mode == 'restore'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 #v6.1.0
+      with:
+        path: |
+          ~/.m2/repository/org/robolectric/android-all-instrumented
+          ~/.m2/repository/org/robolectric/android-all
+        key: ${{ steps.version.outputs.prefix }}${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: ${{ steps.version.outputs.prefix }}
+    # Robolectric uses a jar present in the local repository without checking it, so a truncated or
+    # corrupt jar would fail every later run. Drop each jar whose .sha512 is missing or disagrees.
+    - name: Drop jars failing their SHA-512
+      shell: bash
+      run: |
+        set -euo pipefail
+        dirs=("$HOME/.m2/repository/org/robolectric/android-all-instrumented" "$HOME/.m2/repository/org/robolectric/android-all")
+        mkdir -p "${dirs[@]}"
+        while IFS= read -r -d '' jar; do
+          expected=
+          if [ -f "$jar.sha512" ]; then
+            expected=$(tr -d '[:space:]' < "$jar.sha512")
+          fi
+          actual=$(sha512sum < "$jar" | cut -d' ' -f1)
+          if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
+            echo "Removing $jar (SHA-512 missing or mismatched)"
+            rm -f "$jar" "$jar.sha512"
+          fi
+        done < <(find "${dirs[@]}" -name '*.jar' -type f -print0)
+    # Composite bash steps run with -eo pipefail, so the listing steps create the directories first:
+    # find on a missing directory would fail them.
+    - name: List restored jars
+      if: inputs.mode == 'restore'
+      shell: bash
+      run: |
+        dirs=("$HOME/.m2/repository/org/robolectric/android-all-instrumented" "$HOME/.m2/repository/org/robolectric/android-all")
+        mkdir -p "${dirs[@]}"
+        find "${dirs[@]}" -name '*.jar' | LC_ALL=C sort > "$RUNNER_TEMP/robolectric-jars-restored.txt"
+        echo "Restored $(wc -l < "$RUNNER_TEMP/robolectric-jars-restored.txt") jars"
+    - name: Count new jars
+      id: new-jars
+      if: inputs.mode == 'save'
+      shell: bash
+      run: |
+        dirs=("$HOME/.m2/repository/org/robolectric/android-all-instrumented" "$HOME/.m2/repository/org/robolectric/android-all")
+        mkdir -p "${dirs[@]}"
+        touch "$RUNNER_TEMP/robolectric-jars-restored.txt"
+        find "${dirs[@]}" -name '*.jar' | LC_ALL=C sort > "$RUNNER_TEMP/robolectric-jars-now.txt"
+        added=$(LC_ALL=C comm -13 "$RUNNER_TEMP/robolectric-jars-restored.txt" "$RUNNER_TEMP/robolectric-jars-now.txt" | wc -l)
+        echo "$added new jars"
+        echo "added=$added" >> "$GITHUB_OUTPUT"
+    - name: Save jars
+      if: inputs.mode == 'save' && steps.new-jars.outputs.added != '0'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 #v6.1.0
+      with:
+        path: |
+          ~/.m2/repository/org/robolectric/android-all-instrumented
+          ~/.m2/repository/org/robolectric/android-all
+        key: ${{ steps.version.outputs.prefix }}${{ github.run_id }}-${{ github.run_attempt }}
