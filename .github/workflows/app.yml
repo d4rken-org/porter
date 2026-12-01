@@ -66,8 +66,20 @@ jobs:
           sudo apt-get update && sudo apt-get install -y bats shellcheck
           shellcheck tools/release/bump.sh
           bats tools/release/bump.bats
+      - name: Restore Robolectric android-all jars
+        id: robolectric-jars
+        uses: ./.github/actions/robolectric-jars
+        with:
+          mode: restore
+          group: unit
       - name: Unit tests
         run: ./gradlew :manager:testFossDebugUnitTest :manager:testGplayDebugUnitTest :server:testDebugUnitTest
+      - name: Save new Robolectric android-all jars
+        if: ${{ !cancelled() && steps.robolectric-jars.outcome == 'success' }}
+        uses: ./.github/actions/robolectric-jars
+        with:
+          mode: save
+          group: unit
       - name: Upload unit test reports
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f #v6.0.0
