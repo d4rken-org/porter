@@ -225,9 +225,24 @@ private suspend fun <C : Closeable> checkShizukuServer(
     connect: suspend (Int, Boolean) -> C,
     command: (C, String, (ByteArray) -> Unit) -> Unit,
 ): ShizukuServer {
+    val client = try {
+        connect(port, true)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: AdbPairingRequiredException) {
+        throw e
+    } catch (e: Exception) {
+        LOGGER.w(e, "Shizuku server check failed")
+        return ShizukuServer.UNKNOWN
+    }
+    return readShizukuServer(client, command)
+}
+
+/** Runs [SHIZUKU_CHECK_COMMAND] on [client] and closes it; a failed command is [ShizukuServer.UNKNOWN]. */
+internal fun <C : Closeable> readShizukuServer(client: C, command: (C, String, (ByteArray) -> Unit) -> Unit): ShizukuServer {
     val output = ByteArrayOutputStream()
     try {
-        connect(port, true).use { command(it, SHIZUKU_CHECK_COMMAND) { bytes -> output.write(bytes) } }
+        client.use { command(it, SHIZUKU_CHECK_COMMAND) { bytes -> output.write(bytes) } }
     } catch (e: CancellationException) {
         throw e
     } catch (e: AdbPairingRequiredException) {
