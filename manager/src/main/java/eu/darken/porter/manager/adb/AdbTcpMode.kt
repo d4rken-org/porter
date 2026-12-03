@@ -1,13 +1,20 @@
 package eu.darken.porter.manager.adb
 
+import android.content.Context
+import android.widget.Toast
 import java.io.Closeable
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import eu.darken.porter.manager.PorterSettings
+import eu.darken.porter.manager.R
 import eu.darken.porter.manager.receiver.PorterReceiverStarter
 import eu.darken.porter.manager.service.ServiceStatusRepository
 import eu.darken.porter.manager.utils.EnvironmentUtils
@@ -28,6 +35,28 @@ internal sealed interface AdbTcpClose {
 }
 
 internal object AdbTcpMode {
+
+    /** Not tied to a screen: leaving one between stopping Porter and closing the port would leave both undone. */
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    private val closing = AtomicBoolean(false)
+
+    /** Closes the port and reports the result in a toast. Ignored while a close is still running. */
+    fun closeInBackground(context: Context) {
+        if (!closing.compareAndSet(false, true)) return
+        val appContext = context.applicationContext
+        scope.launch {
+            try {
+                val result = close()
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(appContext, adbTcpCloseMessage(appContext, result), Toast.LENGTH_LONG).show()
+                }
+            } finally {
+                closing.set(false)
+            }
+        }
+    }
+
     suspend fun close(): AdbTcpClose = withContext(Dispatchers.IO) {
         var key: AdbKey? = null
         closeAdbTcpPort(
@@ -50,6 +79,29 @@ internal object AdbTcpMode {
             command = { client, cmd, listener -> client.command(cmd, listener) },
         )
     }
+}
+
+private fun adbTcpCloseMessage(context: Context, result: AdbTcpClose): String = when (result) {
+    AdbTcpClose.NotOpen -> context.getString(R.string.settings_adb_tcp_mode_close_not_open)
+    is AdbTcpClose.Closed -> context.getString(R.string.settings_adb_tcp_mode_closed, result.port)
+    is AdbTcpClose.Skipped -> context.getString(
+        if (result.shizuku == ShizukuServer.RUNNING) R.string.settings_adb_tcp_mode_close_shizuku_running
+        else R.string.settings_adb_tcp_mode_close_shizuku_unknown,
+        result.port,
+    )
+    is AdbTcpClose.Failed -> context.getString(
+        R.string.settings_adb_tcp_mode_close_failed,
+        result.port,
+        context.getString(
+            when (result.reason) {
+                AdbTcpClose.Reason.KEY -> R.string.settings_adb_tcp_mode_close_failed_key
+                AdbTcpClose.Reason.CONNECT -> R.string.settings_adb_tcp_mode_close_failed_connect
+                AdbTcpClose.Reason.PORTER_STILL_RUNNING -> R.string.settings_adb_tcp_mode_close_failed_porter
+                AdbTcpClose.Reason.STILL_ON_TCP -> R.string.settings_adb_tcp_mode_close_failed_still_tcp
+                AdbTcpClose.Reason.ERROR -> R.string.settings_adb_tcp_mode_close_failed_error
+            }
+        ),
+    )
 }
 
 internal const val PORTER_STOP_WAIT_MS = 10_000L

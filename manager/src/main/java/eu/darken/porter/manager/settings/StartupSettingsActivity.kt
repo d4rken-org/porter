@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.porter.manager.BuildConfig
 import eu.darken.porter.manager.R
 import eu.darken.porter.manager.PorterSettings
+import eu.darken.porter.manager.adb.AdbTcpMode
 import eu.darken.porter.manager.receiver.NotifCancelReceiver
 import eu.darken.porter.manager.receiver.PorterReceiverStarter
 import eu.darken.porter.manager.ui.*
@@ -114,7 +115,7 @@ class StartupSettingsActivity : ComposeActivity() {
                     title = { Text(stringResource(R.string.settings_adb_tcp_mode_close_title, port)) },
                     text = { Text(stringResource(R.string.settings_adb_tcp_mode_close_message)) },
                     confirmButton = {
-                        TextButton(onClick = { dismiss(); model.closeAdbTcpPort() }) {
+                        TextButton(onClick = { dismiss(); AdbTcpMode.closeInBackground(this@StartupSettingsActivity) }) {
                             Text(stringResource(R.string.settings_adb_tcp_mode_close_confirm))
                         }
                     },

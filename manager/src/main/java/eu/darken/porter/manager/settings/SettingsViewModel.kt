@@ -3,14 +3,12 @@ package eu.darken.porter.manager.settings
 import android.app.Application
 import android.content.Context
 import android.os.Build
-import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,10 +16,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import eu.darken.porter.manager.NotificationChannels
 import eu.darken.porter.manager.PorterSettings
-import eu.darken.porter.manager.R
-import eu.darken.porter.manager.adb.AdbTcpClose
-import eu.darken.porter.manager.adb.AdbTcpMode
-import eu.darken.porter.manager.adb.ShizukuServer
 import eu.darken.porter.manager.utils.EnvironmentUtils
 import eu.darken.porter.manager.utils.NotificationAlerts
 import eu.darken.porter.manager.utils.SettingsHelper
@@ -77,18 +71,6 @@ class SettingsViewModel @JvmOverloads constructor(
     }
 
     fun show(value: String?) { savedState["dialog"] = value }
-
-    private var closingAdbTcp: Job? = null
-
-    /** Here rather than in the activity so a rotation does not cut it off between stopping Porter and closing the port. */
-    fun closeAdbTcpPort() {
-        if (closingAdbTcp?.isActive == true) return
-        closingAdbTcp = viewModelScope.launch {
-            val result = AdbTcpMode.close()
-            val context = getApplication<Application>()
-            Toast.makeText(context, adbTcpCloseMessage(context, result), Toast.LENGTH_LONG).show()
-        }
-    }
 
     fun setAutoUpdateService(enabled: Boolean) {
         if (eu.darken.porter.manager.utils.UserHandleCompat.myUserId() != 0) return
@@ -185,27 +167,4 @@ class SettingsViewModel @JvmOverloads constructor(
             }
         }
     }
-}
-
-private fun adbTcpCloseMessage(context: Context, result: AdbTcpClose): String = when (result) {
-    AdbTcpClose.NotOpen -> context.getString(R.string.settings_adb_tcp_mode_close_not_open)
-    is AdbTcpClose.Closed -> context.getString(R.string.settings_adb_tcp_mode_closed, result.port)
-    is AdbTcpClose.Skipped -> context.getString(
-        if (result.shizuku == ShizukuServer.RUNNING) R.string.settings_adb_tcp_mode_close_shizuku_running
-        else R.string.settings_adb_tcp_mode_close_shizuku_unknown,
-        result.port,
-    )
-    is AdbTcpClose.Failed -> context.getString(
-        R.string.settings_adb_tcp_mode_close_failed,
-        result.port,
-        context.getString(
-            when (result.reason) {
-                AdbTcpClose.Reason.KEY -> R.string.settings_adb_tcp_mode_close_failed_key
-                AdbTcpClose.Reason.CONNECT -> R.string.settings_adb_tcp_mode_close_failed_connect
-                AdbTcpClose.Reason.PORTER_STILL_RUNNING -> R.string.settings_adb_tcp_mode_close_failed_porter
-                AdbTcpClose.Reason.STILL_ON_TCP -> R.string.settings_adb_tcp_mode_close_failed_still_tcp
-                AdbTcpClose.Reason.ERROR -> R.string.settings_adb_tcp_mode_close_failed_error
-            }
-        ),
-    )
 }
