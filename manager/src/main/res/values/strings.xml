@@ -112,6 +112,11 @@
     <string name="settings_watchdog_summary">Automatically restart Porter if it crashes</string>
     <string name="settings_wireless_debugging_off">Turn off wireless debugging</string>
     <string name="settings_wireless_debugging_off_summary">After Porter starts through wireless debugging, turn it off. This disconnects computers and apps using it, and Android may ask to allow the network again at the next start, including automatic ones.</string>
+    <string name="settings_adb_tcp_mode">Keep ADB on TCP until reboot</string>
+    <string name="settings_adb_tcp_mode_summary">After a wireless debugging start, switch ADB to TCP port %1$d so Porter can restart without Wi-Fi. Restarts ADB and disconnects other ADB users. ADB stays open on the network, unencrypted, until reboot.</string>
+    <string name="settings_adb_tcp_mode_enable_title">Keep ADB on TCP?</string>
+    <string name="settings_adb_tcp_mode_enable_message">Until the device reboots, ADB accepts connections on port %1$d from every network the device joins, without encryption. Unknown computers still need you to allow them. Only enable this on networks you trust.</string>
+    <string name="settings_adb_tcp_mode_enable_confirm">Enable</string>
     <string name="settings_restart_dialog_title">Restart Required</string>
     <string name="settings_restart_dialog_message">Porter needs to restart in order to apply this setting.</string>
     <string name="settings_tcp_port">TCP port</string>

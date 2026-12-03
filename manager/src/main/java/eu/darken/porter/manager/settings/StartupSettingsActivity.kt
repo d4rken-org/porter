@@ -66,6 +66,9 @@ class StartupSettingsActivity : ComposeActivity() {
                 autoUpdateServiceEnabled = UserHandleCompat.myUserId() == 0,
                 showWirelessDebuggingOff = EnvironmentUtils.isTlsSupported(),
                 wirelessDebuggingOff = values[PorterSettings.Keys.KEY_WIRELESS_DEBUGGING_OFF] as? Boolean ?: false,
+                showAdbTcpMode = EnvironmentUtils.isTlsSupported(),
+                adbTcpMode = values[PorterSettings.Keys.KEY_ADB_TCP_MODE] as? Boolean ?: false,
+                adbTcpModeSummary = stringResource(R.string.settings_adb_tcp_mode_summary, PorterSettings.ADB_TCP_MODE_PORT),
                 showPairingMethod = !EnvironmentUtils.isTelevision() && Build.VERSION.SDK_INT >= 30,
                 pairingMethodLabel = pairings[if (values[PorterSettings.Keys.KEY_LEGACY_PAIRING] == true) 1 else 0],
                 showTcpPort = showTcpPort,
@@ -80,6 +83,7 @@ class StartupSettingsActivity : ComposeActivity() {
                 onWatchdogChange = { model.toggle(PorterSettings.Keys.KEY_WATCHDOG, it) },
                 onAutoUpdateServiceChange = { model.setAutoUpdateService(it) },
                 onWirelessDebuggingOffChange = { PorterSettings.setWirelessDebuggingOff(it) },
+                onAdbTcpModeChange = { if (it) model.show("adb_tcp_mode") else PorterSettings.setAdbTcpMode(false) },
                 onPairingMethod = { model.show("pairing") },
                 onTcpPort = { model.show("tcp") },
                 onBatteryOptimization = {
@@ -94,6 +98,9 @@ class StartupSettingsActivity : ComposeActivity() {
                 if (values[PorterSettings.Keys.KEY_LEGACY_PAIRING] == true) 1 else 0, dismiss) {
                 preferences.edit().putBoolean(PorterSettings.Keys.KEY_LEGACY_PAIRING, it == 1).apply(); model.show(null)
             }
+            "adb_tcp_mode" -> MessageDialog(stringResource(R.string.settings_adb_tcp_mode_enable_title),
+                stringResource(R.string.settings_adb_tcp_mode_enable_message, PorterSettings.ADB_TCP_MODE_PORT), dismiss,
+                stringResource(R.string.settings_adb_tcp_mode_enable_confirm), onConfirm = { PorterSettings.setAdbTcpMode(true); dismiss() })
             "boot_warning" -> MessageDialog(stringResource(android.R.string.dialog_alert_title), stringResource(R.string.settings_start_on_boot_bug),
                 model::cancelToggle, onConfirm = { model.checkBattery() })
             "battery" -> MessageDialog(stringResource(R.string.settings_title), batteryMessage(),
