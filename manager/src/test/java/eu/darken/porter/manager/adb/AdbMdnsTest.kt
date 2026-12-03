@@ -22,10 +22,10 @@ class AdbMdnsTest {
     private val nsd = shadowOf(context.getSystemService(NsdManager::class.java))
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
-    private fun await(check: () -> Boolean) {
+    private fun await(message: String = "Callback did not arrive", check: () -> Boolean) {
         val deadline = System.nanoTime() + 3_000_000_000L
         while (!check() && System.nanoTime() < deadline) { idle(); Thread.sleep(10) }
-        assertTrue("Callback did not arrive", check())
+        assertTrue(message, check())
     }
 
     private fun entries(prefix: String, listener: String? = null) = ShadowLog.getLogsForTag(AdbMdns.TAG)
@@ -45,8 +45,9 @@ class AdbMdnsTest {
         port: Int,
         host: InetAddress? = InetAddress.getLoopbackAddress(),
         type: String = AdbMdns.TLS_CONNECT,
+        name: String = SERVICE_NAME,
     ) = NsdServiceInfo().apply {
-        serviceName = SERVICE_NAME
+        serviceName = name
         serviceType = type
         if (host != null) this.host = host
         this.port = port
@@ -421,6 +422,33 @@ class AdbMdnsTest {
         mdns.stop()
     }
 
+    @Test fun aConcurrentResolveRejectionDoesNotDropTheLiveService() {
+        val results = mutableListOf<Pair<String, Int>>()
+        val (mdns, listener) = discover(AdbMdns.TLS_CONNECT, results)
+        ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { socket ->
+            val stale = service(5555, InetAddress.getByName("192.0.2.1"), name = STALE_NAME)
+            val live = service(socket.localPort, name = LIVE_NAME)
+            listener.onServiceFound(stale)
+            listener.onServiceFound(live)
+            idle()
+            val handled = nsd.getResolveListeners(live).orEmpty().toMutableSet()
+            handled.forEach { it.onResolveFailed(live, NsdManager.FAILURE_ALREADY_ACTIVE) }
+            idle()
+            nsd.getResolveListeners(stale)!!.single().onServiceResolved(stale)
+            await { entries("Resolve outcome:").isNotEmpty() }
+            assertEquals("no-interface", entries("Resolve outcome:").first().field("result"))
+            await("live service was dropped after a concurrent resolve was rejected (FAILURE_ALREADY_ACTIVE) and never resolved again") {
+                nsd.getResolveListeners(live).orEmpty().filter { it !in handled }.forEach {
+                    handled += it
+                    it.onServiceResolved(live)
+                }
+                results.isNotEmpty()
+            }
+            assertEquals(listOf("127.0.0.1" to socket.localPort), results)
+        }
+        mdns.stop()
+    }
+
     @Test fun instancesOnOneContextShareTheClientButNotTheListener() {
         val (pairing, pairingListener) = discover(AdbMdns.TLS_PAIRING, mutableListOf())
         val (connect, _) = discover(AdbMdns.TLS_CONNECT, mutableListOf())
@@ -483,5 +511,7 @@ class AdbMdnsTest {
     private companion object {
         const val SERIAL = "R5CT1234567"
         const val SERVICE_NAME = "adb-$SERIAL-Xy12ab"
+        const val STALE_NAME = "adb-STALE0000001-Ab12cd"
+        const val LIVE_NAME = "adb-LIVE00000002-Cd34ef"
     }
 }
