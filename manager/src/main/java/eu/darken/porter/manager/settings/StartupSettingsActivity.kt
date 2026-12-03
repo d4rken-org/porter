@@ -83,7 +83,13 @@ class StartupSettingsActivity : ComposeActivity() {
                 onWatchdogChange = { model.toggle(PorterSettings.Keys.KEY_WATCHDOG, it) },
                 onAutoUpdateServiceChange = { model.setAutoUpdateService(it) },
                 onWirelessDebuggingOffChange = { PorterSettings.setWirelessDebuggingOff(it) },
-                onAdbTcpModeChange = { if (it) model.show("adb_tcp_mode") else PorterSettings.setAdbTcpMode(false) },
+                onAdbTcpModeChange = {
+                    if (it) model.show("adb_tcp_mode")
+                    else {
+                        PorterSettings.setAdbTcpMode(false)
+                        if (EnvironmentUtils.getAdbTcpPort() > 0) model.show("adb_tcp_close")
+                    }
+                },
                 onPairingMethod = { model.show("pairing") },
                 onTcpPort = { model.show("tcp") },
                 onBatteryOptimization = {
@@ -101,6 +107,22 @@ class StartupSettingsActivity : ComposeActivity() {
             "adb_tcp_mode" -> MessageDialog(stringResource(R.string.settings_adb_tcp_mode_enable_title),
                 stringResource(R.string.settings_adb_tcp_mode_enable_message, PorterSettings.ADB_TCP_MODE_PORT), dismiss,
                 stringResource(R.string.settings_adb_tcp_mode_enable_confirm), onConfirm = { PorterSettings.setAdbTcpMode(true); dismiss() })
+            "adb_tcp_close" -> {
+                val port = remember { EnvironmentUtils.getAdbTcpPort() }
+                AlertDialog(
+                    onDismissRequest = dismiss,
+                    title = { Text(stringResource(R.string.settings_adb_tcp_mode_close_title, port)) },
+                    text = { Text(stringResource(R.string.settings_adb_tcp_mode_close_message)) },
+                    confirmButton = {
+                        TextButton(onClick = { dismiss(); model.closeAdbTcpPort() }) {
+                            Text(stringResource(R.string.settings_adb_tcp_mode_close_confirm))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = dismiss) { Text(stringResource(R.string.settings_adb_tcp_mode_close_keep)) }
+                    },
+                )
+            }
             "boot_warning" -> MessageDialog(stringResource(android.R.string.dialog_alert_title), stringResource(R.string.settings_start_on_boot_bug),
                 model::cancelToggle, onConfirm = { model.checkBattery() })
             "battery" -> MessageDialog(stringResource(R.string.settings_title), batteryMessage(),
