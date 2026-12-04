@@ -122,6 +122,7 @@
     <string name="settings_adb_tcp_mode_close_keep">Keep open</string>
     <string name="settings_adb_tcp_mode_close_confirm">Close now</string>
     <string name="settings_adb_tcp_mode_closed">Port %1$d closed</string>
+    <string name="settings_adb_tcp_mode_closed_stopped">Port %1$d closed, also stopped: %2$s</string>
     <string name="settings_adb_tcp_mode_close_not_open">ADB is no longer on TCP</string>
     <string name="settings_adb_tcp_mode_close_shizuku_running">Port %1$d stays open until reboot: the Shizuku service is running</string>
     <string name="settings_adb_tcp_mode_close_shizuku_unknown">Port %1$d stays open until reboot: could not check for the Shizuku service</string>
@@ -131,6 +132,8 @@
     <string name="settings_adb_tcp_mode_close_failed_porter">Porter did not stop</string>
     <string name="settings_adb_tcp_mode_close_failed_still_tcp">ADB did not switch back</string>
     <string name="settings_adb_tcp_mode_close_failed_error">unexpected error</string>
+    <string name="adb_tcp_mode_stopped_title">ADB switched to TCP</string>
+    <string name="adb_tcp_mode_stopped_text">This stopped: %1$s</string>
     <string name="settings_restart_dialog_title">Restart Required</string>
     <string name="settings_restart_dialog_message">Porter needs to restart in order to apply this setting.</string>
     <string name="settings_tcp_port">TCP port</string>

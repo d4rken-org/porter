@@ -90,9 +90,10 @@ private const val TLS_REDISCOVERY_TIMEOUT_MS = 15_000L
  *
  * With [PorterSettings.adbTcpMode] on, a start over wireless debugging first switches adbd to TCP
  * on [PorterSettings.ADB_TCP_MODE_PORT] and starts over that. The switch restarts adbd, and init
- * kills everything started over it, so it has to come before the start, and it is skipped unless
- * the original Shizuku server is known not to run. A switch that does not take falls back to
- * wireless debugging.
+ * kills adbd's process group, so it has to come before the start. It is skipped unless the group
+ * could be read and holds no original Shizuku server, and what else it stops is noted, for a
+ * background start ([log] null) through [notifyStopped]. A switch that does not take falls back
+ * to wireless debugging.
  */
 internal suspend fun <C : Closeable> runStarterOverAdb(
     context: Context,
@@ -107,6 +108,7 @@ internal suspend fun <C : Closeable> runStarterOverAdb(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) discoverTlsConnectPort(context, it) else null
     },
     pause: suspend (Long) -> Unit = { delay(it) },
+    notifyStopped: (names: List<String>) -> Unit = { showAdbTcpModeStoppedNotification(context, it) },
 ) {
     suspend fun connectLogged(p: Int, tls: Boolean): C {
         log?.invoke("Connecting on port $p...")
@@ -125,24 +127,25 @@ internal suspend fun <C : Closeable> runStarterOverAdb(
         return
     }
 
-    val shizuku = checkShizukuServer(port, connect, command)
-    if (shizuku != ShizukuServer.ABSENT) {
-        val reason = when (shizuku) {
-            ShizukuServer.RUNNING -> "the Shizuku service is running"
-            else -> "could not check for the Shizuku service"
-        }
+    val group = checkAdbGroup(port, connect, command)
+    if (group !is AdbGroup.Known || group.shizuku) {
+        val reason = if (group is AdbGroup.Known) "the Shizuku service started over ADB is running"
+        else "could not check what runs over ADB"
         note("Not switching ADB to TCP: $reason")
         runStarter(connectLogged(port, true))
         return
     }
 
     val tcpPort = PorterSettings.ADB_TCP_MODE_PORT
-    note("Switching ADB to TCP port $tcpPort...")
+    val others = group.others
+    if (others.isEmpty()) note("Switching ADB to TCP port $tcpPort...")
+    else note("Switching ADB to TCP port $tcpPort stops: ${others.joinToString(", ") { "${it.name} (pid ${it.pid})" }}")
     if (!sendTcpip(port, tcpPort, connect, command)) {
         note("Could not switch ADB to TCP, starting over wireless debugging")
         runStarter(connectLogged(port, true))
         return
     }
+    if (log == null && others.isNotEmpty()) notifyStopped(others.map { it.name }.distinct())
 
     var waited = 0L
     while (readTcpPort() != tcpPort) {
@@ -215,16 +218,31 @@ private suspend fun <C : Closeable> sendTcpip(
     return true
 }
 
-internal enum class ShizukuServer { RUNNING, ABSENT, UNKNOWN }
+internal data class AdbProcess(val pid: Int, val name: String)
 
-internal const val SHIZUKU_CHECK_MARKER = "porter-shizuku-check"
-internal const val SHIZUKU_CHECK_COMMAND = "shell:pidof shizuku_server; echo $SHIZUKU_CHECK_MARKER:\$?"
+internal sealed interface AdbGroup {
+    data object Unknown : AdbGroup
 
-private suspend fun <C : Closeable> checkShizukuServer(
+    /** [shizuku]: an original Shizuku server started over ADB is in the group. [others]: everything else the switch would stop. */
+    data class Known(val shizuku: Boolean, val others: List<AdbProcess>) : AdbGroup
+}
+
+private const val GROUP_HEADER = "porter-group:"
+private const val GROUP_PROC = "porter-group-proc:"
+private const val GROUP_END = "porter-group-end"
+
+/**
+ * Lists adbd's process group: every process with a cgroup line ending in `/pid_<adbd pid>`, as
+ * pid, parent pid and the first word of its command line.
+ */
+internal const val ADB_GROUP_CHECK_COMMAND =
+    """shell:a=$(pidof adbd); echo "porter-group:$$:${'$'}a"; for f in $(grep -l "/pid_${'$'}a\$" /proc/[0-9]*/cgroup 2>/dev/null); do p=${'$'}{f#/proc/}; p=${'$'}{p%/cgroup}; pp=; while read -r k v; do [ "${'$'}k" = PPid: ] && pp=${'$'}v; done 2>/dev/null </proc/${'$'}p/status; n=$(tr '\0' '\n' 2>/dev/null </proc/${'$'}p/cmdline | head -n 1); echo "porter-group-proc:${'$'}p:${'$'}pp:${'$'}n"; done; echo porter-group-end"""
+
+private suspend fun <C : Closeable> checkAdbGroup(
     port: Int,
     connect: suspend (Int, Boolean) -> C,
     command: (C, String, (ByteArray) -> Unit) -> Unit,
-): ShizukuServer {
+): AdbGroup {
     val client = try {
         connect(port, true)
     } catch (e: CancellationException) {
@@ -232,50 +250,72 @@ private suspend fun <C : Closeable> checkShizukuServer(
     } catch (e: AdbPairingRequiredException) {
         throw e
     } catch (e: Exception) {
-        LOGGER.w(e, "Shizuku server check failed")
-        return ShizukuServer.UNKNOWN
+        LOGGER.w(e, "ADB process group check failed")
+        return AdbGroup.Unknown
     }
-    return readShizukuServer(client, command)
+    return readAdbGroup(client, command)
 }
 
-/** Runs [SHIZUKU_CHECK_COMMAND] on [client] and closes it; a failed command is [ShizukuServer.UNKNOWN]. */
-internal fun <C : Closeable> readShizukuServer(client: C, command: (C, String, (ByteArray) -> Unit) -> Unit): ShizukuServer {
+/** Runs [ADB_GROUP_CHECK_COMMAND] on [client] and closes it; a failed command is [AdbGroup.Unknown]. */
+internal fun <C : Closeable> readAdbGroup(client: C, command: (C, String, (ByteArray) -> Unit) -> Unit): AdbGroup {
     val output = ByteArrayOutputStream()
     try {
-        client.use { command(it, SHIZUKU_CHECK_COMMAND) { bytes -> output.write(bytes) } }
+        client.use { command(it, ADB_GROUP_CHECK_COMMAND) { bytes -> output.write(bytes) } }
     } catch (e: CancellationException) {
         throw e
     } catch (e: AdbPairingRequiredException) {
         throw e
     } catch (e: Exception) {
-        LOGGER.w(e, "Shizuku server check failed")
-        return ShizukuServer.UNKNOWN
+        LOGGER.w(e, "ADB process group check failed")
+        return AdbGroup.Unknown
     }
     val text = String(output.toByteArray(), Charsets.UTF_8)
-    return parseShizukuCheck(text).also { LOGGER.i("Shizuku server check: $it") }
+    return parseAdbGroup(text).also { LOGGER.i("ADB process group check: $it") }
 }
 
-private val PID_LINE = Regex("""\d+(\s+\d+)*""")
+/** adbd's helper restarts with adbd; Porter's own server is replaced by the start or stopped on purpose by the close. */
+private val IGNORED_GROUP_NAMES = setOf("abb", "porter_server")
 
 /**
- * Reads the output of [SHIZUKU_CHECK_COMMAND]; any other shape is [ShizukuServer.UNKNOWN]:
+ * Reads the output of [ADB_GROUP_CHECK_COMMAND] (header `porter-group:<shell pid>:<adbd pid>`);
+ * any other shape, or one without adbd itself, is [AdbGroup.Unknown]:
  * ```
- * "1234 5678\nporter-shizuku-check:0\n"  RUNNING
- * "porter-shizuku-check:1\n"             ABSENT
+ * porter-group:4198:555
+ * porter-group-proc:3414:1:sleep                              others
+ * porter-group-proc:2001:1:shizuku_server                     shizuku
+ * porter-group-proc:4198:555:/system/bin/sh                   dropped: the check's shell
+ * porter-group-proc:4201::                                    dropped: gone before it was read
+ * porter-group-proc:555:1:/apex/com.android.adbd/bin/adbd     dropped: adbd
+ * porter-group-end
  * ```
  */
-internal fun parseShizukuCheck(output: String): ShizukuServer {
+internal fun parseAdbGroup(output: String): AdbGroup {
     val lines = output.lines().map { it.trim() }.filter { it.isNotEmpty() }
-    val prefix = "$SHIZUKU_CHECK_MARKER:"
-    if (lines.count { it.contains(SHIZUKU_CHECK_MARKER) } != 1) return ShizukuServer.UNKNOWN
-    val marker = lines.last().takeIf { it.startsWith(prefix) } ?: return ShizukuServer.UNKNOWN
-    val status = marker.removePrefix(prefix).toIntOrNull() ?: return ShizukuServer.UNKNOWN
-    val pids = lines.dropLast(1)
-    return when {
-        status == 0 && pids.isNotEmpty() && pids.all { PID_LINE.matches(it) } -> ShizukuServer.RUNNING
-        status == 1 && pids.isEmpty() -> ShizukuServer.ABSENT
-        else -> ShizukuServer.UNKNOWN
+    if (lines.size < 2 || lines.last() != GROUP_END) return AdbGroup.Unknown
+    val header = lines.first().takeIf { it.startsWith(GROUP_HEADER) }?.removePrefix(GROUP_HEADER)?.split(":")
+        ?: return AdbGroup.Unknown
+    if (header.size != 2) return AdbGroup.Unknown
+    val self = header[0].toIntOrNull() ?: return AdbGroup.Unknown
+    val adbd = header[1].toIntOrNull() ?: return AdbGroup.Unknown
+
+    var adbdListed = false
+    var shizuku = false
+    val others = mutableListOf<AdbProcess>()
+    for (line in lines.subList(1, lines.size - 1)) {
+        if (!line.startsWith(GROUP_PROC)) return AdbGroup.Unknown
+        val fields = line.removePrefix(GROUP_PROC).split(":", limit = 3)
+        if (fields.size != 3) return AdbGroup.Unknown
+        val pid = fields[0].toIntOrNull() ?: return AdbGroup.Unknown
+        val ppid = if (fields[1].isEmpty()) null else fields[1].toIntOrNull() ?: return AdbGroup.Unknown
+        val name = fields[2].substringAfterLast('/')
+        when {
+            pid == adbd -> adbdListed = true
+            pid == self || ppid == self || name.isEmpty() || name in IGNORED_GROUP_NAMES -> Unit
+            name == "shizuku_server" -> shizuku = true
+            else -> others += AdbProcess(pid, name)
+        }
     }
+    return if (adbdListed) AdbGroup.Known(shizuku, others) else AdbGroup.Unknown
 }
 
 @RequiresApi(Build.VERSION_CODES.R)

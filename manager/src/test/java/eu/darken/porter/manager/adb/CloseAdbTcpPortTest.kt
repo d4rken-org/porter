@@ -34,7 +34,7 @@ class CloseAdbTcpPortTest {
     private val pauses = mutableListOf<Long>()
 
     private var tcpPort = PORT
-    private var checkOutput = "$SHIZUKU_CHECK_MARKER:1\n"
+    private var checkOutput = groupOutput()
     private var checkFailure: Exception? = null
 
     /** adbd restarts on `usb:`, so by default its reply breaks off. */
@@ -63,7 +63,7 @@ class CloseAdbTcpPortTest {
         assertFalse("second command on one connection", client.used)
         client.used = true
         when (cmd) {
-            SHIZUKU_CHECK_COMMAND -> {
+            ADB_GROUP_CHECK_COMMAND -> {
                 events += "check ${client.port}"
                 checkFailure?.let { throw it }
                 if (checkOutput.isNotEmpty()) out(checkOutput.toByteArray())
@@ -107,37 +107,54 @@ class CloseAdbTcpPortTest {
     private val usb = listOf("connect $PORT", "usb: $PORT")
 
     @Test fun stopsPorterBeforeSwitchingBackToUsb() = runTest {
-        assertEquals(AdbTcpClose.Closed(PORT), close())
+        assertEquals(AdbTcpClose.Closed(PORT, emptyList()), close())
         assertEquals(check + listOf("stop", "server gone") + usb + listOf("port cleared"), events)
     }
 
     @Test fun aStoppedServerIsNotStoppedAgain() = runTest {
         serverRunning = false
-        assertEquals(AdbTcpClose.Closed(PORT), close())
+        assertEquals(AdbTcpClose.Closed(PORT, emptyList()), close())
         assertEquals(check + usb + listOf("port cleared"), events)
     }
 
     @Test fun aCleanUsbReplyAlsoCloses() = runTest {
         usbFailure = null
-        assertEquals(AdbTcpClose.Closed(PORT), close())
+        assertEquals(AdbTcpClose.Closed(PORT, emptyList()), close())
         assertEquals(check + listOf("stop", "server gone") + usb + listOf("port cleared"), events)
     }
 
-    @Test fun aRunningShizukuServerKeepsThePortOpen() = runTest {
-        checkOutput = "1234\n$SHIZUKU_CHECK_MARKER:0\n"
-        assertEquals(AdbTcpClose.Skipped(PORT, ShizukuServer.RUNNING), close())
+    @Test fun theResultNamesWhatTheSwitchStopped() = runTest {
+        checkOutput = groupOutput(
+            "porter-group-proc:2100:1:porter_server",
+            "porter-group-proc:3414:1:sleep",
+            "porter-group-proc:3417:1:sh",
+            "porter-group-proc:3419:3417:sleep",
+        )
+        assertEquals(AdbTcpClose.Closed(PORT, listOf("sleep", "sh")), close())
+        assertEquals(check + listOf("stop", "server gone") + usb + listOf("port cleared"), events)
+    }
+
+    @Test fun anAdbStartedShizukuServerKeepsThePortOpen() = runTest {
+        checkOutput = groupOutput("porter-group-proc:2001:1:shizuku_server")
+        assertEquals(AdbTcpClose.Skipped(PORT, AdbTcpClose.SkipReason.SHIZUKU), close())
         assertEquals(check, events)
     }
 
     @Test fun anUnreadableCheckKeepsThePortOpen() = runTest {
         checkOutput = ""
-        assertEquals(AdbTcpClose.Skipped(PORT, ShizukuServer.UNKNOWN), close())
+        assertEquals(AdbTcpClose.Skipped(PORT, AdbTcpClose.SkipReason.UNKNOWN), close())
+        assertEquals(check, events)
+    }
+
+    @Test fun aCheckWithoutAdbdKeepsThePortOpen() = runTest {
+        checkOutput = "porter-group:4198:555\nporter-group-end\n"
+        assertEquals(AdbTcpClose.Skipped(PORT, AdbTcpClose.SkipReason.UNKNOWN), close())
         assertEquals(check, events)
     }
 
     @Test fun aFailedCheckCommandKeepsThePortOpen() = runTest {
         checkFailure = IOException("stream closed")
-        assertEquals(AdbTcpClose.Skipped(PORT, ShizukuServer.UNKNOWN), close())
+        assertEquals(AdbTcpClose.Skipped(PORT, AdbTcpClose.SkipReason.UNKNOWN), close())
         assertEquals(check, events)
     }
 
@@ -213,5 +230,15 @@ class CloseAdbTcpPortTest {
 
     private companion object {
         const val PORT = 5555
+
+        /** [ADB_GROUP_CHECK_COMMAND] output listing [procs] besides the check's own shell and adbd. */
+        fun groupOutput(vararg procs: String) = (
+            listOf("porter-group:4198:555") + procs +
+                listOf(
+                    "porter-group-proc:4198:555:/system/bin/sh",
+                    "porter-group-proc:555:1:/apex/com.android.adbd/bin/adbd",
+                    "porter-group-end",
+                )
+            ).joinToString("\n", postfix = "\n")
     }
 }

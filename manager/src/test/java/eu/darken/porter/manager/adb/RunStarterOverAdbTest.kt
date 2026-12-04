@@ -42,8 +42,9 @@ class RunStarterOverAdbTest {
     private val logs = mutableListOf<String>()
     private val clients = mutableListOf<FakeClient>()
     private val pauses = mutableListOf<Long>()
+    private val notified = mutableListOf<List<String>>()
 
-    private var checkOutput = "$SHIZUKU_CHECK_MARKER:1\n"
+    private var checkOutput = groupOutput()
     private var checkFailure: Exception? = null
     private var tcpipFailure: Exception? = null
     private var switches = true
@@ -70,7 +71,7 @@ class RunStarterOverAdbTest {
         assertFalse("second command on one connection", client.used)
         client.used = true
         when (cmd) {
-            SHIZUKU_CHECK_COMMAND -> {
+            ADB_GROUP_CHECK_COMMAND -> {
                 events += "check ${client.port}"
                 checkFailure?.let { throw it }
                 if (checkOutput.isNotEmpty()) out(checkOutput.toByteArray())
@@ -88,8 +89,12 @@ class RunStarterOverAdbTest {
         }
     }
 
-    private suspend fun start(requireTls: Boolean = true, port: Int = TLS_PORT) = runStarterOverAdb(
-        application, port, requireTls, STARTER, { logs += it },
+    private suspend fun start(
+        requireTls: Boolean = true,
+        port: Int = TLS_PORT,
+        log: ((String) -> Unit)? = { logs += it },
+    ) = runStarterOverAdb(
+        application, port, requireTls, STARTER, log,
         connect = connect,
         command = command,
         readTcpPort = { tcpPort },
@@ -102,6 +107,10 @@ class RunStarterOverAdbTest {
             events += "pause $ms"
             pauses += ms
             if (switchPending) tcpPort = PorterSettings.ADB_TCP_MODE_PORT
+        },
+        notifyStopped = { names ->
+            events += "notify $names"
+            notified += names
         },
     )
 
@@ -135,30 +144,37 @@ class RunStarterOverAdbTest {
         assertEquals(listOf("Connecting on port 5555...", "Successfully connected on port 5555...\n", "started"), logs)
     }
 
-    @Test fun aRunningShizukuServerSkipsTheSwitch() = runTest {
+    @Test fun anAdbStartedShizukuServerSkipsTheSwitch() = runTest {
         tcpMode()
-        checkOutput = "1234\n$SHIZUKU_CHECK_MARKER:0\n"
+        checkOutput = groupOutput("porter-group-proc:2001:1:shizuku_server", "porter-group-proc:3414:1:sleep")
         start()
         assertEquals(checkOverTls + startOverTls, events)
-        assertTrue(logs.toString(), "Not switching ADB to TCP: the Shizuku service is running" in logs)
+        assertTrue(logs.toString(), "Not switching ADB to TCP: the Shizuku service started over ADB is running" in logs)
     }
 
-    @Test fun severalShizukuServersSkipTheSwitch() = runTest {
+    @Test fun aSkipInTheBackgroundNotifiesNothing() = runTest {
         tcpMode()
-        checkOutput = "1234 5678\n$SHIZUKU_CHECK_MARKER:0\n"
-        start()
+        checkOutput = groupOutput("porter-group-proc:2001:1:shizuku_server", "porter-group-proc:3414:1:sleep")
+        start(log = null)
         assertEquals(checkOverTls + startOverTls, events)
+        assertEquals(emptyList<List<String>>(), notified)
     }
 
     private suspend fun assertUnknownSkipsTheSwitch(expected: List<String> = checkOverTls + startOverTls) {
         start()
         assertEquals(expected, events)
-        assertTrue(logs.toString(), "Not switching ADB to TCP: could not check for the Shizuku service" in logs)
+        assertTrue(logs.toString(), "Not switching ADB to TCP: could not check what runs over ADB" in logs)
     }
 
-    @Test fun aMissingMarkerSkipsTheSwitch() = runTest {
+    @Test fun aMissingEndSkipsTheSwitch() = runTest {
         tcpMode()
-        checkOutput = "1234\n"
+        checkOutput = "porter-group:4198:555\nporter-group-proc:555:1:adbd\n"
+        assertUnknownSkipsTheSwitch()
+    }
+
+    @Test fun anUnparseableCheckSkipsTheSwitch() = runTest {
+        tcpMode()
+        checkOutput = "/system/bin/sh: syntax error: unexpected 'do'\n"
         assertUnknownSkipsTheSwitch()
     }
 
@@ -193,7 +209,7 @@ class RunStarterOverAdbTest {
         assertEquals(listOf("connect $TLS_PORT tls"), events)
     }
 
-    @Test fun anAbsentShizukuServerSwitchesThenStartsOverTcp() = runTest {
+    @Test fun anEmptyGroupSwitchesThenStartsOverTcp() = runTest {
         tcpMode()
         start()
         assertEquals(
@@ -201,6 +217,65 @@ class RunStarterOverAdbTest {
             events,
         )
         assertTrue(logs.toString(), "Switching ADB to TCP port 5555..." in logs)
+        assertEquals(emptyList<List<String>>(), notified)
+    }
+
+    @Test fun aShizukuStartedWithRootDoesNotBlockTheSwitch() = runTest {
+        tcpMode()
+        // A root-started server sits outside adbd's group, so the check never lists it.
+        checkOutput = groupOutput("porter-group-proc:3414:1:sleep")
+        start()
+        assertEquals(
+            checkOverTls + switchOverTls + listOf("pause $TCP_SWITCH_POLL_MS", "connect 5555 plain", "starter 5555"),
+            events,
+        )
+    }
+
+    @Test fun aManualStartNamesWhatTheSwitchStops() = runTest {
+        tcpMode()
+        checkOutput = groupOutput(*SLEEPERS)
+        start()
+        assertEquals(
+            checkOverTls + switchOverTls + listOf("pause $TCP_SWITCH_POLL_MS", "connect 5555 plain", "starter 5555"),
+            events,
+        )
+        assertTrue(
+            logs.toString(),
+            "Switching ADB to TCP port 5555 stops: sleep (pid 3414), sh (pid 3417), sleep (pid 3419)" in logs,
+        )
+        assertEquals(emptyList<List<String>>(), notified)
+    }
+
+    @Test fun aBackgroundStartNotifiesWhatTheSwitchStopped() = runTest {
+        tcpMode()
+        checkOutput = groupOutput(*SLEEPERS)
+        start(log = null)
+        assertEquals(
+            checkOverTls + switchOverTls + listOf(
+                "notify [sleep, sh]", "pause $TCP_SWITCH_POLL_MS", "connect 5555 plain", "starter 5555",
+            ),
+            events,
+        )
+        assertEquals(listOf(listOf("sleep", "sh")), notified)
+    }
+
+    @Test fun aBackgroundStartWithAnEmptyGroupNotifiesNothing() = runTest {
+        tcpMode()
+        start(log = null)
+        assertEquals(
+            checkOverTls + switchOverTls + listOf("pause $TCP_SWITCH_POLL_MS", "connect 5555 plain", "starter 5555"),
+            events,
+        )
+        assertEquals(emptyList<List<String>>(), notified)
+    }
+
+    @Test fun aBackgroundSwitchThatCouldNotConnectNotifiesNothing() = runTest {
+        tcpMode()
+        checkOutput = groupOutput(*SLEEPERS)
+        connectFailures[2] = ConnectException("refused")
+        start(log = null)
+        assertEquals(checkOverTls + listOf("connect $TLS_PORT tls") + startOverTls, events)
+        assertEquals(emptyList<List<String>>(), notified)
     }
 
     @Test fun aBrokenReplyToTheSwitchIsExpected() = runTest {
@@ -295,5 +370,21 @@ class RunStarterOverAdbTest {
         const val TLS_PORT = 37123
         const val DISCOVERED_PORT = 41000
         const val STARTER = "shell:starter"
+
+        val SLEEPERS = arrayOf(
+            "porter-group-proc:3414:1:sleep",
+            "porter-group-proc:3417:1:sh",
+            "porter-group-proc:3419:3417:sleep",
+        )
+
+        /** [ADB_GROUP_CHECK_COMMAND] output listing [procs] besides the check's own shell and adbd. */
+        fun groupOutput(vararg procs: String) = (
+            listOf("porter-group:4198:555") + procs +
+                listOf(
+                    "porter-group-proc:4198:555:/system/bin/sh",
+                    "porter-group-proc:555:1:/apex/com.android.adbd/bin/adbd",
+                    "porter-group-end",
+                )
+            ).joinToString("\n", postfix = "\n")
     }
 }

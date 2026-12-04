@@ -1,7 +1,10 @@
 package eu.darken.porter.manager.adb
 
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.widget.Toast
+import androidx.core.app.NotificationCompat
 import java.io.Closeable
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
@@ -13,6 +16,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import eu.darken.porter.manager.NotificationChannels
 import eu.darken.porter.manager.PorterSettings
 import eu.darken.porter.manager.R
 import eu.darken.porter.manager.receiver.PorterReceiverStarter
@@ -24,12 +28,15 @@ internal sealed interface AdbTcpClose {
     /** ADB was not on TCP. */
     data object NotOpen : AdbTcpClose
 
-    data class Closed(val port: Int) : AdbTcpClose
+    /** [stopped]: names of what else the switch stopped. */
+    data class Closed(val port: Int, val stopped: List<String>) : AdbTcpClose
 
-    /** Left open because the original Shizuku server runs, or might; a reboot closes it. */
-    data class Skipped(val port: Int, val shizuku: ShizukuServer) : AdbTcpClose
+    /** Left open because an original Shizuku server started over ADB runs, or might; a reboot closes it. */
+    data class Skipped(val port: Int, val reason: SkipReason) : AdbTcpClose
 
     data class Failed(val port: Int, val reason: Reason) : AdbTcpClose
+
+    enum class SkipReason { SHIZUKU, UNKNOWN }
 
     enum class Reason { KEY, CONNECT, PORTER_STILL_RUNNING, STILL_ON_TCP, ERROR }
 }
@@ -83,10 +90,14 @@ internal object AdbTcpMode {
 
 private fun adbTcpCloseMessage(context: Context, result: AdbTcpClose): String = when (result) {
     AdbTcpClose.NotOpen -> context.getString(R.string.settings_adb_tcp_mode_close_not_open)
-    is AdbTcpClose.Closed -> context.getString(R.string.settings_adb_tcp_mode_closed, result.port)
+    is AdbTcpClose.Closed ->
+        if (result.stopped.isEmpty()) context.getString(R.string.settings_adb_tcp_mode_closed, result.port)
+        else context.getString(R.string.settings_adb_tcp_mode_closed_stopped, result.port, result.stopped.joinToString(", "))
     is AdbTcpClose.Skipped -> context.getString(
-        if (result.shizuku == ShizukuServer.RUNNING) R.string.settings_adb_tcp_mode_close_shizuku_running
-        else R.string.settings_adb_tcp_mode_close_shizuku_unknown,
+        when (result.reason) {
+            AdbTcpClose.SkipReason.SHIZUKU -> R.string.settings_adb_tcp_mode_close_shizuku_running
+            AdbTcpClose.SkipReason.UNKNOWN -> R.string.settings_adb_tcp_mode_close_shizuku_unknown
+        },
         result.port,
     )
     is AdbTcpClose.Failed -> context.getString(
@@ -104,13 +115,46 @@ private fun adbTcpCloseMessage(context: Context, result: AdbTcpClose): String = 
     )
 }
 
+internal const val ADB_TCP_MODE_STOPPED_NOTIFICATION_ID = 1449
+
+/** Names what a switch to TCP stopped during a background start; without the notification permission it is not shown. */
+internal fun showAdbTcpModeStoppedNotification(context: Context, names: List<String>) {
+    try {
+        NotificationChannels.create(context, NotificationChannels.ADB_START,
+            context.getString(R.string.wadb_notification_title), NotificationManager.IMPORTANCE_LOW)
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        val msg = context.getString(R.string.adb_tcp_mode_stopped_text, names.joinToString(", "))
+        val pendingIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+            PendingIntent.getActivity(
+                context, ADB_TCP_MODE_STOPPED_NOTIFICATION_ID, it,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
+        val notification = NotificationCompat.Builder(context, NotificationChannels.ADB_START)
+            .setSmallIcon(R.drawable.ic_system_icon)
+            .setContentTitle(context.getString(R.string.adb_tcp_mode_stopped_title))
+            .setContentText(msg)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .setSilent(true)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(msg))
+            .build()
+
+        nm.notify(ADB_TCP_MODE_STOPPED_NOTIFICATION_ID, notification)
+    } catch (e: Exception) {
+        LOGGER.w(e, "Could not post the ADB TCP switch notification")
+    }
+}
+
 internal const val PORTER_STOP_WAIT_MS = 10_000L
 
 /**
  * Switches adbd from TCP back to USB with `usb:`, each command on its own plain connection from
- * [connect]. adbd restarts on it and init kills everything started over it, so the port stays
- * open unless the original Shizuku server is known not to run, and Porter's own server is
- * stopped first, deliberately, so its death is not taken for a crash.
+ * [connect]. adbd restarts on it and init kills adbd's process group, so the port stays open
+ * unless the group could be read and holds no original Shizuku server, and Porter's own server
+ * is stopped first, deliberately, so its death is not taken for a crash.
  */
 internal suspend fun <C : Closeable> closeAdbTcpPort(
     connect: suspend (port: Int) -> C,
@@ -147,11 +191,13 @@ internal suspend fun <C : Closeable> closeAdbTcpPort(
         } catch (e: Exception) {
             return connectFailure(e)
         }
-        val shizuku = readShizukuServer(checkClient, command)
-        if (shizuku != ShizukuServer.ABSENT) {
-            LOGGER.i("Not closing ADB TCP port $port: Shizuku server $shizuku")
-            return AdbTcpClose.Skipped(port, shizuku)
+        val group = readAdbGroup(checkClient, command)
+        if (group !is AdbGroup.Known || group.shizuku) {
+            val reason = if (group is AdbGroup.Known) AdbTcpClose.SkipReason.SHIZUKU else AdbTcpClose.SkipReason.UNKNOWN
+            LOGGER.i("Not closing ADB TCP port $port: $reason")
+            return AdbTcpClose.Skipped(port, reason)
         }
+        val stopped = group.others.map { it.name }.distinct()
 
         if (isServerRunning()) {
             LOGGER.i("Stopping Porter to close ADB TCP port $port")
@@ -179,7 +225,7 @@ internal suspend fun <C : Closeable> closeAdbTcpPort(
             }
         }
 
-        if (waitUntil(TCP_SWITCH_WAIT_MS) { readTcpPort() <= 0 }) AdbTcpClose.Closed(port)
+        if (waitUntil(TCP_SWITCH_WAIT_MS) { readTcpPort() <= 0 }) AdbTcpClose.Closed(port, stopped)
         else AdbTcpClose.Failed(port, AdbTcpClose.Reason.STILL_ON_TCP)
     } catch (e: CancellationException) {
         throw e
