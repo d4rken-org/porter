@@ -145,7 +145,6 @@ internal suspend fun <C : Closeable> runStarterOverAdb(
         runStarter(connectLogged(port, true))
         return
     }
-    if (log == null && others.isNotEmpty()) notifyStopped(others.map { it.name }.distinct())
 
     var waited = 0L
     while (readTcpPort() != tcpPort) {
@@ -158,6 +157,7 @@ internal suspend fun <C : Closeable> runStarterOverAdb(
         pause(TCP_SWITCH_POLL_MS)
         waited += TCP_SWITCH_POLL_MS
     }
+    if (log == null && others.isNotEmpty()) notifyStopped(others.map { it.name }.distinct())
 
     val tcpClient = try {
         connectLogged(tcpPort, false)

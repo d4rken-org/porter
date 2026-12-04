@@ -252,7 +252,7 @@ class RunStarterOverAdbTest {
         start(log = null)
         assertEquals(
             checkOverTls + switchOverTls + listOf(
-                "notify [sleep, sh]", "pause $TCP_SWITCH_POLL_MS", "connect 5555 plain", "starter 5555",
+                "pause $TCP_SWITCH_POLL_MS", "notify [sleep, sh]", "connect 5555 plain", "starter 5555",
             ),
             events,
         )
@@ -296,6 +296,20 @@ class RunStarterOverAdbTest {
         assertEquals(TCP_SWITCH_WAIT_MS, pauses.sum())
     }
 
+    @Test fun aBackgroundSwitchThatDidNotTakeNotifiesNothing() = runTest {
+        tcpMode()
+        checkOutput = groupOutput(*SLEEPERS)
+        switches = false
+        tcpipFailure = IOException("broken")
+        start(log = null)
+        assertEquals(
+            checkOverTls + switchOverTls + startOverTls,
+            events.filterNot { it.startsWith("pause") || it.startsWith("notify") },
+        )
+        assertEquals(TCP_SWITCH_WAIT_MS, pauses.sum())
+        assertEquals("notification posted although ADB did not switch to TCP", emptyList<List<String>>(), notified)
+    }
+
     @Test fun aFailedSwitchConnectStartsOverTlsWithoutWaiting() = runTest {
         tcpMode()
         connectFailures[2] = ConnectException("refused")
@@ -314,6 +328,21 @@ class RunStarterOverAdbTest {
             ),
             events,
         )
+    }
+
+    @Test fun aBackgroundSwitchThatTookNotifiesEvenIfTcpNeedsRediscovery() = runTest {
+        tcpMode()
+        checkOutput = groupOutput(*SLEEPERS)
+        connectFailures[3] = ConnectException("refused")
+        start(log = null)
+        assertEquals(
+            checkOverTls + switchOverTls + listOf(
+                "pause $TCP_SWITCH_POLL_MS", "notify [sleep, sh]", "connect 5555 plain",
+                "discover excluding $TLS_PORT", "connect $DISCOVERED_PORT tls", "starter $DISCOVERED_PORT",
+            ),
+            events,
+        )
+        assertEquals(listOf(listOf("sleep", "sh")), notified)
     }
 
     private suspend fun assertTcpErrorPropagates(tcpError: Exception) {
