@@ -115,7 +115,7 @@
     <string name="settings_adb_tcp_mode">Keep ADB on TCP until reboot</string>
     <string name="settings_adb_tcp_mode_summary">After a wireless debugging start, switch ADB to TCP port %1$d so Porter can restart without Wi-Fi. Restarts ADB and disconnects other ADB users. ADB stays open on the network, unencrypted, until reboot.</string>
     <string name="settings_adb_tcp_mode_enable_title">Keep ADB on TCP?</string>
-    <string name="settings_adb_tcp_mode_enable_message">Until the device reboots, ADB accepts connections on port %1$d from every network the device joins, without encryption. Unknown computers still need you to allow them. Only enable this on networks you trust.</string>
+    <string name="settings_adb_tcp_mode_enable_message">Until the device reboots, ADB accepts connections on port %1$d from every network the device joins, without encryption. Unknown computers still need you to allow them. Each switch restarts ADB, which stops anything else started over ADB. Only enable this on networks you trust.</string>
     <string name="settings_adb_tcp_mode_enable_confirm">Enable</string>
     <string name="settings_adb_tcp_mode_close_title">Close port %1$d now?</string>
     <string name="settings_adb_tcp_mode_close_message">This restarts ADB, which stops Porter and anything else started over ADB. Starting Porter again then needs wireless debugging.</string>
@@ -124,8 +124,8 @@
     <string name="settings_adb_tcp_mode_closed">Port %1$d closed</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Port %1$d closed, also stopped: %2$s</string>
     <string name="settings_adb_tcp_mode_close_not_open">ADB is no longer on TCP</string>
-    <string name="settings_adb_tcp_mode_close_shizuku_running">Port %1$d stays open until reboot: the Shizuku service is running</string>
-    <string name="settings_adb_tcp_mode_close_shizuku_unknown">Port %1$d stays open until reboot: could not check for the Shizuku service</string>
+    <string name="settings_adb_tcp_mode_close_shizuku_running">Port %1$d stays open until reboot: the Shizuku service started over ADB is running</string>
+    <string name="settings_adb_tcp_mode_close_shizuku_unknown">Port %1$d stays open until reboot: could not check what runs over ADB</string>
     <string name="settings_adb_tcp_mode_close_failed">Could not close port %1$d: %2$s</string>
     <string name="settings_adb_tcp_mode_close_failed_key">the ADB key is unavailable</string>
     <string name="settings_adb_tcp_mode_close_failed_connect">could not connect to ADB</string>
