@@ -124,8 +124,8 @@
     <string name="settings_adb_tcp_mode_closed">Port %1$d closed</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Port %1$d closed, also stopped: %2$s</string>
     <string name="settings_adb_tcp_mode_close_not_open">ADB is no longer on TCP</string>
-    <string name="settings_adb_tcp_mode_close_shizuku_running">Port %1$d stays open until reboot: the Shizuku service started over ADB is running</string>
-    <string name="settings_adb_tcp_mode_close_shizuku_unknown">Port %1$d stays open until reboot: could not check what runs over ADB</string>
+    <string name="settings_adb_tcp_mode_close_shizuku_running">Port %1$d stays open: the Shizuku service started over ADB is running</string>
+    <string name="settings_adb_tcp_mode_close_shizuku_unknown">Port %1$d stays open: could not check what runs over ADB</string>
     <string name="settings_adb_tcp_mode_close_failed">Could not close port %1$d: %2$s</string>
     <string name="settings_adb_tcp_mode_close_failed_key">the ADB key is unavailable</string>
     <string name="settings_adb_tcp_mode_close_failed_connect">could not connect to ADB</string>
