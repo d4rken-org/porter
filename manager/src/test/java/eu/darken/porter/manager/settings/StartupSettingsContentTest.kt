@@ -26,6 +26,7 @@ class StartupSettingsContentTest : ComposeTest() {
         onWatchdogChange = { clicks += "watchdog=$it" },
         onAutoUpdateServiceChange = { clicks += "autoUpdate=$it" },
         onWirelessDebuggingOffChange = { clicks += "wirelessDebuggingOff=$it" },
+        onAdbTcpModeChange = { clicks += "adbTcpMode=$it" },
         onPairingMethod = { clicks += "pairing" },
         onTcpPort = { clicks += "tcpPort" },
         onBatteryOptimization = { clicks += "battery" },
@@ -40,6 +41,9 @@ class StartupSettingsContentTest : ComposeTest() {
         autoUpdateServiceEnabled = true,
         showWirelessDebuggingOff = true,
         wirelessDebuggingOff = false,
+        showAdbTcpMode = true,
+        adbTcpMode = false,
+        adbTcpModeSummary = "TCP mode summary",
         showPairingMethod = true,
         pairingMethodLabel = "Pairing code",
         showTcpPort = true,
@@ -56,7 +60,7 @@ class StartupSettingsContentTest : ComposeTest() {
         listOf(
             R.string.porter_startup, R.string.settings_start_on_boot, R.string.settings_watchdog,
             R.string.porter_service_auto_update, R.string.settings_wireless_debugging_off,
-            R.string.porter_pairing_method, R.string.settings_tcp_port,
+            R.string.settings_adb_tcp_mode, R.string.porter_pairing_method, R.string.settings_tcp_port,
         ).forEach { composeTestRule.onNodeWithText(string(it)).assertIsDisplayed() }
     }
 
@@ -87,6 +91,23 @@ class StartupSettingsContentTest : ComposeTest() {
         assertEquals(listOf("wirelessDebuggingOff=false"), clicks.toList())
     }
 
+    @Test fun theAdbTcpModeRowShowsItsSummary() {
+        render()
+        composeTestRule.onNodeWithText(string(R.string.settings_adb_tcp_mode)).assertIsDisplayed()
+        composeTestRule.onNodeWithText("TCP mode summary").assertIsDisplayed()
+    }
+
+    @Test fun theAdbTcpModeRowIsAbsentWithoutWirelessDebugging() {
+        render(state().copy(showAdbTcpMode = false))
+        composeTestRule.onAllNodesWithText(string(R.string.settings_adb_tcp_mode)).assertCountEquals(0)
+    }
+
+    @Test fun anEnabledAdbTcpModeRowReportsTheSwitchOff() {
+        render(state().copy(adbTcpMode = true))
+        composeTestRule.onNodeWithText(string(R.string.settings_adb_tcp_mode)).assertIsOn().performClick()
+        assertEquals(listOf("adbTcpMode=false"), clicks.toList())
+    }
+
     @Test fun theBatteryAndAlertsRowsStayHiddenUnlessFlagged() {
         render()
         composeTestRule.onAllNodesWithText(string(R.string.porter_background_operation)).assertCountEquals(0)
@@ -112,6 +133,7 @@ class StartupSettingsContentTest : ComposeTest() {
             R.string.settings_watchdog to "watchdog=true",
             R.string.porter_service_auto_update to "autoUpdate=true",
             R.string.settings_wireless_debugging_off to "wirelessDebuggingOff=true",
+            R.string.settings_adb_tcp_mode to "adbTcpMode=true",
             R.string.porter_background_operation to "battery",
             R.string.settings_alerts_blocked_title to "alerts",
             R.string.porter_pairing_method to "pairing",

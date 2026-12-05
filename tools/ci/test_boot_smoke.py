@@ -481,18 +481,23 @@ class CaseSelectionTest(unittest.TestCase):
             self.assertNotIn(name, cases)
         self.assertEqual(set(cases) | set(boot.OPT_IN), set(boot.CASES))
 
-    def test_the_wireless_debugging_off_cases_run_only_when_named(self):
-        for name in ("wireless-off-home-start", "wireless-off-background-start"):
+    # The cases that start over the pairing wireless-pairing leaves behind.
+    PAIRED = ("wireless-off-home-start", "wireless-off-background-start", "tcp-mode-start")
+
+    def test_the_cases_that_start_over_the_pairing_run_only_when_named(self):
+        for name in self.PAIRED:
             self.assertIn(name, boot.OPT_IN)
             self.assertEqual(boot.REQUIRES[name], ("wireless-pairing",))
 
-    def test_the_wireless_debugging_off_cases_run_after_pairing_in_declared_order(self):
-        cases = ("setup", "wireless-pairing", "wireless-off-home-start", "wireless-off-background-start")
+    def test_the_cases_that_start_over_the_pairing_run_after_it_in_declared_order(self):
+        cases = ("setup", "wireless-pairing", *self.PAIRED)
         self.assertEqual(self.parse(*cases).cases, list(cases))
         self.assertEqual([name for name in boot.CASES if name in cases], list(cases))
+        self.assertEqual(self.parse("setup", "wireless-pairing", "tcp-mode-start").cases,
+                         ["setup", "wireless-pairing", "tcp-mode-start"])
 
-    def test_a_wireless_debugging_off_case_needs_the_pairing(self):
-        for name in ("wireless-off-home-start", "wireless-off-background-start"):
+    def test_a_case_that_starts_over_the_pairing_needs_it(self):
+        for name in self.PAIRED:
             with self.assertRaises(SystemExit):
                 self.parse("setup", name)
 

@@ -100,6 +100,19 @@ class PorterSettingsTest {
         assertFalse(store(PorterSettings.NAME).contains(PorterSettings.Keys.KEY_UPDATE_CHANNEL))
     }
 
+    @Test fun adbTcpModeIsOffUntilEnabled() {
+        PorterSettings.initialize(application)
+        assertFalse(PorterSettings.adbTcpMode)
+
+        PorterSettings.setAdbTcpMode(true)
+        assertTrue(PorterSettings.adbTcpMode)
+        assertTrue(store(PorterSettings.NAME).getBoolean(PorterSettings.Keys.KEY_ADB_TCP_MODE, false))
+
+        PorterSettings.setAdbTcpMode(false)
+        assertFalse(PorterSettings.adbTcpMode)
+        assertFalse(store(PorterSettings.NAME).getBoolean(PorterSettings.Keys.KEY_ADB_TCP_MODE, true))
+    }
+
     @Test fun updaterStateLivesOutsideTheBackedUpSettings() {
         PorterSettings.initialize(application)
         PorterSettings.updaterPreferences.edit().putLong("last_check", 1L).commit()
