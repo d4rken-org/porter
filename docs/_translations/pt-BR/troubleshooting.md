@@ -18,7 +18,7 @@ Ao usar depuração, é normal precisar iniciar o Porter novamente após reinici
 
 Inicie o Porter manualmente uma vez após a instalação antes de depender de **Iniciar na inicialização**. Uma inicialização bem-sucedida por depuração concede a permissão de configurações do Android necessária às próximas inicializações automáticas. Se uma notificação mencionar `WRITE_SECURE_SETTINGS`, inicie o Porter pelo computador e tente novamente.
 
-A inicialização automática ainda depende de o Android disponibilizar a depuração e permitir que o Porter rode em segundo plano. Se falhar, use um método manual.
+A inicialização automática ainda depende de o Android disponibilizar a depuração e permitir que o Porter rode em segundo plano. Confira as [configurações do fabricante](#manufacturer-settings) do seu dispositivo. Se ainda falhar, use um método manual.
 
 ## O pareamento sem fio não termina
 {: #wireless-pairing-does-not-finish }
@@ -28,6 +28,7 @@ A inicialização automática ainda depende de o Android disponibilizar a depura
 - Mantenha aberto o diálogo de código do Android enquanto digita na notificação do Porter. Se o código expirar, abra um novo diálogo.
 - No diálogo do próprio Porter, copie a porta de pareamento do diálogo de código, não a porta de conexão da tela principal de depuração por Wi-Fi.
 - Se uma VPN ou restrição da rede bloquear a descoberta, tente uma rede que permita comunicação entre dispositivos.
+- Em dispositivos Xiaomi/POCO com MIUI, a notificação de pareamento pode não aceitar digitação. Nas configurações do Android, defina o estilo de notificação em **Notificações**, **Notification shade** como **Android**, ou selecione **Caixa de diálogo no app** em **Configurações**, **Inicialização**, **Método de pareamento** no Porter.
 
 Se um código foi recusado, escolha **Tentar novamente** na notificação. Se a notificação sumiu ou ainda mostra um código antigo, volte a **Pareamento** no Porter e escolha **Reiniciar pareamento**. Feche o diálogo de código antigo do Android, abra um novo e digite o código novo. Não é preciso limpar o cache nem os dados do Porter.
 
@@ -47,11 +48,37 @@ Se o comando de inicialização indicar um arquivo ausente, copie um novo comand
 ## O Porter para repetidamente
 {: #porter-keeps-stopping }
 
-Primeiro, verifique se o dispositivo reiniciou ou se o Android desativou a depuração. Inicie o Porter novamente, se necessário.
+Primeiro, verifique se o dispositivo reiniciou ou se o Android desativou a depuração. Se o Porter foi iniciado por depuração, desativar a depuração USB ou as opções do desenvolvedor o interrompe. Inicie o Porter novamente, se necessário.
 
-Se ele parar enquanto o dispositivo continua ligado, verifique as configurações de bateria e execução em segundo plano do fabricante para o Porter. Permita a execução em segundo plano se estiver restrita. Mudanças de rede e modificações do fabricante no Android podem afetar a depuração.
+Se ele parar enquanto o dispositivo continua ligado, verifique as configurações de bateria e execução em segundo plano do fabricante para o Porter. Permita a execução em segundo plano se estiver restrita. Mudanças de rede e modificações do fabricante no Android podem afetar a depuração. Consulte as [configurações do fabricante](#manufacturer-settings) para causas conhecidas específicas de dispositivos.
+
+Para que o Porter reinicie o serviço após uma parada inesperada, ative **Watchdog** em **Configurações**, **Inicialização**. O watchdog usa o mesmo método de inicialização e os mesmos requisitos de uma [inicialização por automação](/setup#start-and-stop-from-other-apps), incluindo o pareamento sem fio quando usa a depuração por Wi-Fi. Uma tentativa de reinício sem root pode reativar a depuração, então desative o watchdog antes de desativar a depuração. O watchdog roda no app Porter, então as restrições de bateria do Android também podem interrompê-lo. Permita a execução em segundo plano quando o Porter pedir.
 
 Relate paradas recorrentes com o modelo do dispositivo, a versão do Android, o método de inicialização e o que aconteceu logo antes da parada.
+
+## Configurações do fabricante
+{: #manufacturer-settings }
+
+Estas configurações vêm de guias da comunidade para solução de problemas do Shizuku e ainda não foram verificadas com o Porter em dispositivos físicos. Os nomes e locais variam conforme a versão do sistema.
+
+- Mudar o modo USB pode parar o Porter quando ele foi iniciado por depuração, inclusive quando um cabo USB conecta o dispositivo ao Android Auto. O [watchdog](#porter-keeps-stopping) pode reiniciá-lo depois.
+- Samsung: disque `*#0808#` no app Telefone, selecione **MTP + ADB** e confirme com **OK**, mesmo que já estivesse selecionado.
+- Sony: não selecione nenhuma opção no diálogo que aparece após conectar um cabo USB. Isso muda o modo USB.
+- Outros dispositivos: nas opções do desenvolvedor, defina **Configuração USB padrão** como **Charging only** ou **No data transfer**.
+- Huawei com EMUI: ative **Allow ADB debugging in "Charge only" mode** nas opções do desenvolvedor.
+- Xiaomi/POCO com MIUI: desative a verificação no app **Segurança**. Ela pode desativar as opções do desenvolvedor.
+- ZTE: abra **Configurações**, **Bateria**, **Optimize by Scenes**, **Sleep Mode** e ative e desative a opção novamente. Ela pode estar ativa mesmo aparecendo como desativada e, nesse caso, impede inicializações à noite.
+- Muitos sistemas, principalmente de fabricantes chineses, têm uma configuração **Auto-start** por app. Ative-a para o Porter.
+- Apps de firewall, bloqueio de anúncios e VPN podem bloquear a conexão de rede de que uma inicialização por depuração por Wi-Fi precisa. Exclua o Porter deles.
+
+Se as configurações do próprio dispositivo não mantiverem o Porter em execução em segundo plano, você pode permitir a execução em segundo plano pelo computador:
+
+```sh
+adb shell cmd appops set eu.darken.porter RUN_IN_BACKGROUND allow
+adb shell cmd appops set eu.darken.porter RUN_ANY_IN_BACKGROUND allow
+```
+
+Esses comandos se aplicam ao app Porter, que executa o watchdog e a inicialização automática.
 
 ## Um app não consegue se conectar
 {: #an-app-cannot-connect }
@@ -93,7 +120,7 @@ A depuração é mais limitada que root. Versões do Android e fabricantes impõ
 
 Em dispositivos Xiaomi/POCO com MIUI, as opções do desenvolvedor podem ter um interruptor separado **Depuração USB (Configurações de segurança)**. Ativar apenas a depuração USB comum pode deixar a gestão de apps restrita. Ative a opção adicional se quiser essas operações e reinicie o Porter. O nome e a disponibilidade variam conforme o sistema.
 
-Alguns sistemas OPPO/OnePlus têm **Monitoramento de permissões** nas opções do desenvolvedor, restringindo a depuração. Desativar isso pode permitir a operação, mas altera a proteção do fabricante. Essas soluções vêm do [guia original do Shizuku](https://shizuku.rikka.app/guide/setup/) e ainda não foram verificadas com o Porter em dispositivos físicos.
+Alguns sistemas OPPO/OnePlus têm **Monitoramento de permissões** nas opções do desenvolvedor, restringindo a depuração. Desativar isso pode permitir a operação, mas altera a proteção do fabricante. Alguns sistemas Meizu com Flyme têm um interruptor **Flyme payment protection** nas opções do desenvolvedor com o mesmo efeito. Essas soluções vêm do [guia original do Shizuku](https://shizuku.rikka.app/guide/setup/) e de guias da comunidade do Shizuku, e ainda não foram verificadas com o Porter em dispositivos físicos.
 
 ## A versão exibida em execução é diferente
 {: #the-version-shown-while-running-is-different }

@@ -43,9 +43,9 @@ Você precisa de uma conexão Wi-Fi e Android 11 ou mais recente. Alguns fabrica
 6. Volte ao Porter e toque em **Iniciar** na seção de depuração por Wi-Fi.
 7. Confirme que o Porter indica que está em execução.
 
-O Porter deixa a depuração do Android ativada quando para. Você pode desativá-la nas opções do desenvolvedor quando não precisar mais desse acesso. Para que a depuração por Wi-Fi seja desativada sempre que o Porter iniciar por ela, ative a opção **Desativar a depuração por Wi-Fi** em **Configurações**, **Inicialização**. Isso desconecta computadores e apps que usam a depuração por Wi-Fi, e o Android pode pedir para permitir a rede novamente na próxima inicialização, incluindo reinicializações automáticas.
+O Porter deixa a depuração do Android ativada quando para. Você pode desativá-la nas opções do desenvolvedor quando não precisar mais desse acesso. **Iniciar na inicialização**, o watchdog e as [inicializações por automação](#start-and-stop-from-other-apps) podem reativar a depuração quando tentam iniciar o Porter sem root. Para manter a depuração desativada, desative **Iniciar na inicialização** e **Watchdog** em **Configurações**, **Inicialização** e desative as automações que iniciam o Porter. Para que a depuração por Wi-Fi seja desativada sempre que o Porter iniciar por ela, ative a opção **Desativar a depuração por Wi-Fi** em **Configurações**, **Inicialização**. Isso desconecta computadores e apps que usam a depuração por Wi-Fi, e o Android pode pedir para permitir a rede novamente na próxima inicialização, incluindo reinicializações automáticas.
 
-Normalmente, o pareamento só precisa ser feito uma vez. Iniciar o serviço é uma etapa separada, necessária novamente após reiniciar o dispositivo. Se o Android esquecer o pareamento, repita essas etapas.
+Normalmente, o pareamento só precisa ser feito uma vez. Iniciar o serviço é uma etapa separada, necessária novamente após reiniciar o dispositivo. Se o Android esquecer o pareamento, repita essas etapas. Por padrão, o Android revoga autorizações de depuração que não foram usadas por 7 dias. Se às vezes você passa mais tempo sem iniciar o Porter, ative **Disable adb authorization timeout** nas opções do desenvolvedor. Isso desativa a expiração automática de todas as autorizações de depuração salvas, não só a do Porter, então computadores e apps autorizados antes continuam autorizados mesmo sem uso.
 
 Se você escolheu o diálogo dentro do app em **Configurações**, **Inicialização**, **Método de pareamento**, aguarde o diálogo do Porter encontrar o serviço e digite o código ali. Se ele pedir uma porta, use a porta de pareamento do diálogo de código do Android, não a porta de conexão da tela principal de depuração por Wi-Fi.
 
@@ -96,6 +96,26 @@ Se o app tiver um seletor de serviço, escolha Porter. Siga as instruções do p
 {: #stop-porter }
 
 Toque no cartão que indica que o Porter está em execução e escolha **Parar o Porter**. Os apps conectados perdem o acesso até você iniciar o Porter novamente.
+
+## Iniciar e parar a partir de outros apps
+{: #start-and-stop-from-other-apps }
+
+Apps de automação podem iniciar e parar o Porter enviando um broadcast. Abra **Configurações**, **Controle o Porter com apps de automação** no Porter para ver os valores a usar:
+
+- Ação: `eu.darken.porter.START` ou `eu.darken.porter.STOP`
+- Pacote: `eu.darken.porter`
+- Destino: Broadcast Receiver
+- Extra: uma string chamada `auth` que contém o token mostrado no Porter
+
+Por exemplo, a partir de um computador:
+
+```sh
+adb shell am broadcast -a eu.darken.porter.START -p eu.darken.porter --es auth YOUR_TOKEN
+```
+
+O Porter ignora broadcasts sem o token correto. Um token errado mostra uma notificação; um broadcast sem o extra `auth`, ou com ele vazio, é ignorado sem notificação. Qualquer app que conheça o token pode iniciar ou parar o Porter, então mantenha-o em sigilo. **Gerar novo token?** substitui o token; depois, atualize suas automações.
+
+Iniciar dessa forma funciona como **Iniciar na inicialização** em **Configurações**, **Inicialização**: com root, se da última vez você iniciou o Porter com root; caso contrário, por depuração. Se o dispositivo já aceita ADB por uma porta TCP, o Porter usa essa porta; isso não exige Wi-Fi e também funciona antes do Android 11, inclusive em Android TVs mais antigas. Caso contrário, é preciso Android 11 ou mais recente, Wi-Fi e o Porter pareado pela depuração por Wi-Fi, mesmo que você normalmente inicie o Porter pelo computador. Inicie o Porter com sucesso uma vez por conta própria antes de depender da automação. Inicializações por automação não fazem nada em um usuário secundário do Android.
 
 ## Atualizar o Porter
 {: #update-porter }
