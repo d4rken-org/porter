@@ -18,7 +18,7 @@ Wenn du Debugging-Zugriff nutzt, ist es normal, Porter nach einem Geräteneustar
 
 Starte Porter nach der Installation einmal manuell, bevor du dich auf **Beim Systemstart starten** verlässt. Ein erfolgreicher Start über Debugging erteilt die Android-Einstellungsberechtigung, die für spätere automatische Starts nötig ist. Falls eine Benachrichtigung `WRITE_SECURE_SETTINGS` erwähnt, starte Porter erneut über einen Computer und versuche es danach noch einmal.
 
-Der automatische Start hängt weiterhin davon ab, ob Android Debugging-Zugriff bereitstellt und Porter im Hintergrund laufen lässt. Falls er scheitert, nutze eine manuelle Startmethode.
+Der automatische Start hängt weiterhin davon ab, ob Android Debugging-Zugriff bereitstellt und Porter im Hintergrund laufen lässt. Prüfe die [Herstellereinstellungen](#manufacturer-settings) für dein Gerät. Falls er weiterhin scheitert, nutze eine manuelle Startmethode.
 
 ## Die drahtlose Kopplung wird nicht abgeschlossen
 {: #wireless-pairing-does-not-finish }
@@ -28,6 +28,7 @@ Der automatische Start hängt weiterhin davon ab, ob Android Debugging-Zugriff b
 - Lass Androids Kopplungscode-Dialog geöffnet, während du den Code in Porters Benachrichtigung eingibst. Falls der Code abläuft, öffne einen neuen Kopplungsdialog.
 - Wenn du den Kopplungscode in Porters Dialog eingibst, übernimm den Kopplungsport aus dem Kopplungscode-Dialog. Verwende nicht den Verbindungsport auf der Hauptseite für drahtloses Debugging.
 - Falls ein VPN oder eine Einschränkung im lokalen Netzwerk die Erkennung verhindert, versuche es in einem Netzwerk, das die Kommunikation zwischen Geräten erlaubt.
+- Auf Xiaomi-/POCO-Geräten mit MIUI nimmt die Kopplungsbenachrichtigung möglicherweise keine Eingabe an. Stelle in den Android-Einstellungen unter **Benachrichtigungen**, **Notification shade** den Benachrichtigungsstil auf **Android** oder wähle in Porter unter **Einstellungen**, **Startverhalten**, **Kopplungsmethode** die Option **Dialog in der App**.
 
 Wenn ein Code abgelehnt wurde, wähle in der Benachrichtigung **Erneut versuchen**. Fehlt die Benachrichtigung oder zeigt sie noch einen alten Code, kehre in Porter zur **Kopplung** zurück und wähle **Kopplung neu starten**. Schließe Androids alten Kopplungscode-Dialog, öffne einen neuen und gib den neuen Code ein. Porters Cache oder App-Daten musst du nicht löschen.
 
@@ -47,11 +48,37 @@ Falls der Startbefehl eine fehlende Datei meldet, kopiere einen aktuellen Befehl
 ## Porter stoppt immer wieder
 {: #porter-keeps-stopping }
 
-Prüfe zuerst, ob das Gerät neu gestartet wurde oder Android Debugging deaktiviert hat. Starte Porter bei Bedarf erneut.
+Prüfe zuerst, ob das Gerät neu gestartet wurde oder Android Debugging deaktiviert hat. Wurde Porter über Debugging-Zugriff gestartet, stoppt es, wenn du USB-Debugging oder die Entwickleroptionen ausschaltest. Starte Porter bei Bedarf erneut.
 
-Falls Porter stoppt, während das Gerät eingeschaltet bleibt, prüfe die Akku- und Hintergrund-App-Einstellungen des Herstellers für Porter. Erlaube die Ausführung im Hintergrund, falls diese Einstellungen sie einschränken. Netzwerkwechsel und Android-Anpassungen des Herstellers können den Debugging-Zugriff beeinflussen.
+Falls Porter stoppt, während das Gerät eingeschaltet bleibt, prüfe die Akku- und Hintergrund-App-Einstellungen des Herstellers für Porter. Erlaube die Ausführung im Hintergrund, falls diese Einstellungen sie einschränken. Netzwerkwechsel und Android-Anpassungen des Herstellers können den Debugging-Zugriff beeinflussen. Unter [Herstellereinstellungen](#manufacturer-settings) findest du bekannte gerätespezifische Ursachen.
+
+Damit Porter den Dienst nach einem unerwarteten Stopp neu startet, aktiviere **Watchdog** unter **Einstellungen**, **Startverhalten**. Der Watchdog verwendet dieselbe Startmethode und dieselben Voraussetzungen wie ein [Automatisierungsstart](/setup#start-and-stop-from-other-apps), einschließlich der drahtlosen Kopplung, wenn er drahtloses Debugging nutzt. Ein Neustartversuch ohne Root kann Debugging wieder einschalten. Schalte den Watchdog daher aus, bevor du Debugging ausschaltest. Der Watchdog läuft in der Porter-App, daher können ihn auch Androids Akkubeschränkungen stoppen. Erlaube die Ausführung im Hintergrund, wenn Porter danach fragt.
 
 Melde wiederholte Abbrüche mit Gerätemodell, Android-Version, Startmethode und einer Beschreibung dessen, was kurz vor dem Stopp passiert ist.
+
+## Herstellereinstellungen
+{: #manufacturer-settings }
+
+Diese Einstellungen stammen aus Shizuku-Anleitungen der Community zur Problemlösung und wurden mit Porter noch nicht auf physischen Geräten überprüft. Ihre Namen und Positionen unterscheiden sich je nach Systemversion.
+
+- Ein Wechsel des USB-Modus kann Porter stoppen, wenn es über Debugging-Zugriff gestartet wurde, auch wenn ein USB-Kabel das Gerät mit Android Auto verbindet. Der [Watchdog](#porter-keeps-stopping) kann es danach neu starten.
+- Samsung: Wähle in der Telefon-App `*#0808#`, wähle **MTP + ADB** und bestätige mit **OK**, auch wenn die Option bereits ausgewählt war.
+- Sony: Wähle in dem Dialog, der nach dem Anschließen eines USB-Kabels erscheint, keine Option aus. Sie ändert den USB-Modus.
+- Andere Geräte: Setze in den Entwickleroptionen **Standard-USB-Konfiguration** auf **Charging only** oder **Keine Datenübertragung**.
+- Huawei mit EMUI: Aktiviere in den Entwickleroptionen **Allow ADB debugging in "Charge only" mode**.
+- Xiaomi/POCO mit MIUI: Schalte die Überprüfung in der App **Sicherheit** aus. Sie kann die Entwickleroptionen ausschalten.
+- ZTE: Öffne **Einstellungen**, **Akku**, **Optimize by Scenes**, **Sleep Mode** und schalte die Option ein und wieder aus. Sie kann aktiv sein, obwohl sie als ausgeschaltet angezeigt wird, und verhindert dann nachts Starts.
+- Viele Systeme, besonders von chinesischen Herstellern, haben pro App eine Einstellung **Autostart**. Aktiviere sie für Porter.
+- Firewall-, Werbeblocker- und VPN-Apps können die Netzwerkverbindung blockieren, die ein Start über drahtloses Debugging benötigt. Nimm Porter davon aus.
+
+Falls die eigenen Einstellungen des Geräts Porter nicht im Hintergrund laufen lassen, kannst du die Ausführung im Hintergrund über einen Computer erlauben:
+
+```sh
+adb shell cmd appops set eu.darken.porter RUN_IN_BACKGROUND allow
+adb shell cmd appops set eu.darken.porter RUN_ANY_IN_BACKGROUND allow
+```
+
+Diese Befehle gelten für die Porter-App, in der der Watchdog und der automatische Start laufen.
 
 ## Eine App kann keine Verbindung herstellen
 {: #an-app-cannot-connect }
@@ -93,7 +120,7 @@ Debugging-Zugriff ist eingeschränkter als Root. Android-Versionen und Herstelle
 
 Auf Xiaomi-/POCO-Geräten mit MIUI gibt es in den Entwickleroptionen möglicherweise einen separaten Schalter **USB-Debugging (Sicherheitseinstellungen)**. Nur gewöhnliches USB-Debugging einzuschalten kann Funktionen zur App-Verwaltung weiterhin einschränken. Aktiviere die zusätzliche Einstellung, wenn du diese Funktionen nutzen möchtest, und starte Porter danach neu. Name und Verfügbarkeit der Einstellung unterscheiden sich je nach Systemversion.
 
-Manche OPPO-/OnePlus-Systeme haben in den Entwickleroptionen einen Schalter zur **Berechtigungsüberwachung (Permission monitoring)**, der den Debugging-Zugriff einschränkt. Ihn auszuschalten kann den Vorgang ermöglichen, verändert aber die Schutzeinstellung des Herstellers. Diese herstellerspezifischen Lösungsvorschläge stammen aus der [ursprünglichen Shizuku-Anleitung](https://shizuku.rikka.app/guide/setup/). Sie wurden mit Porter noch nicht auf physischen Geräten überprüft.
+Manche OPPO-/OnePlus-Systeme haben in den Entwickleroptionen einen Schalter zur **Berechtigungsüberwachung (Permission monitoring)**, der den Debugging-Zugriff einschränkt. Ihn auszuschalten kann den Vorgang ermöglichen, verändert aber die Schutzeinstellung des Herstellers. Manche Meizu-Systeme mit Flyme haben in den Entwickleroptionen einen Schalter **Flyme payment protection** mit derselben Wirkung. Diese herstellerspezifischen Lösungsvorschläge stammen aus der [ursprünglichen Shizuku-Anleitung](https://shizuku.rikka.app/guide/setup/) und aus Shizuku-Anleitungen der Community. Sie wurden mit Porter noch nicht auf physischen Geräten überprüft.
 
 ## Die angezeigte Version des laufenden Dienstes weicht ab
 {: #the-version-shown-while-running-is-different }
