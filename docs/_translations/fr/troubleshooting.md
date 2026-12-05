@@ -18,7 +18,7 @@ Avec l’accès par débogage, il est normal de devoir relancer Porter après un
 
 Démarrez Porter manuellement une fois après l’installation avant de compter sur **Lancer au démarrage**. Un démarrage réussi par débogage accorde l’autorisation de paramètres Android nécessaire aux démarrages automatiques suivants. Si une notification mentionne `WRITE_SECURE_SETTINGS`, démarrez Porter avec un ordinateur, puis réessayez.
 
-Le démarrage automatique dépend toujours de la disponibilité du débogage dans Android et de l’autorisation d’exécuter Porter en arrière-plan. En cas d’échec, utilisez un démarrage manuel.
+Le démarrage automatique dépend toujours de la disponibilité du débogage dans Android et de l’autorisation d’exécuter Porter en arrière-plan. Vérifiez les [réglages du fabricant](#manufacturer-settings) pour votre appareil. Si l’échec persiste, utilisez un démarrage manuel.
 
 ## L’association sans fil n’aboutit pas
 {: #wireless-pairing-does-not-finish }
@@ -28,6 +28,7 @@ Le démarrage automatique dépend toujours de la disponibilité du débogage dan
 - Gardez le dialogue de code Android ouvert pendant la saisie dans la notification Porter. Si le code expire, ouvrez un nouveau dialogue.
 - Dans le dialogue intégré de Porter, utilisez le port d’association du dialogue de code, pas le port de connexion de l’écran principal du débogage sans fil.
 - Si un VPN ou une restriction du réseau bloque la détection, essayez un réseau autorisant la communication entre appareils.
+- Sur les appareils Xiaomi/POCO avec MIUI, la notification d’association peut refuser la saisie. Dans les paramètres Android, réglez le style des notifications sur **Android** dans **Notifications**, **Notification shade**, ou sélectionnez **Boîte de dialogue dans l’application** dans **Paramètres**, **Démarrage**, **Méthode d’association** dans Porter.
 
 Si un code a été refusé, choisissez **Réessayer** dans la notification. Si la notification est absente ou affiche encore un ancien code, revenez à **Association** dans Porter et choisissez **Relancer l’association**. Fermez l’ancien dialogue de code d’Android, ouvrez-en un nouveau, puis saisissez le nouveau code. Il n’est pas nécessaire de vider le cache ou les données de Porter.
 
@@ -47,11 +48,37 @@ Si la commande de démarrage signale un fichier absent, copiez une nouvelle comm
 ## Porter s’arrête régulièrement
 {: #porter-keeps-stopping }
 
-Vérifiez d’abord si l’appareil a redémarré ou si Android a désactivé le débogage. Relancez Porter si nécessaire.
+Vérifiez d’abord si l’appareil a redémarré ou si Android a désactivé le débogage. Si Porter a été démarré via l’accès par débogage, désactiver le débogage USB ou les options pour les développeurs l’arrête. Relancez Porter si nécessaire.
 
-Si l’appareil reste allumé, vérifiez les réglages du fabricant concernant la batterie et l’exécution en arrière-plan de Porter. Autorisez cette activité si elle est limitée. Les changements de réseau et les adaptations d’Android par le fabricant peuvent affecter le débogage.
+Si l’appareil reste allumé, vérifiez les réglages du fabricant concernant la batterie et l’exécution en arrière-plan de Porter. Autorisez cette activité si elle est limitée. Les changements de réseau et les adaptations d’Android par le fabricant peuvent affecter le débogage. Consultez les [réglages du fabricant](#manufacturer-settings) pour les causes connues propres à certains appareils.
+
+Pour que Porter redémarre le service après un arrêt inattendu, activez **Chien de garde** dans **Paramètres**, **Démarrage**. Le chien de garde utilise le même mode de démarrage et les mêmes conditions qu’un [démarrage par automatisation](/setup#start-and-stop-from-other-apps), y compris l’association sans fil lorsqu’il passe par le débogage sans fil. Une tentative de redémarrage sans root peut réactiver le débogage ; désactivez donc le chien de garde avant de désactiver le débogage. Le chien de garde s’exécute dans l’application Porter, si bien que les restrictions de batterie d’Android peuvent aussi l’arrêter. Autorisez l’activité en arrière-plan lorsque Porter le demande.
 
 Signalez les arrêts répétés avec le modèle, la version Android, le mode de démarrage et ce qui s’est passé juste avant l’arrêt.
+
+## Réglages du fabricant
+{: #manufacturer-settings }
+
+Ces réglages proviennent de guides de dépannage Shizuku de la communauté et n’ont pas encore été vérifiés avec Porter sur des appareils physiques. Leurs noms et emplacements varient selon la version du système.
+
+- Changer le mode USB peut arrêter Porter lorsqu’il a été démarré via l’accès par débogage, y compris lorsqu’un câble USB relie l’appareil à Android Auto. Le [chien de garde](#porter-keeps-stopping) peut ensuite le redémarrer.
+- Samsung : composez `*#0808#` dans l’application Téléphone, sélectionnez **MTP + ADB** et confirmez avec **OK**, même si cette option était déjà sélectionnée.
+- Sony : ne sélectionnez aucune option dans la boîte de dialogue qui apparaît après le branchement d’un câble USB. Cela change le mode USB.
+- Autres appareils : dans les options pour les développeurs, réglez **Configuration USB par défaut** sur **Charging only** ou **Aucun transfert de données**.
+- Huawei avec EMUI : activez **Allow ADB debugging in "Charge only" mode** dans les options pour les développeurs.
+- Xiaomi/POCO avec MIUI : désactivez l’analyse dans l’application **Sécurité**. Elle peut désactiver les options pour les développeurs.
+- ZTE : ouvrez **Paramètres**, **Batterie**, **Optimize by Scenes**, **Sleep Mode**, puis activez-le et désactivez-le. Il peut être actif tout en apparaissant désactivé, et empêche alors les démarrages la nuit.
+- De nombreux systèmes, notamment ceux des fabricants chinois, proposent un réglage **Démarrage automatique** par application. Activez-le pour Porter.
+- Les applications de pare-feu, de blocage des publicités et de VPN peuvent bloquer la connexion réseau nécessaire à un démarrage par débogage sans fil. Excluez-en Porter.
+
+Si les réglages de l’appareil ne suffisent pas à maintenir Porter en arrière-plan, vous pouvez autoriser l’activité en arrière-plan depuis un ordinateur :
+
+```sh
+adb shell cmd appops set eu.darken.porter RUN_IN_BACKGROUND allow
+adb shell cmd appops set eu.darken.porter RUN_ANY_IN_BACKGROUND allow
+```
+
+Ces commandes s’appliquent à l’application Porter, qui exécute le chien de garde et le démarrage automatique.
 
 ## Une application ne peut pas se connecter
 {: #an-app-cannot-connect }
@@ -93,7 +120,7 @@ Le débogage offre moins de droits que le root. Android et les fabricants impose
 
 Sur Xiaomi/POCO avec MIUI, les options pour les développeurs peuvent proposer **Débogage USB (paramètres de sécurité)** séparément. Le débogage USB ordinaire peut laisser la gestion des applications restreinte. Activez ce réglage supplémentaire pour ces opérations, puis redémarrez Porter. Son nom et sa disponibilité varient selon le système.
 
-Certains systèmes OPPO/OnePlus proposent **Surveillance des autorisations** dans les options pour les développeurs. Ce réglage limite le débogage. Le désactiver peut permettre l’opération, mais modifie une protection du fabricant. Ces solutions viennent du [guide Shizuku original](https://shizuku.rikka.app/guide/setup/) et n’ont pas encore été vérifiées avec Porter sur des appareils physiques.
+Certains systèmes OPPO/OnePlus proposent **Surveillance des autorisations** dans les options pour les développeurs. Ce réglage limite le débogage. Le désactiver peut permettre l’opération, mais modifie une protection du fabricant. Certains systèmes Meizu avec Flyme proposent **Flyme payment protection** dans les options pour les développeurs, avec le même effet. Ces solutions viennent du [guide Shizuku original](https://shizuku.rikka.app/guide/setup/) et de guides Shizuku de la communauté, et n’ont pas encore été vérifiées avec Porter sur des appareils physiques.
 
 ## La version affichée pendant l’exécution est différente
 {: #the-version-shown-while-running-is-different }

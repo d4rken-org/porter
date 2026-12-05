@@ -14,7 +14,7 @@ Starting Porter again after a device restart is normal when using debugging acce
 
 Start Porter manually once after installation before relying on **Start on boot**. A successful debugging start grants the Android setting permission needed for later automatic starts. If a notification mentions `WRITE_SECURE_SETTINGS`, start Porter again using the computer method, then retry.
 
-Automatic start still depends on Android making debugging access available and allowing Porter to run in the background. If it fails, use a manual startup method.
+Automatic start still depends on Android making debugging access available and allowing Porter to run in the background. Check the [manufacturer settings](#manufacturer-settings) for your device. If it still fails, use a manual startup method.
 
 ## Wireless pairing does not finish
 
@@ -23,6 +23,7 @@ Automatic start still depends on Android making debugging access available and a
 - Keep Android's pairing-code dialog open while entering the code in Porter's notification. If the code expires, open a new pairing dialog.
 - If entering the pairing code in Porter's in-app dialog, copy the pairing port from the pairing-code dialog, not the connection port on the main Wireless debugging screen.
 - If a VPN or local-network restriction blocks discovery, try a network where device communication is allowed.
+- On Xiaomi/POCO devices with MIUI, the pairing notification may not accept input. In Android's settings, set the notification style under **Notifications**, **Notification shade** to **Android**, or select **In-app dialog** under **Settings**, **Startup**, **Pairing method** in Porter.
 
 If a code was rejected, choose **Retry** in the notification. If the notification is missing or still shows an old code, return to **Pairing** in Porter and choose **Restart pairing**. Close Android's old pairing-code dialog and open a new one, then enter the new code. You do not need to clear Porter's cache or app data.
 
@@ -40,11 +41,36 @@ If the startup command says a file is missing, copy a fresh command from **View 
 
 ## Porter keeps stopping
 
-First check whether the device restarted or Android disabled debugging. Start Porter again if necessary.
+First check whether the device restarted or Android disabled debugging. If Porter was started through debugging access, turning off USB debugging or Developer options stops it. Start Porter again if necessary.
 
-If it stops while the device stays on, check the manufacturer's battery and background-app settings for Porter. Allow background operation if those settings are restricting it. Network changes and manufacturer modifications to Android can affect debugging access.
+If it stops while the device stays on, check the manufacturer's battery and background-app settings for Porter. Allow background operation if those settings are restricting it. Network changes and manufacturer modifications to Android can affect debugging access. See [manufacturer settings](#manufacturer-settings) for known device-specific causes.
+
+To have Porter restart the service after it stops unexpectedly, enable **Watchdog** under **Settings**, **Startup**. The watchdog uses the same startup method and requirements as an [automation start](/setup#start-and-stop-from-other-apps), including wireless pairing when it uses wireless debugging. A restart attempt without root can turn debugging back on, so turn the watchdog off before turning debugging off. The watchdog runs in the Porter app, so Android's battery restrictions can stop it too. Allow background operation when Porter asks.
 
 Report recurring stops with the device model, Android version, startup method and what happened just before Porter stopped.
+
+## Manufacturer settings
+
+These settings come from community Shizuku troubleshooting guides and have not yet been verified with Porter on physical devices. Their names and locations vary by system version.
+
+- Changing the USB mode can stop Porter when it was started through debugging access, including when a USB cable connects the device to Android Auto. The [watchdog](#porter-keeps-stopping) can restart it afterward.
+- Samsung: dial `*#0808#` in the Phone app, select **MTP + ADB** and confirm with **OK**, even if it was already selected.
+- Sony: do not select an option in the dialog that appears after connecting a USB cable. It changes the USB mode.
+- Other devices: in Developer options, set **Default USB configuration** to **Charging only** or **No data transfer**.
+- Huawei with EMUI: enable **Allow ADB debugging in "Charge only" mode** in Developer options.
+- Xiaomi/POCO with MIUI: turn off the scan in the **Security** app. It can turn off Developer options.
+- ZTE: open **Settings**, **Battery**, **Optimize by Scenes**, **Sleep Mode** and turn it on and off again. It can be active while showing as off, and then prevents starts at night.
+- Many systems, especially from Chinese manufacturers, have a per-app **Auto-start** setting. Enable it for Porter.
+- Firewall, ad-blocking and VPN apps can block the network connection a wireless debugging start needs. Exclude Porter from them.
+
+If the device's own settings do not keep Porter running in the background, you can allow background operation from a computer:
+
+```sh
+adb shell cmd appops set eu.darken.porter RUN_IN_BACKGROUND allow
+adb shell cmd appops set eu.darken.porter RUN_ANY_IN_BACKGROUND allow
+```
+
+These commands apply to the Porter app, which runs the watchdog and automatic start.
 
 ## An app cannot connect
 
@@ -82,7 +108,7 @@ Debugging access is more limited than root. Android versions and manufacturers i
 
 On Xiaomi/POCO devices with MIUI, Developer options may have a separate **USB debugging (Security settings)** switch. Enabling ordinary USB debugging alone may leave app-management operations restricted. Enable the additional setting if you want those operations, then restart Porter. The setting's name and availability vary by system version.
 
-Some OPPO/OnePlus systems have a **Permission monitoring** switch in Developer options that restricts debugging access. Turning it off may allow the operation, but changes the manufacturer's protection setting. These manufacturer-specific workarounds come from the [upstream Shizuku guide](https://shizuku.rikka.app/guide/setup/); they have not yet been verified with Porter on physical devices.
+Some OPPO/OnePlus systems have a **Permission monitoring** switch in Developer options that restricts debugging access. Turning it off may allow the operation, but changes the manufacturer's protection setting. Some Meizu systems with Flyme have a **Flyme payment protection** switch in Developer options with the same effect. These manufacturer-specific workarounds come from the [upstream Shizuku guide](https://shizuku.rikka.app/guide/setup/) and community Shizuku guides; they have not yet been verified with Porter on physical devices.
 
 ## The version shown while running is different
 

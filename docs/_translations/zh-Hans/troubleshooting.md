@@ -18,7 +18,7 @@ description: 使用调试访问时，设备重启后需要重新启动 Porter，
 
 安装后请先手动启动 Porter 一次，再使用**开机启动**。成功通过调试启动后，系统会授予后续自动启动所需的 Android 设置权限。如果通知提到 `WRITE_SECURE_SETTINGS`，请使用电脑再次启动 Porter，然后重试。
 
-自动启动仍取决于 Android 是否提供调试访问，以及是否允许 Porter 在后台运行。失败时请手动启动。
+自动启动仍取决于 Android 是否提供调试访问，以及是否允许 Porter 在后台运行。请查看适用于你设备的[厂商设置](#manufacturer-settings)。如果仍然失败，请手动启动。
 
 ## 无线配对无法完成
 {: #wireless-pairing-does-not-finish }
@@ -28,6 +28,7 @@ description: 使用调试访问时，设备重启后需要重新启动 Porter，
 - 在 Porter 通知中输入配对码时，保持 Android 配对码对话框打开。若配对码过期，请重新打开配对对话框。
 - 在 Porter 应用内对话框中输入时，请复制配对码对话框中的配对端口，而不是无线调试主界面的连接端口。
 - 如果 VPN 或本地网络限制阻止设备发现，请尝试允许设备互相通信的网络。
+- 在使用 MIUI 的小米/POCO 设备上，配对通知可能无法输入。请在 Android 设置的**通知**、**Notification shade** 中将通知样式设为 **Android**，或在 Porter 的**设置**、**启动**、**配对方式**中选择**应用内对话框**。
 
 如果配对码被拒绝，请在通知中选择**重试**。如果通知消失或仍显示旧的配对码，请返回 Porter 的**配对**并选择**重新开始配对**。关闭 Android 的旧配对码对话框，打开新的对话框，然后输入新的配对码。无需清除 Porter 的缓存或应用数据。
 
@@ -47,11 +48,37 @@ description: 使用调试访问时，设备重启后需要重新启动 Porter，
 ## Porter 反复停止
 {: #porter-keeps-stopping }
 
-先检查设备是否重启，或 Android 是否关闭了调试。必要时重新启动 Porter。
+先检查设备是否重启，或 Android 是否关闭了调试。如果 Porter 是通过调试访问启动的，关闭 USB 调试或开发者选项会使其停止。必要时重新启动 Porter。
 
-如果设备没有重启，请检查厂商针对 Porter 的电池和后台应用设置。如果后台运行受到限制，请允许它运行。网络变化和厂商对 Android 的修改都可能影响调试访问。
+如果设备没有重启，请检查厂商针对 Porter 的电池和后台应用设置。如果后台运行受到限制，请允许它运行。网络变化和厂商对 Android 的修改都可能影响调试访问。已知的设备特定原因请参阅[厂商设置](#manufacturer-settings)。
+
+如需让 Porter 在服务意外停止后重新启动服务，请在**设置**、**启动**中开启**看门狗**。看门狗使用与[自动化启动](/setup#start-and-stop-from-other-apps)相同的启动方式和要求，使用无线调试时也需要无线配对。不使用 root 的重启尝试可能会重新开启调试，因此请先关闭看门狗，再关闭调试。看门狗在 Porter 应用中运行，因此 Android 的电池限制也可能使其停止。Porter 请求时，请允许其在后台运行。
 
 报告反复停止的问题时，请附上设备型号、Android 版本、启动方式，以及 Porter 停止前发生的事情。
+
+## 厂商设置
+{: #manufacturer-settings }
+
+这些设置来自社区的 Shizuku 故障排除指南，尚未在实体设备上使用 Porter 验证。其名称和位置因系统版本而异。
+
+- 如果 Porter 是通过调试访问启动的，更改 USB 模式可能会使其停止，包括用 USB 线将设备连接到 Android Auto 时。之后[看门狗](#porter-keeps-stopping)可以重新启动它。
+- 三星：在电话应用中拨打 `*#0808#`，选择 **MTP + ADB** 并点击 **OK** 确认，即使该项已被选中。
+- 索尼：连接 USB 线后出现的对话框中，不要选择任何选项，否则会更改 USB 模式。
+- 其他设备：在开发者选项中将**默认 USB 配置**设为 **Charging only** 或 **No data transfer**。
+- 使用 EMUI 的华为设备：在开发者选项中开启**“仅充电”模式下允许 ADB 调试**。
+- 使用 MIUI 的小米/POCO 设备：在**手机管家**应用中关闭扫描，因为它可能会关闭开发者选项。
+- 中兴：打开**设置**、**电池**、**Optimize by Scenes**、**Sleep Mode**，将其开启后再关闭。它可能显示为关闭但实际处于启用状态，从而阻止夜间启动。
+- 许多系统（尤其是中国厂商的系统）都有按应用设置的**自启动**选项。请为 Porter 开启该选项。
+- 防火墙、广告拦截和 VPN 应用可能会阻止无线调试启动所需的网络连接。请将 Porter 排除在外。
+
+如果设备自身的设置无法让 Porter 保持后台运行，可以通过电脑允许后台运行：
+
+```sh
+adb shell cmd appops set eu.darken.porter RUN_IN_BACKGROUND allow
+adb shell cmd appops set eu.darken.porter RUN_ANY_IN_BACKGROUND allow
+```
+
+这些命令作用于 Porter 应用，看门狗和自动启动都在该应用中运行。
 
 ## 应用无法连接
 {: #an-app-cannot-connect }
@@ -93,7 +120,7 @@ adb -s TV_SERIAL install -r /path/to/porter-compat.apk
 
 在使用 MIUI 的小米/POCO 设备上，开发者选项可能有单独的 **USB 调试（安全设置）**开关。仅开启普通 USB 调试时，应用管理操作可能仍受限制。若需要这些操作，请开启额外设置并重新启动 Porter。名称和可用性因系统版本而异。
 
-部分 OPPO/OnePlus 系统的开发者选项中有**权限监控**开关，会限制调试访问。关闭后可能允许相关操作，但会改变厂商的安全保护设置。这些厂商特定的解决方法来自[原版 Shizuku 指南](https://shizuku.rikka.app/guide/setup/)，尚未在实体设备上使用 Porter 验证。
+部分 OPPO/OnePlus 系统的开发者选项中有**权限监控**开关，会限制调试访问。关闭后可能允许相关操作，但会改变厂商的安全保护设置。部分使用 Flyme 的魅族系统在开发者选项中有 **Flyme 支付保护**开关，效果相同。这些厂商特定的解决方法来自[原版 Shizuku 指南](https://shizuku.rikka.app/guide/setup/)和社区 Shizuku 指南，尚未在实体设备上使用 Porter 验证。
 
 ## 运行时显示的版本不同
 {: #the-version-shown-while-running-is-different }

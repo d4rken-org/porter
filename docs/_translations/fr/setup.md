@@ -43,11 +43,11 @@ Une connexion Wi-Fi et Android 11 ou ultérieur sont nécessaires. Certains fabr
 6. Revenez à Porter et touchez **Démarrer** dans la section du débogage sans fil.
 7. Vérifiez que Porter indique qu’il est en cours d’exécution.
 
-Lorsque Porter s’arrête, il laisse les paramètres de débogage Android activés. Vous pouvez les désactiver dans les options pour les développeurs quand vous n’en avez plus besoin. Pour que le débogage sans fil soit désactivé chaque fois que Porter démarre par son intermédiaire, activez l’option **Désactiver le débogage sans fil** dans **Paramètres**, **Démarrage**. Cela déconnecte les ordinateurs et les applications qui utilisent le débogage sans fil, et Android peut redemander d’autoriser le réseau au prochain démarrage, y compris lors des redémarrages automatiques.
+Lorsque Porter s’arrête, il laisse les paramètres de débogage Android activés. Vous pouvez les désactiver dans les options pour les développeurs quand vous n’en avez plus besoin. **Lancer au démarrage**, le chien de garde et les [démarrages par automatisation](#start-and-stop-from-other-apps) peuvent réactiver le débogage lorsqu’ils tentent de démarrer Porter sans root. Pour que le débogage reste désactivé, désactivez **Lancer au démarrage** et **Chien de garde** dans **Paramètres**, **Démarrage**, ainsi que les automatisations qui démarrent Porter. Pour que le débogage sans fil soit désactivé chaque fois que Porter démarre par son intermédiaire, activez l’option **Désactiver le débogage sans fil** dans **Paramètres**, **Démarrage**. Cela déconnecte les ordinateurs et les applications qui utilisent le débogage sans fil, et Android peut redemander d’autoriser le réseau au prochain démarrage, y compris lors des redémarrages automatiques.
 
 **Garder ADB en TCP jusqu’au redémarrage** (Paramètres, Démarrage) permet à Porter de redémarrer sans Wi-Fi jusqu’au prochain redémarrage de l’appareil. Après un démarrage par le débogage sans fil, Porter bascule ADB sur le port TCP 5555. Cela redémarre ADB : les ordinateurs et applications connectés sont déconnectés et tout ce qu’ils ont lancé via ADB s’arrête. Porter indique ce que la bascule a arrêté, dans la sortie du démarrage ou, pour un démarrage en arrière-plan, dans une notification. Porter ne fait pas cette bascule tant que le service Shizuku d’origine est en cours d’exécution et a été lancé via ADB ; Shizuku lancé avec root continue de fonctionner. Jusqu’au redémarrage, ADB écoute sans chiffrement sur le port 5555 sur tous les réseaux que rejoint l’appareil, et les connexions doivent toujours être autorisées. Lorsque vous désactivez l’option, Porter propose de fermer le port immédiatement, ce qui arrête Porter. Si Android demande « Autoriser le débogage USB ? », autorisez-le. S’il demande à nouveau d’autoriser le débogage sans fil sur ce réseau, Porter continue de fonctionner quelle que soit votre réponse.
 
-L’association n’est normalement nécessaire qu’une fois. Le démarrage du service est une étape distincte, à répéter après chaque redémarrage de l’appareil. Si Android oublie l’association, recommencez ces étapes.
+L’association n’est normalement nécessaire qu’une fois. Le démarrage du service est une étape distincte, à répéter après chaque redémarrage de l’appareil. Si Android oublie l’association, recommencez ces étapes. Par défaut, Android révoque les autorisations de débogage inutilisées depuis 7 jours. S’il vous arrive de rester plus longtemps sans démarrer Porter, activez **Disable adb authorization timeout** dans les options pour les développeurs. Cela désactive l’expiration automatique de toutes les autorisations de débogage enregistrées, pas seulement celles de Porter : les ordinateurs et applications autorisés auparavant le restent même s’ils ne sont pas utilisés.
 
 Si vous avez choisi la boîte de dialogue intégrée dans **Paramètres**, **Démarrage**, **Méthode d’association**, attendez que le dialogue de Porter détecte le service, puis saisissez-y le code. S’il demande un port, utilisez le port d’association du dialogue de code d’Android, pas le port de connexion de l’écran principal du débogage sans fil.
 
@@ -98,6 +98,26 @@ Si l’application propose un sélecteur de service, choisissez Porter. Suivez l
 {: #stop-porter }
 
 Touchez la carte indiquant que Porter est en cours d’exécution, puis **Arrêter Porter**. Les applications connectées perdent l’accès jusqu’au prochain démarrage de Porter.
+
+## Démarrer et arrêter depuis d’autres applications
+{: #start-and-stop-from-other-apps }
+
+Les applications d’automatisation peuvent démarrer et arrêter Porter en envoyant un broadcast. Ouvrez **Paramètres**, **Contrôler Porter avec des applications d’automatisation** dans Porter pour voir les valeurs à utiliser :
+
+- Action : `eu.darken.porter.START` ou `eu.darken.porter.STOP`
+- Package : `eu.darken.porter`
+- Cible : Broadcast Receiver
+- Extra : une chaîne nommée `auth` contenant le jeton affiché dans Porter
+
+Par exemple, depuis un ordinateur :
+
+```sh
+adb shell am broadcast -a eu.darken.porter.START -p eu.darken.porter --es auth YOUR_TOKEN
+```
+
+Porter ignore les broadcasts sans le bon jeton. Un jeton incorrect affiche une notification ; un broadcast sans extra `auth`, ou avec un extra vide, est ignoré sans notification. Toute application qui connaît le jeton peut démarrer ou arrêter Porter : gardez-le secret. **Régénérer le jeton ?** le remplace ; mettez ensuite vos automatisations à jour.
+
+Ce démarrage fonctionne comme **Lancer au démarrage** dans **Paramètres**, **Démarrage** : avec root si vous avez démarré Porter avec root la dernière fois, sinon via l’accès par débogage. Si l’appareil accepte déjà ADB sur un port TCP, Porter utilise ce port ; cela ne nécessite pas de Wi-Fi et fonctionne aussi avant Android 11, y compris sur d’anciens Android TV. Sinon, il faut Android 11 ou ultérieur, le Wi-Fi et un Porter associé par débogage sans fil, même si vous démarrez habituellement Porter depuis un ordinateur. Démarrez vous-même Porter une fois avec succès avant de compter sur l’automatisation. Les démarrages par automatisation sont sans effet dans un utilisateur Android secondaire.
 
 ## Mettre à jour Porter
 {: #update-porter }
