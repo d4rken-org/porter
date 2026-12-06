@@ -47,6 +47,7 @@ object PorterSettings {
         const val KEY_AUTO_UPDATE_SERVICE = "auto_update_service"
         const val KEY_WIRELESS_DEBUGGING_OFF = "wireless_debugging_off"
         const val KEY_ADB_TCP_MODE = "adb_tcp_mode"
+        const val KEY_ADB_TCP_MODE_SHIZUKU_NOTICE_BOOT = "adb_tcp_mode_shizuku_notice_boot"
         const val KEY_TCP_PORT = "tcp_port"
         const val KEY_THEME_STYLE = "theme_style"
         const val KEY_THEME_COLOR = "theme_color"

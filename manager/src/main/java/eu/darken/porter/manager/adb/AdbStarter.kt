@@ -92,7 +92,8 @@ private const val TLS_REDISCOVERY_TIMEOUT_MS = 15_000L
  * on [PorterSettings.ADB_TCP_MODE_PORT] and starts over that. The switch restarts adbd, and init
  * kills adbd's process group, so it has to come before the start. It is skipped unless the group
  * could be read and holds no original Shizuku server, and what else it stops is noted, for a
- * background start ([log] null) through [notifyStopped]. A switch that does not take falls back
+ * background start ([log] null) through [notifyStopped]. A background start skipped for such a
+ * Shizuku server says so through [notifyShizukuSkip]. A switch that does not take falls back
  * to wireless debugging.
  */
 internal suspend fun <C : Closeable> runStarterOverAdb(
@@ -109,6 +110,7 @@ internal suspend fun <C : Closeable> runStarterOverAdb(
     },
     pause: suspend (Long) -> Unit = { delay(it) },
     notifyStopped: (names: List<String>) -> Unit = { showAdbTcpModeStoppedNotification(context, it) },
+    notifyShizukuSkip: () -> Unit = { showAdbTcpModeShizukuSkipNotification(context) },
 ) {
     suspend fun connectLogged(p: Int, tls: Boolean): C {
         log?.invoke("Connecting on port $p...")
@@ -132,6 +134,7 @@ internal suspend fun <C : Closeable> runStarterOverAdb(
         val reason = if (group is AdbGroup.Known) "the Shizuku service started over ADB is running"
         else "could not check what runs over ADB"
         note("Not switching ADB to TCP: $reason")
+        if (log == null && group is AdbGroup.Known && group.shizuku) notifyShizukuSkip()
         runStarter(connectLogged(port, true))
         return
     }

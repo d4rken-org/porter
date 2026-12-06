@@ -43,6 +43,7 @@ class RunStarterOverAdbTest {
     private val clients = mutableListOf<FakeClient>()
     private val pauses = mutableListOf<Long>()
     private val notified = mutableListOf<List<String>>()
+    private var shizukuNotices = 0
 
     private var checkOutput = groupOutput()
     private var checkFailure: Exception? = null
@@ -112,6 +113,10 @@ class RunStarterOverAdbTest {
             events += "notify $names"
             notified += names
         },
+        notifyShizukuSkip = {
+            events += "shizuku notice"
+            shizukuNotices++
+        },
     )
 
     @Before fun setUp() {
@@ -150,14 +155,39 @@ class RunStarterOverAdbTest {
         start()
         assertEquals(checkOverTls + startOverTls, events)
         assertTrue(logs.toString(), "Not switching ADB to TCP: the Shizuku service started over ADB is running" in logs)
+        assertEquals(0, shizukuNotices)
     }
 
-    @Test fun aSkipInTheBackgroundNotifiesNothing() = runTest {
+    @Test fun aShizukuSkipInTheBackgroundNotifiesOnce() = runTest {
         tcpMode()
         checkOutput = groupOutput("porter-group-proc:2001:1:shizuku_server", "porter-group-proc:3414:1:sleep")
         start(log = null)
-        assertEquals(checkOverTls + startOverTls, events)
+        assertEquals(checkOverTls + listOf("shizuku notice") + startOverTls, events)
+        assertFalse(events.toString(), events.any { it.startsWith("tcpip:") })
+        assertEquals(1, shizukuNotices)
         assertEquals(emptyList<List<String>>(), notified)
+    }
+
+    @Test fun anUnknownGroupInTheBackgroundNotifiesNothing() = runTest {
+        tcpMode()
+        checkOutput = ""
+        start(log = null)
+        assertEquals(checkOverTls + startOverTls, events)
+        assertEquals(0, shizukuNotices)
+        assertEquals(emptyList<List<String>>(), notified)
+    }
+
+    @Test fun aBackgroundStartWithoutShizukuGivesNoShizukuNotice() = runTest {
+        tcpMode()
+        checkOutput = groupOutput(*SLEEPERS)
+        start(log = null)
+        assertEquals(
+            checkOverTls + switchOverTls + listOf(
+                "pause $TCP_SWITCH_POLL_MS", "notify [sleep, sh]", "connect 5555 plain", "starter 5555",
+            ),
+            events,
+        )
+        assertEquals(0, shizukuNotices)
     }
 
     private suspend fun assertUnknownSkipsTheSwitch(expected: List<String> = checkOverTls + startOverTls) {

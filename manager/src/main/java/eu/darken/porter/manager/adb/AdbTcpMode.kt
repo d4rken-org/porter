@@ -3,6 +3,7 @@ package eu.darken.porter.manager.adb
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.provider.Settings
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import java.io.Closeable
@@ -145,6 +146,47 @@ internal fun showAdbTcpModeStoppedNotification(context: Context, names: List<Str
         nm.notify(ADB_TCP_MODE_STOPPED_NOTIFICATION_ID, notification)
     } catch (e: Exception) {
         LOGGER.w(e, "Could not post the ADB TCP switch notification")
+    }
+}
+
+/** An unknown [bootCount] (-1) always notifies. */
+internal fun shouldNotifyShizukuSkip(bootCount: Int, lastNotifiedBoot: Int): Boolean =
+    bootCount < 0 || bootCount != lastNotifiedBoot
+
+/** Tells once per boot that a background start kept wireless debugging for an original Shizuku server. */
+internal fun showAdbTcpModeShizukuSkipNotification(context: Context) {
+    try {
+        val bootCount = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
+        val preferences = PorterSettings.preferences
+        val lastNotifiedBoot = preferences.getInt(PorterSettings.Keys.KEY_ADB_TCP_MODE_SHIZUKU_NOTICE_BOOT, -1)
+        if (!shouldNotifyShizukuSkip(bootCount, lastNotifiedBoot)) return
+
+        NotificationChannels.create(context, NotificationChannels.ADB_START,
+            context.getString(R.string.wadb_notification_title), NotificationManager.IMPORTANCE_LOW)
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        val msg = context.getString(R.string.adb_tcp_mode_shizuku_skip_text)
+        val pendingIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+            PendingIntent.getActivity(
+                context, ADB_TCP_MODE_STOPPED_NOTIFICATION_ID, it,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
+        val notification = NotificationCompat.Builder(context, NotificationChannels.ADB_START)
+            .setSmallIcon(R.drawable.ic_system_icon)
+            .setContentTitle(context.getString(R.string.adb_tcp_mode_shizuku_skip_title))
+            .setContentText(msg)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .setSilent(true)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(msg))
+            .build()
+
+        nm.notify(ADB_TCP_MODE_STOPPED_NOTIFICATION_ID, notification)
+        preferences.edit().putInt(PorterSettings.Keys.KEY_ADB_TCP_MODE_SHIZUKU_NOTICE_BOOT, bootCount).apply()
+    } catch (e: Exception) {
+        LOGGER.w(e, "Could not post the ADB TCP Shizuku notification")
     }
 }
 
