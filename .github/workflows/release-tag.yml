@@ -103,12 +103,6 @@ jobs:
       - name: Set up Android build
         if: steps.existing.outputs.published != 'true'
         uses: ./.github/actions/android-setup
-      - name: Restore Robolectric android-all jars
-        if: steps.existing.outputs.published != 'true'
-        uses: ./.github/actions/robolectric-jars
-        with:
-          mode: restore
-          group: unit
       - name: Unit tests
         if: steps.existing.outputs.published != 'true'
         run: ./gradlew :manager:testFossDebugUnitTest :manager:testGplayDebugUnitTest :server:testDebugUnitTest

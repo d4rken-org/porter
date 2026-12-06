@@ -78,10 +78,15 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/sdk-branch
       - uses: ./.github/actions/android-setup
+      - name: Snapshot dependency caches (temporary)
+        uses: ./.github/actions/dependency-report
+        with:
+          phase: setup
       # The release manager is the minified build that ships, signed with the debug key like
       # everything else here.
+      # Temporary: through the dependency report's --debug wrapper.
       - name: Build test APKs
-        run: ./gradlew :manager:assembleFossDebug :compat:assembleDebug :manager:assembleFossRelease :compat:assembleRelease :probe:assemblePorterDebug :probe:assembleLegacyDebug :probe:assembleBridgeRelease :unlisted-manager-fixture:assembleDebug :service-update-fixture:assembleDebug -Pporter.developmentSigning=true
+        run: bash .github/actions/dependency-report/gradle.sh :manager:assembleFossDebug :compat:assembleDebug :manager:assembleFossRelease :compat:assembleRelease :probe:assemblePorterDebug :probe:assembleLegacyDebug :probe:assembleBridgeRelease :unlisted-manager-fixture:assembleDebug :service-update-fixture:assembleDebug -Pporter.developmentSigning=true
       # Several roots, so the artifact is rooted at the workspace and every job downloads each APK to
       # the path it was built at.
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f #v6.0.0
@@ -101,6 +106,11 @@ jobs:
             test-fixtures/unlisted-manager/build/outputs/apk/debug/*.apk
             test-fixtures/service-update/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+      - name: Dependency report (temporary)
+        if: always()
+        uses: ./.github/actions/dependency-report
+        with:
+          phase: report
 
   smoke:
     name: ${{ matrix.suite }} (Android ${{ matrix.api }}${{ matrix.build == 'release' && ', release' || '' }})
