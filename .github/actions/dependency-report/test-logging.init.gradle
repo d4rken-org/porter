@@ -1,0 +1,21 @@
+// TEMPORARY dependency report, removed with the rest of dependency-report. For every Test task:
+// - Robolectric prints "Transferring <url>" before each download, which Gradle records in the test
+//   result XML.
+// - Under --debug, Gradle logs test events with the DEBUG test logging settings (every event, every
+//   test's output). They get the LIFECYCLE defaults instead, so a failing test is logged as it is
+//   without --debug: its name and a short exception. filter.awk keeps these lines on the console.
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+import org.gradle.api.tasks.testing.logging.TestLogEvent
+import org.gradle.api.tasks.testing.logging.TestStackTraceFilter
+
+allprojects {
+    tasks.withType(Test).configureEach { Test test ->
+        test.systemProperty('robolectric.logging.enabled', 'true')
+        test.testLogging.debug { logging ->
+            logging.setEvents(EnumSet.of(TestLogEvent.FAILED))
+            logging.setExceptionFormat(TestExceptionFormat.SHORT)
+            logging.setMinGranularity(-1)
+            logging.setStackTraceFilters(EnumSet.of(TestStackTraceFilter.TRUNCATE))
+        }
+    }
+}
