@@ -60,10 +60,6 @@ jobs:
       - name: Test CI helpers
         run: python3 -m unittest discover -s tools/ci -p 'test_*.py'
       - uses: ./.github/actions/android-setup
-      - name: Snapshot dependency caches (temporary)
-        uses: ./.github/actions/dependency-report
-        with:
-          phase: setup
       - name: Check release version and scripts
         run: |
           bash tools/release/bump.sh --mode=check
@@ -71,8 +67,7 @@ jobs:
           shellcheck tools/release/bump.sh
           bats tools/release/bump.bats
       - name: Unit tests
-        # Temporary: through the dependency report's --debug wrapper.
-        run: bash .github/actions/dependency-report/gradle.sh :manager:testFossDebugUnitTest :manager:testGplayDebugUnitTest :server:testDebugUnitTest
+        run: ./gradlew :manager:testFossDebugUnitTest :manager:testGplayDebugUnitTest :server:testDebugUnitTest
       - name: Upload unit test reports
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f #v6.0.0
@@ -83,8 +78,7 @@ jobs:
             **/build/reports/tests/**
           if-no-files-found: warn
       - name: Build development APKs
-        # Temporary: through the dependency report's --debug wrapper.
-        run: bash .github/actions/dependency-report/gradle.sh :manager:assembleDebug :compat:assembleDebug :probe:assembleDebug
+        run: ./gradlew :manager:assembleDebug :compat:assembleDebug :probe:assembleDebug
       - name: Verify APK identities
         run: |
           python3 tools/verify-apks.py manager/build/outputs/apk/foss/debug/*.apk compat/build/outputs/apk/debug/*.apk --embedded required
@@ -97,12 +91,6 @@ jobs:
             compat/build/outputs/apk/debug/*.apk
             probe/build/outputs/apk/**/*.apk
           if-no-files-found: error
-      - name: Dependency report (temporary)
-        if: always()
-        uses: ./.github/actions/dependency-report
-        with:
-          phase: report
-          unit-tests: 'true'
 
   lint:
     name: Android lint
@@ -115,12 +103,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/sdk-branch
       - uses: ./.github/actions/android-setup
-      - name: Snapshot dependency caches (temporary)
-        uses: ./.github/actions/dependency-report
-        with:
-          phase: setup
-      # Temporary: through the dependency report's --debug wrapper.
-      - run: bash .github/actions/dependency-report/gradle.sh :manager:lintVitalFossRelease :manager:lintVitalGplayRelease :compat:lintVitalRelease -Pporter.developmentSigning=true
+      - run: ./gradlew :manager:lintVitalFossRelease :manager:lintVitalGplayRelease :compat:lintVitalRelease -Pporter.developmentSigning=true
       - name: Upload lint reports
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f #v6.0.0
@@ -129,11 +112,6 @@ jobs:
           path: |
             **/build/reports/lint-*
             **/build/intermediates/lint_vital_intermediate_text_report/**
-      - name: Dependency report (temporary)
-        if: always()
-        uses: ./.github/actions/dependency-report
-        with:
-          phase: report
 
   wrapper:
     name: Gradle wrapper validation
