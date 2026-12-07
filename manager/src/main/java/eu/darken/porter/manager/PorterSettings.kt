@@ -47,7 +47,6 @@ object PorterSettings {
         const val KEY_AUTO_UPDATE_SERVICE = "auto_update_service"
         const val KEY_WIRELESS_DEBUGGING_OFF = "wireless_debugging_off"
         const val KEY_ADB_TCP_MODE = "adb_tcp_mode"
-        const val KEY_ADB_TCP_MODE_SHIZUKU_NOTICE_BOOT = "adb_tcp_mode_shizuku_notice_boot"
         const val KEY_TCP_PORT = "tcp_port"
         const val KEY_THEME_STYLE = "theme_style"
         const val KEY_THEME_COLOR = "theme_color"
@@ -56,6 +55,7 @@ object PorterSettings {
         const val KEY_LAUNCH_MODE = "mode"
         const val KEY_AUTH_TOKEN = "auth_token"
         const val KEY_STARTED_BOOT = "started_boot"
+        const val KEY_SHIZUKU_NOTICE_BOOT = "shizuku_notice_boot"
         const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
         const val KEY_UPDATE_CHECK = "update_check"
         const val KEY_UPDATE_CHANNEL = "update_channel"
@@ -153,6 +153,15 @@ object PorterSettings {
         val boots = checkNotNull(bootStorage) { "PorterSettings.initialize was not called" }
         if (boots.contains(Keys.KEY_STARTED_BOOT) && boots.getInt(Keys.KEY_STARTED_BOOT, 0) == bootCount) return false
         boots.edit().putInt(Keys.KEY_STARTED_BOOT, bootCount).commit()
+        return true
+    }
+
+    /** Marks [bootCount] as told of a skipped switch to TCP, and reports whether it was not yet; committed as in [claimBoot]. */
+    @Synchronized
+    fun claimShizukuNoticeBoot(bootCount: Int): Boolean {
+        val boots = checkNotNull(bootStorage) { "PorterSettings.initialize was not called" }
+        if (boots.contains(Keys.KEY_SHIZUKU_NOTICE_BOOT) && boots.getInt(Keys.KEY_SHIZUKU_NOTICE_BOOT, 0) == bootCount) return false
+        boots.edit().putInt(Keys.KEY_SHIZUKU_NOTICE_BOOT, bootCount).commit()
         return true
     }
 

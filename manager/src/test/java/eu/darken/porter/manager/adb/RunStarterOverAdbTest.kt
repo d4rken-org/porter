@@ -117,6 +117,7 @@ class RunStarterOverAdbTest {
             events += "shizuku notice"
             shizukuNotices++
         },
+        clearShizukuSkip = { events += CLEAR_NOTICE },
     )
 
     @Before fun setUp() {
@@ -166,6 +167,7 @@ class RunStarterOverAdbTest {
         assertFalse(events.toString(), events.any { it.startsWith("tcpip:") })
         assertEquals(1, shizukuNotices)
         assertEquals(emptyList<List<String>>(), notified)
+        assertFalse(events.toString(), CLEAR_NOTICE in events)
     }
 
     @Test fun anUnknownGroupInTheBackgroundNotifiesNothing() = runTest {
@@ -175,6 +177,7 @@ class RunStarterOverAdbTest {
         assertEquals(checkOverTls + startOverTls, events)
         assertEquals(0, shizukuNotices)
         assertEquals(emptyList<List<String>>(), notified)
+        assertFalse(events.toString(), CLEAR_NOTICE in events)
     }
 
     @Test fun aBackgroundStartWithoutShizukuGivesNoShizukuNotice() = runTest {
@@ -183,7 +186,7 @@ class RunStarterOverAdbTest {
         start(log = null)
         assertEquals(
             checkOverTls + switchOverTls + listOf(
-                "pause $TCP_SWITCH_POLL_MS", "notify [sleep, sh]", "connect 5555 plain", "starter 5555",
+                "pause $TCP_SWITCH_POLL_MS", CLEAR_NOTICE, "notify [sleep, sh]", "connect 5555 plain", "starter 5555",
             ),
             events,
         )
@@ -243,7 +246,7 @@ class RunStarterOverAdbTest {
         tcpMode()
         start()
         assertEquals(
-            checkOverTls + switchOverTls + listOf("pause $TCP_SWITCH_POLL_MS", "connect 5555 plain", "starter 5555"),
+            checkOverTls + switchOverTls + listOf("pause $TCP_SWITCH_POLL_MS", CLEAR_NOTICE, "connect 5555 plain", "starter 5555"),
             events,
         )
         assertTrue(logs.toString(), "Switching ADB to TCP port 5555..." in logs)
@@ -256,7 +259,7 @@ class RunStarterOverAdbTest {
         checkOutput = groupOutput("porter-group-proc:3414:1:sleep")
         start()
         assertEquals(
-            checkOverTls + switchOverTls + listOf("pause $TCP_SWITCH_POLL_MS", "connect 5555 plain", "starter 5555"),
+            checkOverTls + switchOverTls + listOf("pause $TCP_SWITCH_POLL_MS", CLEAR_NOTICE, "connect 5555 plain", "starter 5555"),
             events,
         )
     }
@@ -266,7 +269,7 @@ class RunStarterOverAdbTest {
         checkOutput = groupOutput(*SLEEPERS)
         start()
         assertEquals(
-            checkOverTls + switchOverTls + listOf("pause $TCP_SWITCH_POLL_MS", "connect 5555 plain", "starter 5555"),
+            checkOverTls + switchOverTls + listOf("pause $TCP_SWITCH_POLL_MS", CLEAR_NOTICE, "connect 5555 plain", "starter 5555"),
             events,
         )
         assertTrue(
@@ -282,7 +285,7 @@ class RunStarterOverAdbTest {
         start(log = null)
         assertEquals(
             checkOverTls + switchOverTls + listOf(
-                "pause $TCP_SWITCH_POLL_MS", "notify [sleep, sh]", "connect 5555 plain", "starter 5555",
+                "pause $TCP_SWITCH_POLL_MS", CLEAR_NOTICE, "notify [sleep, sh]", "connect 5555 plain", "starter 5555",
             ),
             events,
         )
@@ -293,7 +296,7 @@ class RunStarterOverAdbTest {
         tcpMode()
         start(log = null)
         assertEquals(
-            checkOverTls + switchOverTls + listOf("pause $TCP_SWITCH_POLL_MS", "connect 5555 plain", "starter 5555"),
+            checkOverTls + switchOverTls + listOf("pause $TCP_SWITCH_POLL_MS", CLEAR_NOTICE, "connect 5555 plain", "starter 5555"),
             events,
         )
         assertEquals(emptyList<List<String>>(), notified)
@@ -313,7 +316,7 @@ class RunStarterOverAdbTest {
         tcpipFailure = EOFException()
         start()
         assertEquals(
-            checkOverTls + switchOverTls + listOf("pause $TCP_SWITCH_POLL_MS", "connect 5555 plain", "starter 5555"),
+            checkOverTls + switchOverTls + listOf("pause $TCP_SWITCH_POLL_MS", CLEAR_NOTICE, "connect 5555 plain", "starter 5555"),
             events,
         )
     }
@@ -324,6 +327,7 @@ class RunStarterOverAdbTest {
         start()
         assertEquals(checkOverTls + switchOverTls + startOverTls, events.filterNot { it.startsWith("pause") })
         assertEquals(TCP_SWITCH_WAIT_MS, pauses.sum())
+        assertFalse(events.toString(), CLEAR_NOTICE in events)
     }
 
     @Test fun aBackgroundSwitchThatDidNotTakeNotifiesNothing() = runTest {
@@ -338,6 +342,18 @@ class RunStarterOverAdbTest {
         )
         assertEquals(TCP_SWITCH_WAIT_MS, pauses.sum())
         assertEquals("notification posted although ADB did not switch to TCP", emptyList<List<String>>(), notified)
+        assertFalse(events.toString(), CLEAR_NOTICE in events)
+    }
+
+    /** The skip notice says starting still needs Wi-Fi, which a switch that took makes wrong. */
+    @Test fun aSwitchThatTookClearsTheShizukuNoticeOnce() = runTest {
+        tcpMode()
+        checkOutput = groupOutput(*SLEEPERS)
+        start(log = null)
+        assertEquals(1, events.count { it == CLEAR_NOTICE })
+        val cleared = events.indexOf(CLEAR_NOTICE)
+        assertEquals(events.toString(), "pause $TCP_SWITCH_POLL_MS", events[cleared - 1])
+        assertEquals(events.toString(), "notify [sleep, sh]", events[cleared + 1])
     }
 
     @Test fun aFailedSwitchConnectStartsOverTlsWithoutWaiting() = runTest {
@@ -353,7 +369,7 @@ class RunStarterOverAdbTest {
         start()
         assertEquals(
             checkOverTls + switchOverTls + listOf(
-                "pause $TCP_SWITCH_POLL_MS", "connect 5555 plain",
+                "pause $TCP_SWITCH_POLL_MS", CLEAR_NOTICE, "connect 5555 plain",
                 "discover excluding $TLS_PORT", "connect $DISCOVERED_PORT tls", "starter $DISCOVERED_PORT",
             ),
             events,
@@ -367,7 +383,7 @@ class RunStarterOverAdbTest {
         start(log = null)
         assertEquals(
             checkOverTls + switchOverTls + listOf(
-                "pause $TCP_SWITCH_POLL_MS", "notify [sleep, sh]", "connect 5555 plain",
+                "pause $TCP_SWITCH_POLL_MS", CLEAR_NOTICE, "notify [sleep, sh]", "connect 5555 plain",
                 "discover excluding $TLS_PORT", "connect $DISCOVERED_PORT tls", "starter $DISCOVERED_PORT",
             ),
             events,
@@ -429,6 +445,7 @@ class RunStarterOverAdbTest {
         const val TLS_PORT = 37123
         const val DISCOVERED_PORT = 41000
         const val STARTER = "shell:starter"
+        const val CLEAR_NOTICE = "clear shizuku notice"
 
         val SLEEPERS = arrayOf(
             "porter-group-proc:3414:1:sleep",
