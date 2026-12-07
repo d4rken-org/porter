@@ -277,6 +277,9 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.4")
 
     implementation("org.bouncycastle:bcpkix-jdk18on:1.80")
+    constraints {
+        implementation("org.bouncycastle:bcutil-jdk18on:1.80.2")
+    }
     implementation("com.github.topjohnwu.libsu:core:6.0.0")
 
     implementation("io.github.vvb2060.ndk:boringssl:20250114")
