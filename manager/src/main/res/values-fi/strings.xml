@@ -439,11 +439,11 @@
     <string name="porter_debug_recording_summary">Toista ongelma ja lopeta sitten tallennus.</string>
     <string name="porter_debug_start_summary">Tallenna, mitä tapahtuu, kun toistat ongelman.</string>
     <string name="porter_debug_notification">Avaa tuki napauttamalla tai lopeta tallennus alta.</string>
-    <string name="porter_debug_consent">Tallenne voi sisältää arkaluonteisia tietoja, kuten sovellusten nimiä, laitteen tietoja ja Porterin kautta suoritettuja toimintoja. Lokit pysyvät tällä laitteella, kunnes päätät jakaa ne.\n\nAloita tallennus, toista ongelma ja palaa sitten tänne lopettamaan. Tallennus keskeytyy, kun Android sulkee Porterin, ja jatkuu, kun se avataan uudelleen, enintään 30 minuutin ajan.</string>
+    <string name="porter_debug_consent">Tallenne voi sisältää arkaluonteisia tietoja, kuten sovellusten nimiä, laitteen tietoja ja Porterin kautta suoritettuja toimintoja. Lokit pysyvät tällä laitteella, kunnes päätät jakaa ne.\n\nAloita tallennus, toista ongelma ja palaa sitten tänne lopettamaan. Tallennus jatkuu, kunnes lopetat sen. Jos Android sulkee Porterin tai laite käynnistyy uudelleen, tallennus keskeytyy ja jatkuu, kun Porter avataan uudelleen.</string>
     <string name="porter_debug_short">Tämä tallenne on hyvin lyhyt. Toistitko ongelman? Voit peruuttaa ja jatkaa tallentamista.</string>
     <string name="porter_debug_stop_message">Tallennetaanko tämä tallenne? Voit jakaa sen kohdasta Tallennetut virheenkorjauslokit tai liittää sen, kun otat yhteyttä tukeen.</string>
     <string name="porter_debug_saved">Tallennetut virheenkorjauslokit</string>
-    <string name="porter_debug_storage">Viisi viimeisintä tallennetta säilytetään. Jokainen tallenne sisältää sovelluslokit ja palvelun diagnostiikkatiedot, ja tallennus pysähtyy automaattisesti aikarajan jälkeen. Tallenteet jätetään pois Android-varmuuskopioista.</string>
+    <string name="porter_debug_storage">Viisi viimeisintä tallennetta säilytetään. Jokainen tallenne sisältää sovelluslokit ja palvelun diagnostiikkatiedot. Tallenteet jätetään pois Android-varmuuskopioista.</string>
     <string name="porter_debug_count">Tallenteita: %1$d</string>
     <string name="porter_debug_empty">Ei tallennettuja virheenkorjauslokeja</string>
     <string name="porter_debug_share">Jaa virheenkorjausloki</string>

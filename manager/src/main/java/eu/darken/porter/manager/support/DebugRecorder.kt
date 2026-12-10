@@ -42,9 +42,9 @@ class DebugRecorder internal constructor(
     private val appContext: Context,
     storeOverride: DebugLogStore? = null,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
-    private val managerLog: (pid: Int) -> java.lang.Process = { pid ->
-        // Replays what is logged between the launch and logcat attaching.
-        val since = SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US).format(Date())
+    private val managerLog: (pid: Int, sinceMs: Long) -> java.lang.Process = { pid, sinceMs ->
+        // Replays what is logged between [sinceMs] and logcat attaching.
+        val since = SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US).format(Date(sinceMs))
         ProcessBuilder("logcat", "-v", "threadtime", "--pid=$pid", "-T", since).redirectErrorStream(true).start()
     },
     private val binders: StateFlow<IBinder?> = ServerBinder.binder,
@@ -53,7 +53,20 @@ class DebugRecorder internal constructor(
     private val serviceStates: () -> Flow<PorterStateMachine.State> = { PorterStateMachine.instance.asFlow() },
     private val describeDevice: () -> String = { deviceDetails(appContext) },
     private val wallClock: () -> Long = System::currentTimeMillis,
+    private val logRestarts: LogRestarts = LogRestarts(),
 ) {
+    /**
+     * When the manager's logcat ends while the recording continues, it is started again after
+     * [baseDelayMs], doubled for each end in a row that came less than [stableMs] after its start.
+     * The [maxQuickEnds]th such end stops the recording.
+     */
+    internal data class LogRestarts(val baseDelayMs: Long = 1_000, val stableMs: Long = 10_000, val maxQuickEnds: Int = 5)
+
+    /** The manager logcat of the running recording. [stop] marks it stopped so nothing restarts it. */
+    private class ManagerLog(var child: java.lang.Process?) {
+        var stopped = false
+    }
+
     data class State(val active: Boolean = false, val started: Long = 0, val error: String? = null)
     private val store: DebugLogStore by lazy {
         storeOverride ?: DebugLogStore(File(appContext.noBackupFilesDir, "debug-logs"))
@@ -61,9 +74,8 @@ class DebugRecorder internal constructor(
     private val mutex = Mutex()
     private val mutableState = MutableStateFlow(State())
     val state = mutableState.asStateFlow()
-    private var process: java.lang.Process? = null
+    private var managerCapture: ManagerLog? = null
     private var reader: Job? = null
-    private var timer: Job? = null
     private var follower: ServiceFollower? = null
     private var serverWatcher: Job? = null
 
@@ -89,7 +101,7 @@ class DebugRecorder internal constructor(
         scope.launch {
             try {
                 mutex.withLock {
-                    if (process == null) store.activeId()?.let { resume(it, fresh = false) }
+                    if (managerCapture == null) store.activeId()?.let { resume(it, fresh = false) }
                     store.prune()
                 }
             } catch (e: Exception) { report(e) }
@@ -113,9 +125,14 @@ class DebugRecorder internal constructor(
     private suspend fun resume(id: String, fresh: Boolean) {
         val directory = store.directory(id)
         val started = id.substringBefore('-').toLong()
-        val remaining = MAX_DURATION - (System.currentTimeMillis() - started).coerceAtLeast(0)
-        if (!directory.isDirectory || remaining <= 0) {
+        if (!directory.isDirectory) {
             store.finish()
+            return
+        }
+        if (!fresh && !store.runsUntilStopped(id)) {
+            runCatching { File(directory, "events.txt").appendText("Recording from an earlier version finished at ${wallClock()}\n") }
+            store.finish()
+            appContext.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
             return
         }
         File(directory, "device.txt").writeText(describeDevice())
@@ -127,46 +144,101 @@ class DebugRecorder internal constructor(
                 })
             }
         }
-        val deadline = anchors.elapsedNow() + remaining
         val events = File(directory, "events.txt")
         events.appendText("Recording manager pid=${Process.myPid()} at ${wallClock()}\n")
         val session = anchors.read()
         anchors.append(events, if (fresh) "start" else "resume", session)
-        val child = managerLog(Process.myPid())
+        val since = wallClock()
+        val capture = ManagerLog(managerLog(Process.myPid(), since))
         try {
-            process = child
+            managerCapture = capture
             Logger.recording = true
             mutableState.value = State(true, started)
             showNotification()
-            reader = scope.launch {
-                try {
-                    child.inputStream.use { DebugLogStore.appendRotating(it, File(directory, "manager.log")) }
-                } catch (e: Exception) {
-                    Log.w("PorterRecorder", "Log stream ended", e)
-                } finally {
-                    child.destroy()
-                }
-                // End of stream completes the session without leaving a stale recording state.
-                scope.launch { stop(child) }
-            }
-            timer = scope.launch { delay(remaining); scope.launch { stop(child) } }
+            reader = scope.launch { captureManagerLog(capture, directory, since) }
             ServerDiagnostics.captureMetadata(appContext, directory, "start", anchors)
-            follower = ServiceFollower(binders, serviceOperations, directory, deadline, started, session, anchors, scope).also { it.start() }
+            follower = ServiceFollower(binders, serviceOperations, directory, started, session, anchors, scope).also { it.start() }
             watchServiceState(directory)
         } catch (e: Exception) {
             Logger.recording = false
-            process = null
-            child.destroy()
-            runCatching { child.inputStream.close() }
-            reader?.join()
-            reader = null
-            timer?.cancel()
+            endManagerLog()
             detachService()
             store.finish()
             mutableState.value = State()
             appContext.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
             throw e
         }
+    }
+
+    /**
+     * Runs outside [mutex], which [stop] holds while it joins this. A logcat that ends while the
+     * recording continues was killed, for example by a shutdown that reaches it before this
+     * process, so the session stays open: if this process dies too, its next start resumes it.
+     */
+    private suspend fun captureManagerLog(capture: ManagerLog, directory: File, firstSince: Long) {
+        val log = File(directory, "manager.log")
+        val events = File(directory, "events.txt")
+        fun note(what: String) = runCatching { events.appendText("$what at ${wallClock()}\n") }
+        var child = synchronized(capture) { capture.child }
+        // Only an ended stream moves this, so a failed restart replays from where capture stopped.
+        var resumeFrom = firstSince
+        var quickEnds = 0
+        while (true) {
+            var lasted = 0L
+            if (child != null) {
+                val began = System.nanoTime()
+                try {
+                    child.inputStream.use { DebugLogStore.appendRotating(it, log) }
+                } catch (e: Exception) {
+                    Log.w(TAG, "Log stream ended", e)
+                } finally {
+                    child.destroy()
+                }
+                lasted = (System.nanoTime() - began) / 1_000_000
+                resumeFrom = wallClock()
+            }
+            if (synchronized(capture) { capture.stopped }) return
+            quickEnds = if (lasted >= logRestarts.stableMs) 0 else quickEnds + 1
+            if (quickEnds >= logRestarts.maxQuickEnds) {
+                note("Manager log ended $quickEnds times in a row, recording stopped")
+                scope.launch { stop(capture) }
+                return
+            }
+            note(if (child != null) "Manager log ended" else "Manager log restart failed")
+            delay(logRestarts.baseDelayMs shl quickEnds.coerceAtMost(4))
+            val next = try {
+                managerLog(Process.myPid(), resumeFrom)
+            } catch (e: Exception) {
+                Log.w(TAG, "Restarting the log stream failed", e)
+                null
+            }
+            val adopted = synchronized(capture) {
+                if (!capture.stopped) capture.child = next
+                !capture.stopped
+            }
+            if (!adopted) {
+                next?.destroy()
+                return
+            }
+            if (next != null) note("Manager log restarted")
+            child = next
+        }
+    }
+
+    /** Runs with [mutex] held, like [watchServiceState]. */
+    private suspend fun endManagerLog() {
+        val capture = managerCapture ?: return
+        managerCapture = null
+        val child = synchronized(capture) {
+            capture.stopped = true
+            capture.child.also { capture.child = null }
+        }
+        child?.destroy()
+        // Closing the pipe unblocks logcat's reader before the session can be exported.
+        runCatching { child?.inputStream?.close() }
+        // Cancelled for a restart delay in progress; a read in progress ends with the pipe.
+        reader?.cancelAndJoin()
+        reader = null
     }
 
     /**
@@ -192,20 +264,13 @@ class DebugRecorder internal constructor(
     }
 
     suspend fun stop() = stop(null)
-    private suspend fun stop(expected: java.lang.Process?) = withContext(Dispatchers.IO + NonCancellable) {
+    private suspend fun stop(expected: ManagerLog?) = withContext(Dispatchers.IO + NonCancellable) {
         mutex.withLock {
-            if (expected != null && process !== expected) return@withLock
+            if (expected != null && managerCapture !== expected) return@withLock
             // Closed while logcat still runs, so nothing debug-level is logged uncaptured.
             Logger.recording = false
             val id = store.activeId() ?: return@withLock
-            val child = process
-            process = null
-            timer?.cancel()
-            child?.destroy()
-            // Closing the pipe unblocks logcat's reader before the session can be exported.
-            runCatching { child?.inputStream?.close() }
-            reader?.join()
-            reader = null
+            endManagerLog()
             detachService()
             val directory = store.directory(id)
             anchors.append(File(directory, "events.txt"), "stop")
@@ -230,7 +295,7 @@ class DebugRecorder internal constructor(
         mutex.withLock { store.export(id, File(appContext.cacheDir, "debug-exports")) }
     }
     private fun report(e: Exception) {
-        Log.e("PorterRecorder", "Recording failed", e)
+        Log.e(TAG, "Recording failed", e)
         mutableState.value = State(error = e.localizedMessage ?: e.javaClass.simpleName)
     }
 
@@ -252,7 +317,7 @@ class DebugRecorder internal constructor(
     }
 
     companion object {
-        private const val MAX_DURATION = 30 * 60 * 1000L
+        private const val TAG = "PorterRecorder"
         private const val CHANNEL = "debug_recording"
         private const val NOTIFICATION_ID = 920
 

@@ -457,11 +457,11 @@
     <string name="porter_debug_recording_summary">Sorunu yeniden oluşturun, ardından kaydı durdurun.</string>
     <string name="porter_debug_start_summary">Bir sorunu yeniden oluştururken neler olduğunu kaydedin.</string>
     <string name="porter_debug_notification">Desteği açmak için dokunun veya kaydı aşağıdan durdurun.</string>
-    <string name="porter_debug_consent">Kayıt; uygulama adları, cihaz ayrıntıları ve Porter üzerinden yapılan işlemler gibi hassas bilgiler içerebilir. Kayıtlar, siz paylaşmayı seçene kadar bu cihazda kalır.\n\nKaydı başlatın, sorunu yeniden oluşturun, ardından durdurmak için buraya dönün. Android Porter’ı kapattığında kayıt duraklar ve Porter yeniden açıldığında devam eder; bu en fazla 30 dakika sürer.</string>
+    <string name="porter_debug_consent">Kayıt; uygulama adları, cihaz ayrıntıları ve Porter üzerinden yapılan işlemler gibi hassas bilgiler içerebilir. Kayıtlar, siz paylaşmayı seçene kadar bu cihazda kalır.\n\nKaydı başlatın, sorunu yeniden oluşturun, ardından durdurmak için buraya dönün. Kayıt, siz durdurana kadar devam eder. Android Porter’ı kapatırsa veya cihaz yeniden başlatılırsa kayıt duraklar ve Porter yeniden açıldığında devam eder.</string>
     <string name="porter_debug_short">Bu kayıt çok kısa. Sorunu yeniden oluşturdunuz mu? Kayda devam etmek için iptal edebilirsiniz.</string>
     <string name="porter_debug_stop_message">Bu kayıt kaydedilsin mi? Kaydı Kaydedilen hata ayıklama kayıtları bölümünden paylaşabilir veya destekle iletişime geçerken ekleyebilirsiniz.</string>
     <string name="porter_debug_saved">Kaydedilen hata ayıklama kayıtları</string>
-    <string name="porter_debug_storage">Kaydedilen en son beş kaydı saklar. Her kayıt uygulama günlüklerini ve hizmet tanılamalarını içerir ve bir süre sınırından sonra otomatik olarak durur. Kayıtlar Android yedeklemelerine dahil edilmez.</string>
+    <string name="porter_debug_storage">Kaydedilen en son beş kaydı saklar. Her kayıt uygulama günlüklerini ve hizmet tanılamalarını içerir. Kayıtlar Android yedeklemelerine dahil edilmez.</string>
     <string name="porter_debug_count">Kaydedilen kayıtlar: %1$d</string>
     <string name="porter_debug_empty">Kaydedilmiş hata ayıklama kaydı yok</string>
     <string name="porter_debug_share">Hata ayıklama kaydını paylaş</string>

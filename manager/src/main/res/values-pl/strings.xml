@@ -464,11 +464,11 @@
     <string name="porter_debug_recording_summary">Odtwórz problem, a następnie zatrzymaj nagrywanie.</string>
     <string name="porter_debug_start_summary">Nagraj, co się dzieje, gdy odtwarzasz problem.</string>
     <string name="porter_debug_notification">Dotknij, aby otworzyć pomoc lub zatrzymać nagrywanie poniżej.</string>
-    <string name="porter_debug_consent">Nagranie może zawierać poufne informacje, takie jak nazwy aplikacji, szczegóły urządzenia i działania wykonane przez Porter. Logi pozostają na tym urządzeniu, dopóki nie zdecydujesz się ich udostępnić.\n\nRozpocznij nagrywanie, odtwórz problem, a następnie wróć tutaj, aby je zatrzymać. Nagrywanie jest wstrzymywane, gdy Android zamyka Porter, i wznawiane po ponownym otwarciu, maksymalnie przez 30 minut.</string>
+    <string name="porter_debug_consent">Nagranie może zawierać poufne informacje, takie jak nazwy aplikacji, szczegóły urządzenia i działania wykonane przez Porter. Logi pozostają na tym urządzeniu, dopóki nie zdecydujesz się ich udostępnić.\n\nRozpocznij nagrywanie, odtwórz problem, a następnie wróć tutaj, aby je zatrzymać. Nagrywanie trwa, dopóki go nie zatrzymasz. Jeśli Android zamknie Porter lub urządzenie zostanie uruchomione ponownie, nagrywanie jest wstrzymywane i wznawiane po ponownym otwarciu aplikacji Porter.</string>
     <string name="porter_debug_short">To nagranie jest bardzo krótkie. Czy udało się odtworzyć problem? Możesz anulować, aby kontynuować nagrywanie.</string>
     <string name="porter_debug_stop_message">Zapisać to nagranie? Możesz je udostępnić z sekcji Zapisane logi debugowania lub załączyć przy kontakcie z pomocą.</string>
     <string name="porter_debug_saved">Zapisane logi debugowania</string>
-    <string name="porter_debug_storage">Przechowywanych jest pięć najnowszych nagrań. Każde nagranie zawiera logi aplikacji i diagnostykę usługi oraz zatrzymuje się automatycznie po upływie limitu czasu. Nagrania są wyłączone z kopii zapasowych Androida.</string>
+    <string name="porter_debug_storage">Przechowywanych jest pięć najnowszych nagrań. Każde nagranie zawiera logi aplikacji i diagnostykę usługi. Nagrania są wyłączone z kopii zapasowych Androida.</string>
     <string name="porter_debug_count">Zapisane nagrania: %1$d</string>
     <string name="porter_debug_empty">Brak zapisanych logów debugowania</string>
     <string name="porter_debug_share">Udostępnij log debugowania</string>

@@ -458,11 +458,11 @@
     <string name="porter_debug_recording_summary">Hasilkan semula masalah, kemudian hentikan rakaman.</string>
     <string name="porter_debug_start_summary">Rakam perkara yang berlaku semasa anda menghasilkan semula masalah.</string>
     <string name="porter_debug_notification">Ketik untuk membuka sokongan atau hentikan rakaman di bawah.</string>
-    <string name="porter_debug_consent">Rakaman mungkin mengandungi maklumat sensitif seperti nama apl, butiran peranti dan tindakan yang dilakukan melalui Porter. Log kekal pada peranti ini sehingga anda memilih untuk berkongsinya.\n\nMulakan rakaman, hasilkan semula masalah, kemudian kembali ke sini untuk menghentikannya. Rakaman dijeda apabila Android menutup Porter dan disambung semula apabila ia dibuka lagi, sehingga 30 minit.</string>
+    <string name="porter_debug_consent">Rakaman mungkin mengandungi maklumat sensitif seperti nama apl, butiran peranti dan tindakan yang dilakukan melalui Porter. Log kekal pada peranti ini sehingga anda memilih untuk berkongsinya.\n\nMulakan rakaman, hasilkan semula masalah, kemudian kembali ke sini untuk menghentikannya. Rakaman diteruskan sehingga anda menghentikannya. Jika Android menutup Porter atau peranti dimulakan semula, rakaman dijeda dan disambung semula apabila Porter dibuka lagi.</string>
     <string name="porter_debug_short">Rakaman ini sangat singkat. Adakah anda telah menghasilkan semula masalah? Anda boleh membatalkan untuk terus merakam.</string>
     <string name="porter_debug_stop_message">Simpan rakaman ini? Anda boleh berkongsinya daripada Log nyahpepijat yang disimpan atau melampirkannya semasa menghubungi sokongan.</string>
     <string name="porter_debug_saved">Log nyahpepijat yang disimpan</string>
-    <string name="porter_debug_storage">Menyimpan lima rakaman terbaharu. Setiap rakaman mengandungi log apl dan diagnostik perkhidmatan, dan berhenti secara automatik selepas had masa. Rakaman dikecualikan daripada sandaran Android.</string>
+    <string name="porter_debug_storage">Menyimpan lima rakaman terbaharu. Setiap rakaman mengandungi log apl dan diagnostik perkhidmatan. Rakaman dikecualikan daripada sandaran Android.</string>
     <string name="porter_debug_count">Rakaman yang disimpan: %1$d</string>
     <string name="porter_debug_empty">Tiada log nyahpepijat yang disimpan</string>
     <string name="porter_debug_share">Kongsi log nyahpepijat</string>

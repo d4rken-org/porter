@@ -1382,6 +1382,18 @@ class Smoke:
             self.until("service log keeps following", lambda: self.recording_size(f"{path}/server.log") > followed)
             streamed = self.recording_size(f"{path}/server.log")
 
+            # A shutdown can reach the recorder's logcat before the manager. The recording restarts
+            # that logcat and keeps its session, which a reboot then leaves for the next start.
+            manager_pid = self.pid(MANAGER)
+            manager_logcats = [pid for pid, (parent, name) in self.process_table().items()
+                               if parent == manager_pid and name.endswith("logcat")]
+            assert len(manager_logcats) == 1, manager_logcats
+            self.recording(f"kill {manager_logcats[0]}")
+            self.until("the recording restarted its logcat", lambda: "Manager log restarted at " in events_of(path))
+            assert self.recording("cat no_backup/debug-logs/active 2>/dev/null") == session, events_of(path)
+            assert [pid for pid, (parent, name) in self.process_table().items()
+                    if parent == manager_pid and name.endswith("logcat") and pid != manager_logcats[0]], events_of(path)
+
             # A service restarted mid-recording gets a stream and a lease of its own.
             lost = events_of(path).count("Service binder lost")
             self.kill_server()

@@ -88,6 +88,7 @@ class DebugLogStoreTest {
         File(store.directory(id), "server-stop.txt").writeText("service unavailable")
         store.finish()
         ZipFile(store.export(id, temporary.newFolder())).use { zip ->
+            // Two, not three: the session's until-stopped marker is bookkeeping, not a log.
             assertEquals(2, zip.size())
             assertEquals("manager output", zip.getInputStream(zip.getEntry("manager.log")).bufferedReader().readText())
         }

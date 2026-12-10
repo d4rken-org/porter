@@ -99,9 +99,8 @@ internal class DebugLogLeases {
 
     companion object {
         /**
-         * Ceiling on a single grant. Deliberately larger than the recorder's own maximum recording
-         * length so an ordinary request is granted in full, and deliberately not large: this bounds how
-         * long the gate can stay open after everything else has failed.
+         * Maximum duration of one grant. Without renewal, a lease stops contributing to the debug
+         * gate no later than one grant duration after its last successful request.
          */
         const val MAX_LEASE_MS = 60 * 60 * 1000L
     }

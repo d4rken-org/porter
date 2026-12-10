@@ -459,11 +459,11 @@
     <string name="porter_debug_recording_summary">Reproduceer het probleem en stop daarna de opname.</string>
     <string name="porter_debug_start_summary">Neem op wat er gebeurt terwijl je een probleem reproduceert.</string>
     <string name="porter_debug_notification">Tik om ondersteuning te openen of stop de opname hieronder.</string>
-    <string name="porter_debug_consent">De opname kan gevoelige informatie bevatten, zoals app-namen, apparaatgegevens en acties die via Porter zijn uitgevoerd. Logboeken blijven op dit apparaat totdat je ervoor kiest ze te delen.\n\nStart de opname, reproduceer het probleem en kom hier terug om te stoppen. De opname pauzeert wanneer Android Porter sluit en gaat verder wanneer Porter weer wordt geopend, tot maximaal 30 minuten.</string>
+    <string name="porter_debug_consent">De opname kan gevoelige informatie bevatten, zoals app-namen, apparaatgegevens en acties die via Porter zijn uitgevoerd. Logboeken blijven op dit apparaat totdat je ervoor kiest ze te delen.\n\nStart de opname, reproduceer het probleem en kom hier terug om te stoppen. De opname loopt door totdat je deze stopt. Als Android Porter sluit of het apparaat opnieuw opstart, pauzeert de opname en gaat deze verder wanneer Porter weer wordt geopend.</string>
     <string name="porter_debug_short">Deze opname is erg kort. Heb je het probleem gereproduceerd? Je kunt annuleren om door te gaan met opnemen.</string>
     <string name="porter_debug_stop_message">Deze opname opslaan? Je kunt hem delen via Opgeslagen foutopsporingslogboeken of bijvoegen wanneer je contact opneemt met ondersteuning.</string>
     <string name="porter_debug_saved">Opgeslagen foutopsporingslogboeken</string>
-    <string name="porter_debug_storage">Bewaart de vijf meest recente opgeslagen opnamen. Elke opname bevat app-logboeken en servicediagnostiek en stopt automatisch na een tijdslimiet. Opnamen worden uitgesloten van Android-back-ups.</string>
+    <string name="porter_debug_storage">Bewaart de vijf meest recente opgeslagen opnamen. Elke opname bevat app-logboeken en servicediagnostiek. Opnamen worden uitgesloten van Android-back-ups.</string>
     <string name="porter_debug_count">Opgeslagen opnamen: %1$d</string>
     <string name="porter_debug_empty">Geen opgeslagen foutopsporingslogboeken</string>
     <string name="porter_debug_share">Foutopsporingslogboek delen</string>

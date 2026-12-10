@@ -449,11 +449,11 @@
     <string name="porter_debug_recording_summary">Gjenskap problemet, og stopp deretter opptaket.</string>
     <string name="porter_debug_start_summary">Ta opp hva som skjer mens du gjenskaper et problem.</string>
     <string name="porter_debug_notification">Trykk for å åpne støtte eller stoppe opptaket nedenfor.</string>
-    <string name="porter_debug_consent">Opptaket kan inneholde sensitiv informasjon som appnavn, enhetsdetaljer og handlinger utført via Porter. Loggene blir værende på denne enheten til du velger å dele dem.\n\nStart opptaket, gjenskap problemet og kom deretter tilbake hit for å stoppe. Opptaket settes på pause når Android lukker Porter, og fortsetter når den åpnes igjen, i opptil 30 minutter.</string>
+    <string name="porter_debug_consent">Opptaket kan inneholde sensitiv informasjon som appnavn, enhetsdetaljer og handlinger utført via Porter. Loggene blir værende på denne enheten til du velger å dele dem.\n\nStart opptaket, gjenskap problemet og kom deretter tilbake hit for å stoppe. Opptaket fortsetter til du stopper det. Hvis Android lukker Porter eller enheten startes på nytt, settes opptaket på pause og fortsetter når Porter åpnes igjen.</string>
     <string name="porter_debug_short">Dette opptaket er svært kort. Har du gjenskapt problemet? Du kan avbryte for å fortsette opptaket.</string>
     <string name="porter_debug_stop_message">Lagre dette opptaket? Du kan dele det fra Lagrede feilsøkingslogger eller legge det ved når du kontakter støtte.</string>
     <string name="porter_debug_saved">Lagrede feilsøkingslogger</string>
-    <string name="porter_debug_storage">De fem nyeste lagrede opptakene beholdes. Hvert opptak inneholder applogger og tjenestediagnostikk, og stopper automatisk etter en tidsgrense. Opptak utelates fra Android-sikkerhetskopier.</string>
+    <string name="porter_debug_storage">De fem nyeste lagrede opptakene beholdes. Hvert opptak inneholder applogger og tjenestediagnostikk. Opptak utelates fra Android-sikkerhetskopier.</string>
     <string name="porter_debug_count">Lagrede opptak: %1$d</string>
     <string name="porter_debug_empty">Ingen lagrede feilsøkingslogger</string>
     <string name="porter_debug_share">Del feilsøkingslogg</string>

@@ -430,11 +430,11 @@
     <string name="porter_debug_recording_summary">Reproduisez le problème, puis arrêtez l\'enregistrement.</string>
     <string name="porter_debug_start_summary">Enregistre ce qui se passe pendant que vous reproduisez un problème.</string>
     <string name="porter_debug_notification">Appuyez pour ouvrir l\'assistance ou arrêtez l\'enregistrement ci-dessous.</string>
-    <string name="porter_debug_consent">L\'enregistrement peut contenir des informations sensibles telles que des noms d\'applications, des détails sur l\'appareil et les actions effectuées via Porter. Les journaux restent sur cet appareil tant que vous ne choisissez pas de les partager.\n\nDémarrez l\'enregistrement, reproduisez le problème, puis revenez ici pour l\'arrêter. L\'enregistrement est suspendu lorsqu\'Android ferme Porter et reprend à sa réouverture, pendant 30 minutes au maximum.</string>
+    <string name="porter_debug_consent">L\'enregistrement peut contenir des informations sensibles telles que des noms d\'applications, des détails sur l\'appareil et les actions effectuées via Porter. Les journaux restent sur cet appareil tant que vous ne choisissez pas de les partager.\n\nDémarrez l\'enregistrement, reproduisez le problème, puis revenez ici pour l\'arrêter. L\'enregistrement continue jusqu\'à ce que vous l\'arrêtiez. Si Android ferme Porter ou si l\'appareil redémarre, l\'enregistrement est suspendu et reprend à la réouverture de Porter.</string>
     <string name="porter_debug_short">Cet enregistrement est très court. Avez-vous reproduit le problème ? Vous pouvez annuler pour continuer l\'enregistrement.</string>
     <string name="porter_debug_stop_message">Conserver cet enregistrement ? Vous pourrez le partager depuis les journaux de débogage enregistrés ou le joindre lorsque vous contactez l\'assistance.</string>
     <string name="porter_debug_saved">Journaux de débogage enregistrés</string>
-    <string name="porter_debug_storage">Conserve les cinq enregistrements les plus récents. Chaque enregistrement contient les journaux de l\'application et les diagnostics du service, et s\'arrête automatiquement lorsqu\'une limite de durée est atteinte. Les enregistrements sont exclus des sauvegardes Android.</string>
+    <string name="porter_debug_storage">Conserve les cinq enregistrements les plus récents. Chaque enregistrement contient les journaux de l\'application et les diagnostics du service. Les enregistrements sont exclus des sauvegardes Android.</string>
     <string name="porter_debug_count">Enregistrements conservés : %1$d</string>
     <string name="porter_debug_empty">Aucun journal de débogage enregistré</string>
     <string name="porter_debug_share">Partager le journal de débogage</string>

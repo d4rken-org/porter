@@ -19,10 +19,14 @@ internal open class DebugLogStore(private val root: File) {
         check(root.isDirectory || root.mkdirs())
         val id = "$now-${UUID.randomUUID()}"
         check(directory(id).mkdir())
+        // Before the marker, so a session that is active at all is one that runs until stopped.
+        check(File(directory(id), UNTIL_STOPPED).createNewFile())
         marker.writeText(id)
         prune()
         return id
     }
+    /** False for a session an earlier version started, whose consent promised a 30 minute limit. */
+    fun runsUntilStopped(id: String) = File(directory(id), UNTIL_STOPPED).isFile
     fun finish() { check(!marker.exists() || marker.delete()) }
     fun sessions(): List<Session> {
         val active = activeId()
@@ -46,7 +50,7 @@ internal open class DebugLogStore(private val root: File) {
         val temporary = File(cache, "porter-$id.tmp")
         try {
             ZipOutputStream(temporary.outputStream().buffered()).use { zip ->
-                source.listFiles().orEmpty().filter(File::isFile).sortedBy(File::getName).forEach { file ->
+                source.listFiles().orEmpty().filter { it.isFile && it.name != UNTIL_STOPPED }.sortedBy(File::getName).forEach { file ->
                     zip.putNextEntry(ZipEntry(file.name))
                     file.inputStream().use { it.copyTo(zip) }
                     zip.closeEntry()
@@ -58,6 +62,7 @@ internal open class DebugLogStore(private val root: File) {
     }
     companion object {
         const val MAX_LOG_BYTES = 8L * 1024 * 1024
+        const val UNTIL_STOPPED = "until-stopped"
         private fun validId(id: String) = id.matches(Regex("[0-9]{1,19}-[0-9a-f-]{36}")) && id.substringBefore('-').toLongOrNull() != null
         fun appendBounded(input: InputStream, file: File, limit: Long = MAX_LOG_BYTES) {
             var remaining = (limit - file.length()).coerceAtLeast(0)

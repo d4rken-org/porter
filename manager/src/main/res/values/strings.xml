@@ -442,11 +442,11 @@
     <string name="porter_debug_recording_summary">Reproduce the problem, then stop the recording.</string>
     <string name="porter_debug_start_summary">Record what happens while you reproduce a problem.</string>
     <string name="porter_debug_notification">Tap to open support or stop the recording below.</string>
-    <string name="porter_debug_consent">Recording may contain sensitive information such as app names, device details and actions performed through Porter. Logs stay on this device until you choose to share them.\n\nStart recording, reproduce the problem, then return here to stop. Recording pauses when Android closes Porter and resumes when it opens again, for up to 30 minutes.</string>
+    <string name="porter_debug_consent">Recording may contain sensitive information such as app names, device details and actions performed through Porter. Logs stay on this device until you choose to share them.\n\nStart recording, reproduce the problem, then return here to stop. Recording continues until you stop it. If Android closes Porter or the device restarts, recording pauses and resumes when Porter opens again.</string>
     <string name="porter_debug_short">This recording is very short. Have you reproduced the problem? You can cancel to keep recording.</string>
     <string name="porter_debug_stop_message">Save this recording? You can share it from Saved debug logs or attach it when contacting support.</string>
     <string name="porter_debug_saved">Saved debug logs</string>
-    <string name="porter_debug_storage">Keeps the five most recent saved recordings. Each recording includes app logs and service diagnostics, and stops automatically after a time limit. Recordings are excluded from Android backups.</string>
+    <string name="porter_debug_storage">Keeps the five most recent saved recordings. Each recording includes app logs and service diagnostics. Recordings are excluded from Android backups.</string>
     <string name="porter_debug_count">Saved recordings: %1$d</string>
     <string name="porter_debug_empty">No saved debug logs</string>
     <string name="porter_debug_share">Share debug log</string>

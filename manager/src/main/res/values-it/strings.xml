@@ -463,11 +463,11 @@
     <string name="porter_debug_recording_summary">Riproduci il problema, poi interrompi la registrazione.</string>
     <string name="porter_debug_start_summary">Registra ciò che accade mentre riproduci un problema.</string>
     <string name="porter_debug_notification">Tocca per aprire l’assistenza o interrompi la registrazione qui sotto.</string>
-    <string name="porter_debug_consent">La registrazione può contenere informazioni sensibili, come nomi delle app, dettagli del dispositivo e azioni eseguite tramite Porter. I log restano su questo dispositivo finché non scegli di condividerli.\n\nAvvia la registrazione, riproduci il problema, poi torna qui per interromperla. La registrazione viene sospesa quando Android chiude Porter e riprende quando viene riaperto, per un massimo di 30 minuti.</string>
+    <string name="porter_debug_consent">La registrazione può contenere informazioni sensibili, come nomi delle app, dettagli del dispositivo e azioni eseguite tramite Porter. I log restano su questo dispositivo finché non scegli di condividerli.\n\nAvvia la registrazione, riproduci il problema, poi torna qui per interromperla. La registrazione continua finché non la interrompi. Se Android chiude Porter o il dispositivo viene riavviato, la registrazione viene sospesa e riprende quando Porter viene riaperto.</string>
     <string name="porter_debug_short">Questa registrazione è molto breve. Hai riprodotto il problema? Puoi annullare per continuare a registrare.</string>
     <string name="porter_debug_stop_message">Salvare questa registrazione? Puoi condividerla da Log di debug salvati o allegarla quando contatti l’assistenza.</string>
     <string name="porter_debug_saved">Log di debug salvati</string>
-    <string name="porter_debug_storage">Conserva le cinque registrazioni salvate più recenti. Ogni registrazione include i log dell’app e la diagnostica del servizio e si interrompe automaticamente dopo un limite di tempo. Le registrazioni sono escluse dai backup di Android.</string>
+    <string name="porter_debug_storage">Conserva le cinque registrazioni salvate più recenti. Ogni registrazione include i log dell’app e la diagnostica del servizio. Le registrazioni sono escluse dai backup di Android.</string>
     <string name="porter_debug_count">Registrazioni salvate: %1$d</string>
     <string name="porter_debug_empty">Nessun log di debug salvato</string>
     <string name="porter_debug_share">Condividi log di debug</string>
