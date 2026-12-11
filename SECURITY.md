@@ -4,6 +4,13 @@ permalink: /security
 ---
 # Security
 
+## Reporting a vulnerability
+
+Please report security issues privately through
+[GitHub's private vulnerability reporting](https://github.com/d4rken-org/porter/security/advisories/new),
+not as a public issue. For the client SDK, use
+[porter-api](https://github.com/d4rken-org/porter-api/security/advisories/new).
+
 ## Verifying APK authenticity
 
 You can verify a downloaded or installed APK against the fingerprints below using
