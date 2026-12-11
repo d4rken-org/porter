@@ -117,7 +117,7 @@ adb shell am broadcast -a eu.darken.porter.START -p eu.darken.porter --es auth Y
 
 Porter 会忽略不带正确令牌的广播。令牌错误时会显示通知；不带 `auth` 附加数据或其值为空的广播会被直接忽略，不显示通知。任何知道令牌的应用都能启动或停止 Porter，因此请妥善保管令牌。**重新生成令牌？**会替换当前令牌，之后请更新你的自动化配置。
 
-以这种方式启动与**设置**、**启动**中的**开机启动**相同：如果你上次使用 root 启动 Porter，则使用 root，否则通过调试访问启动。如果设备已接受通过 TCP 端口的 ADB 连接，Porter 会使用该端口；这不需要 Wi-Fi，也适用于 Android 11 之前的版本，包括较旧的 Android TV。否则需要 Android 11 或更高版本、Wi-Fi，以及已通过无线调试配对的 Porter，即使你通常使用电脑启动 Porter 也是如此。依赖自动化之前，请先自己成功启动一次 Porter。在 Android 次要用户中，自动化启动不会执行任何操作。
+以这种方式启动与**设置**、**启动**中的**开机启动**相同：如果你上次使用 root 启动 Porter，则使用 root，否则通过调试访问启动。如果设备已接受通过 TCP 端口的 ADB 连接（例如已由[**保持 ADB 使用 TCP 直到重启**](#wireless-debugging)切换），Porter 会使用该端口；这不需要 Wi-Fi，也适用于 Android 11 之前的版本，包括较旧的 Android TV。否则需要 Android 11 或更高版本、Wi-Fi，以及已通过无线调试配对的 Porter，即使你通常使用电脑启动 Porter 也是如此。依赖自动化之前，请先自己成功启动一次 Porter。在 Android 次要用户中，自动化启动不会执行任何操作。
 
 ## 更新 Porter
 {: #update-porter }

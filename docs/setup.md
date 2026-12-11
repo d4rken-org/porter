@@ -106,7 +106,7 @@ adb shell am broadcast -a eu.darken.porter.START -p eu.darken.porter --es auth Y
 
 Porter ignores broadcasts without the correct token. A wrong token shows a notification; a broadcast without the `auth` extra, or with an empty one, is ignored without one. Any app that knows the token can start or stop Porter, so keep it private. **Regenerate token?** replaces it; update your automations afterward.
 
-Starting this way works like **Start on boot** under **Settings**, **Startup**: with root if you last started Porter with root, otherwise through debugging access. If the device already accepts ADB over a TCP port, Porter uses that port; this needs no Wi-Fi and also works before Android 11, including on older Android TVs. Otherwise it needs Android 11 or newer, Wi-Fi and Porter paired with wireless debugging, even if you usually start Porter from a computer. Start Porter successfully once yourself before relying on automation. Automation starts do nothing in a secondary Android user.
+Starting this way works like **Start on boot** under **Settings**, **Startup**: with root if you last started Porter with root, otherwise through debugging access. If the device already accepts ADB over a TCP port, for example after [**Keep ADB on TCP until reboot**](#wireless-debugging) switched it, Porter uses that port; this needs no Wi-Fi and also works before Android 11, including on older Android TVs. Otherwise it needs Android 11 or newer, Wi-Fi and Porter paired with wireless debugging, even if you usually start Porter from a computer. Start Porter successfully once yourself before relying on automation. Automation starts do nothing in a secondary Android user.
 
 ## Update Porter
 
