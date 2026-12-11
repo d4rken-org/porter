@@ -41,6 +41,13 @@ ADB_KEYSTORE = "/data/misc/adb/adb_temp_keys.xml"
 SECURE_SETTINGS = "android.permission.WRITE_SECURE_SETTINGS"
 WIRELESS_OFF_KEY = "wireless_debugging_off"
 WIRELESS_OFF_TITLE = "Turn off wireless debugging"
+ADB_TCP_MODE_KEY = "adb_tcp_mode"
+ADB_TCP_MODE_TITLE = "Keep ADB on TCP until reboot"
+# The port the switch puts adbd on, fixed in the app. Counterpart: PorterSettings.ADB_TCP_MODE_PORT.
+ADB_TCP_MODE_PORT = "5555"
+# The titles of what the switch asks before it turns on, and before it closes a port left open.
+ADB_TCP_MODE_ASK = "Keep ADB on TCP?"
+ADB_TCP_CLOSE_ASK = f"Close port {ADB_TCP_MODE_PORT} now?"
 STARTER_RECORD = base.MANAGER + "/.manager.starter.StarterActivity"
 # "ActivityRecord{2b0e4d2 u0 eu.darken.porter/.manager.starter.StarterActivity t15}" names the
 # component after the user.
@@ -66,6 +73,10 @@ AWAITING_WIFI = "Awaiting Wi-Fi connection before proceeding"
 # A reboot straight after svc switched the networks off came back with Wi-Fi on; one a few seconds
 # after the settings read off kept both off.
 NETWORK_OFF_SETTLE = 5
+# The start switching adbd to TCP runs after it found wireless debugging and connected to it.
+TCP_SWITCH_TIMEOUT = 120
+# Closing the port stops Porter's server first, and only then restarts adbd.
+TCP_CLOSE_TIMEOUT = 60
 # A start that got its network runs and replaces the waiting text with its own progress, so the text
 # still there this much later is a start that is still queued.
 AWAITING_WIFI_RECHECK = 5
@@ -74,19 +85,20 @@ AWAITING_WIFI_RECHECK = 5
 RECORD_ID = re.compile(r"\sid=(\d+)\b")
 # The order run() declares, which --case narrows without ever reordering.
 CASES = ("setup", "wireless-pairing", "wireless-off-home-start", "wireless-off-background-start",
-         "app-adb-start", "automation-broadcasts", "force-stop-before-boot",
+         "tcp-mode-start", "app-adb-start", "automation-broadcasts", "force-stop-before-boot",
          "start-on-boot", "force-stop-after-boot", "start-on-boot-off", "boot-without-adb",
          "boot-start-superseded")
 # Run only when named.
-OPT_IN = ("wireless-pairing", "wireless-off-home-start", "wireless-off-background-start")
+OPT_IN = ("wireless-pairing", "wireless-off-home-start", "wireless-off-background-start", "tcp-mode-start")
 # Each of these inherits what the case before it established on the device. boot-without-adb does
 # not name start-on-boot-off: it sets the toggle it needs rather than assuming a previous case
 # left it either way. boot-start-superseded names nothing: it starts the server whose launch mode
 # the boot start then follows.
 REQUIRES = {
-    # Both start over the pairing that case leaves behind.
+    # Each starts over the pairing that case leaves behind.
     "wireless-off-home-start": ("wireless-pairing",),
     "wireless-off-background-start": ("wireless-pairing",),
+    "tcp-mode-start": ("wireless-pairing",),
     "automation-broadcasts": ("app-adb-start",),
     "force-stop-before-boot": ("app-adb-start",),
     "start-on-boot": ("app-adb-start",),
@@ -313,10 +325,13 @@ class Boot(base.Smoke):
     def wireless_debugging_on(self):
         return self.shell("settings", "get", "global", "adb_wifi_enabled") == "1"
 
-    def wireless_debugging_off_is(self, enable):
+    def switch_saved(self, key, enable):
         # Read, never written: the same file holds the manager's paired ADB key.
         prefs = self.shell("su", "0", "cat", f"{SETTINGS_DIR}/settings.xml")
-        return switched_on(prefs, WIRELESS_OFF_KEY) == enable
+        return switched_on(prefs, key) == enable
+
+    def wireless_debugging_off_is(self, enable):
+        return self.switch_saved(WIRELESS_OFF_KEY, enable)
 
     def set_wireless_debugging_off(self, enable):
         """Leaves the manager's switch in the asked-for state through its own screen, whatever it
@@ -329,6 +344,52 @@ class Boot(base.Smoke):
         self.tap(WIRELESS_OFF_TITLE, scroll=True, screenshot="wireless-off-" + ("on" if enable else "off"))
         self.until(f"the app saved the switch {'on' if enable else 'off'}",
                    lambda: self.wireless_debugging_off_is(enable), timeout=60)
+
+    def open_startup_settings(self):
+        self.open_home()
+        self.tap("Settings", desc="Settings")
+        self.tap("Startup")
+
+    def enable_adb_tcp_mode(self):
+        """Turns the TCP switch on through its screen, which asks first; only Enable saves it."""
+        self.open_startup_settings()
+        assert self.switch_saved(ADB_TCP_MODE_KEY, False), "the TCP switch was already on"
+        self.tap(ADB_TCP_MODE_TITLE, scroll=True)
+        self.until("the dialog asking to keep ADB on TCP", lambda: self.locate(ADB_TCP_MODE_ASK))
+        self.tap("Enable", screenshot="tcp-mode-enable")
+        self.until("the app saved the TCP switch on", lambda: self.switch_saved(ADB_TCP_MODE_KEY, True),
+                   timeout=60)
+
+    def adb_tcp_mode_off(self):
+        """Leaves the TCP switch off through its screen. For a port already closed: with one open,
+        turning the switch off also asks whether to close it."""
+        self.open_startup_settings()
+        if self.switch_saved(ADB_TCP_MODE_KEY, False):
+            return
+        self.tap(ADB_TCP_MODE_TITLE, scroll=True, screenshot="tcp-mode-off")
+        self.until("the app saved the TCP switch off", lambda: self.switch_saved(ADB_TCP_MODE_KEY, False),
+                   timeout=60)
+
+    def adb_tcp_port(self):
+        """service.adb.tcp.port, or None for a read that got no reply. Unchecked, so a read made
+        while adbd restarts is one that answered nothing rather than a failure."""
+        reply = self.shell("sh", "-c", "echo port=$(getprop service.adb.tcp.port)", check=False)
+        return reply[len("port="):] if reply.startswith("port=") else None
+
+    def adbd_restarted(self, before, description, port_open, timeout):
+        """Waits for an adbd other than [before] to report the TCP port open or closed, then for the
+        host to have the device back, and returns the new adbd's pid. Every read until then is
+        unchecked: a checked call in flight when adbd restarts fails with "closed" instead of
+        answering. The new pid read through the host is what says the restart is over, not the
+        port on its own."""
+        def answered():
+            port = self.adb_tcp_port()
+            adbd = self.pid("adbd")
+            reached = port == ADB_TCP_MODE_PORT if port_open else port in ("", "0")
+            return adbd if reached and adbd and adbd != before else None
+        adbd = self.until(description, answered, timeout=timeout)
+        self.adb("wait-for-device")
+        return adbd
 
     def start_on_boot_is(self, enable):
         listing = self.shell("sh", "-c", f"dumpsys package {base.MANAGER} | grep -A4 enabledComponents")
@@ -414,6 +475,20 @@ class Boot(base.Smoke):
         return {"server_pid": server}
 
     def restore(self, *aspects):
+        if "adb-tcp-mode" in aspects:
+            # A case that failed inside a restart leaves the host waiting for the device.
+            self.adb("wait-for-device")
+            self.shell("svc", "wifi", "enable")
+            self.shell("svc", "data", "enable")
+            if self.shell("getprop", "service.adb.tcp.port") not in ("", "0"):
+                adbd = self.pid("adbd")
+                # Unchecked: adbd restarts on it, and its reply may break off.
+                self.adb("usb", check=False)
+                self.adbd_restarted(adbd, "adbd is back on USB", port_open=False, timeout=TCP_CLOSE_TIMEOUT)
+            # After the port closed, so that turning the switch off asks nothing. Ahead of the
+            # wireless-debugging aspect, whose force-stop ends with the manager stopped.
+            self.shell("cmd", "statusbar", "collapse")
+            self.adb_tcp_mode_off()
         if "wireless-debugging-off" in aspects:
             # Ahead of the wireless-debugging aspect, whose force-stop ends with the manager stopped.
             self.shell("pm", "grant", base.MANAGER, SECURE_SETTINGS)
@@ -439,7 +514,7 @@ class Boot(base.Smoke):
             self.kill_server(check=False)
             self.until("no server is left", self.no_server)
         rest = tuple(aspect for aspect in aspects
-                     if aspect not in ("wireless-debugging", "wireless-debugging-off", "offline-boot"))
+                     if aspect not in ("adb-tcp-mode", "wireless-debugging", "wireless-debugging-off", "offline-boot"))
         if rest:
             super().restore(*rest)
 
@@ -553,6 +628,64 @@ class Boot(base.Smoke):
             return self.served_after_wireless_off(pid)
         self.case("wireless-off-background-start", wireless_off_background_start,
                   restore=("wireless-debugging-off", "wireless-debugging"))
+
+        def tcp_mode_start():
+            """Keep ADB on TCP: a background start over wireless debugging that switches adbd to TCP
+            first, a later start with no network at all, and closing the port from the switch."""
+            assert self.shell("getprop", "service.adb.tcp.port") in ("", "0"), "ADB was already on TCP"
+            assert self.no_server(), "a server was already running"
+            # Without it the receiver posts a permission error instead of queueing the start.
+            assert self.holds_secure_settings(), f"the manager does not hold {SECURE_SETTINGS}"
+            self.set_wireless_debugging_off(True)
+            self.enable_adb_tcp_mode()
+            self.write_automation_token()
+            # A force-stopped package receives no broadcast that names only its package.
+            self.open_home()
+            adbd = self.pid("adbd")
+            assert adbd, "no adbd to watch restart"
+
+            self.automation_broadcast("START", AUTOMATION_TOKEN)
+            # Allowed this once only, so the network is not remembered past this case.
+            self.until("the network prompt for wireless debugging",
+                       lambda: self.locate("Allow", SYSTEMUI), timeout=NETWORK_PROMPT_TIMEOUT)
+            self.tap("Allow", SYSTEMUI, screenshot="tcp-mode-network-prompt")
+            switched = self.adbd_restarted(adbd, f"the start switched adbd to TCP port {ADB_TCP_MODE_PORT}",
+                                           port_open=True, timeout=TCP_SWITCH_TIMEOUT)
+            server = self.until("START started a server over TCP", lambda: self.pid("porter_server"), timeout=120)
+            self.until("the server sent its binders", lambda: "sent binders" in self.server_log(server))
+            wireless_debugging_turned_off()
+            # START went through WorkManager, which runs unfinished work again later.
+            self.until("the start work finished", lambda: not self.manager_jobs(), timeout=60)
+            self.served_after_wireless_off(server)
+
+            # The port is what the next start reads, so it needs no network to find adbd.
+            self.kill_server()
+            self.until("the server is gone", self.no_server)
+            self.shell("svc", "wifi", "disable")
+            self.shell("svc", "data", "disable")
+            self.until("Wi-Fi and mobile data are off", self.networks_off)
+            time.sleep(NETWORK_OFF_SETTLE)
+            self.automation_broadcast("START", AUTOMATION_TOKEN)
+            offline = self.until("START started a server without a network", lambda: self.pid("porter_server"),
+                                 timeout=120)
+            assert offline != server, "the killed server is still listed"
+            self.until("the server sent its binders", lambda: "sent binders" in self.server_log(offline))
+            assert self.networks_off(), ("Wi-Fi or mobile data came back on while the start ran; a fixture "
+                                         "failure, not a Porter defect")
+            self.until("the start work finished", lambda: not self.manager_jobs(), timeout=60)
+
+            # Turning the switch off with the port open offers to close it.
+            self.open_startup_settings()
+            self.tap(ADB_TCP_MODE_TITLE, scroll=True)
+            self.until("the dialog offering to close the port", lambda: self.locate(ADB_TCP_CLOSE_ASK))
+            self.tap("Close now", screenshot="tcp-mode-close")
+            closed = self.adbd_restarted(switched, "closing the port switched adbd back to USB",
+                                         port_open=False, timeout=TCP_CLOSE_TIMEOUT)
+            assert self.switch_saved(ADB_TCP_MODE_KEY, False), "turning the TCP switch off did not save it"
+            assert self.no_server(), "a server outlived closing the port"
+            return {"server_pid": server, "offline_server_pid": offline, "adbd_pids": [adbd, switched, closed]}
+        self.case("tcp-mode-start", tcp_mode_start,
+                  restore=("adb-tcp-mode", "wireless-debugging-off", "wireless-debugging"))
 
         def app_adb_start():
             """The manager's own wireless start, over loopback, with its own ADB key."""

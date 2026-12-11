@@ -37,12 +37,16 @@ object PorterSettings {
 
     const val SCHEMA_VERSION = 1
 
+    /** The port [adbTcpMode] switches adbd to; fixed, unlike [tcpPort]. */
+    const val ADB_TCP_MODE_PORT = 5555
+
     object Keys {
         const val KEY_SCHEMA_VERSION = "schema_version"
         const val KEY_START_ON_BOOT = "start_on_boot"
         const val KEY_WATCHDOG = "watchdog"
         const val KEY_AUTO_UPDATE_SERVICE = "auto_update_service"
         const val KEY_WIRELESS_DEBUGGING_OFF = "wireless_debugging_off"
+        const val KEY_ADB_TCP_MODE = "adb_tcp_mode"
         const val KEY_TCP_PORT = "tcp_port"
         const val KEY_THEME_STYLE = "theme_style"
         const val KEY_THEME_COLOR = "theme_color"
@@ -51,6 +55,7 @@ object PorterSettings {
         const val KEY_LAUNCH_MODE = "mode"
         const val KEY_AUTH_TOKEN = "auth_token"
         const val KEY_STARTED_BOOT = "started_boot"
+        const val KEY_SHIZUKU_NOTICE_BOOT = "shizuku_notice_boot"
         const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
         const val KEY_UPDATE_CHECK = "update_check"
         const val KEY_UPDATE_CHANNEL = "update_channel"
@@ -151,6 +156,15 @@ object PorterSettings {
         return true
     }
 
+    /** Marks [bootCount] as told of a skipped switch to TCP, and reports whether it was not yet; committed as in [claimBoot]. */
+    @Synchronized
+    fun claimShizukuNoticeBoot(bootCount: Int): Boolean {
+        val boots = checkNotNull(bootStorage) { "PorterSettings.initialize was not called" }
+        if (boots.contains(Keys.KEY_SHIZUKU_NOTICE_BOOT) && boots.getInt(Keys.KEY_SHIZUKU_NOTICE_BOOT, 0) == bootCount) return false
+        boots.edit().putInt(Keys.KEY_SHIZUKU_NOTICE_BOOT, bootCount).commit()
+        return true
+    }
+
     /** How the service was last started, stored as the code the Java constants used. */
     enum class LaunchMethod(val code: Int) {
         UNKNOWN(-1),
@@ -214,6 +228,13 @@ object PorterSettings {
 
     fun setWirelessDebuggingOff(enable: Boolean) {
         preferences.edit().putBoolean(Keys.KEY_WIRELESS_DEBUGGING_OFF, enable).apply()
+    }
+
+    val adbTcpMode: Boolean
+        get() = preferences.getBoolean(Keys.KEY_ADB_TCP_MODE, false)
+
+    fun setAdbTcpMode(enable: Boolean) {
+        preferences.edit().putBoolean(Keys.KEY_ADB_TCP_MODE, enable).apply()
     }
 
     val isWatchdogRunning: Boolean

@@ -54,6 +54,7 @@ class AdbMdns(
         val previous = listener ?: return
         Log.i(TAG, "Discovery stop: type=$serviceType listener=${previous.id} registered=${previous.registered}")
         listener = null
+        previous.requeued.clear()
         previous.scope.cancel()
         if (previous.registered) previous.stopDiscovery()
         // Registration may still be pending. Its callback will stop the old listener.
@@ -68,6 +69,9 @@ class AdbMdns(
         private val ordinals = mutableMapOf<String?, Int>()
         private val sightings = mutableMapOf<String?, Int>()
         private var resolves = 0
+        private var inFlight = 0
+        val requeued = ArrayDeque<NsdServiceInfo>()
+        private val retries = mutableMapOf<String?, Int>()
         private val active get() = listener === this
 
         private fun label(name: String?) = "S${ordinals.getOrPut(name) { ordinals.size + 1 }}"
@@ -141,59 +145,99 @@ class AdbMdns(
                     return@post
                 }
                 found[info.serviceName] = info
-                val resolve = "R${++resolves}"
-                val request = "listener=$id client=$client service=$service resolve=$resolve"
-                Log.i(TAG, "Resolve issued: $request")
-                try {
-                    nsdManager.resolveService(info, object : NsdManager.ResolveListener {
-                        override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
-                            Log.w(TAG, "Resolving service failed: $errorCode $request")
-                            handler.post { forget(info) }
+                retries.remove(info.serviceName)
+                issueResolve(info, service)
+            }
+        }
+
+        private fun issueResolve(info: NsdServiceInfo, service: String) {
+            val resolve = "R${++resolves}"
+            val request = "listener=$id client=$client service=$service resolve=$resolve"
+            Log.i(TAG, "Resolve issued: $request")
+            inFlight++
+            try {
+                nsdManager.resolveService(info, object : NsdManager.ResolveListener {
+                    override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
+                        Log.w(TAG, "Resolving service failed: $errorCode $request")
+                        handler.post {
+                            val attempt = (retries[info.serviceName] ?: 0) + 1
+                            if (errorCode == NsdManager.FAILURE_ALREADY_ACTIVE && attempt <= MAX_REQUEUES) {
+                                retries[info.serviceName] = attempt
+                                Log.i(TAG, "Resolve requeued: listener=$id service=$service attempt=$attempt")
+                                requeued.addLast(info)
+                            } else {
+                                forget(info)
+                            }
+                            resolveDone()
                         }
-                        override fun onServiceResolved(resolved: NsdServiceInfo) {
-                            Log.i(TAG, "Service resolved: $request host=${hostKind(resolved.host)} port=${resolved.port}")
-                            handler.post resolved@{
-                                staleReason(info)?.let { logOutcome(service, resolve, it); return@resolved }
-                                val host = resolved.host?.hostAddress ?: run {
-                                    logOutcome(service, resolve, "no-host")
-                                    if (active) forget(info)
-                                    return@resolved
-                                }
-                                scope.launch {
-                                    val rejected = try {
-                                        withContext(Dispatchers.IO) {
-                                            val local = NetworkInterface.getNetworkInterfaces().asSequence().any { network ->
-                                                network.inetAddresses.asSequence().any { it.hostAddress == host }
-                                            }
-                                            when {
-                                                !local -> "no-interface"
-                                                !isPortAvailable(host, resolved.port) -> "port-closed"
-                                                else -> null
-                                            }
+                    }
+                    override fun onServiceResolved(resolved: NsdServiceInfo) {
+                        Log.i(TAG, "Service resolved: $request host=${hostKind(resolved.host)} port=${resolved.port}")
+                        handler.post resolved@{
+                            staleReason(info)?.let {
+                                logOutcome(service, resolve, it)
+                                resolveDone()
+                                return@resolved
+                            }
+                            val host = resolved.host?.hostAddress ?: run {
+                                logOutcome(service, resolve, "no-host")
+                                if (active) forget(info)
+                                resolveDone()
+                                return@resolved
+                            }
+                            scope.launch {
+                                val rejected = try {
+                                    withContext(Dispatchers.IO) {
+                                        val local = NetworkInterface.getNetworkInterfaces().asSequence().any { network ->
+                                            network.inetAddresses.asSequence().any { it.hostAddress == host }
                                         }
-                                    } catch (e: CancellationException) {
-                                        throw e
-                                    } catch (e: Exception) {
-                                        logOutcome(service, resolve, "probe-error")
-                                        Log.w(TAG, "Probe failed: listener=$id service=$service resolve=$resolve", e)
-                                        if (active) forget(info)
-                                        return@launch
+                                        when {
+                                            !local -> "no-interface"
+                                            !isPortAvailable(host, resolved.port) -> "port-closed"
+                                            else -> null
+                                        }
                                     }
-                                    val result = rejected ?: staleReason(info)?.let { "recheck-$it" }
-                                    logOutcome(service, resolve, result ?: "accepted")
-                                    if (rejected != null && active) forget(info)
-                                    if (result == null) {
-                                        serviceName = info.serviceName
-                                        Log.i(TAG, "Service accepted: type=$serviceType port=${resolved.port}")
-                                        observer.onChanged(host to resolved.port)
-                                    }
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    logOutcome(service, resolve, "probe-error")
+                                    Log.w(TAG, "Probe failed: listener=$id service=$service resolve=$resolve", e)
+                                    if (active) forget(info)
+                                    resolveDone()
+                                    return@launch
                                 }
+                                val result = rejected ?: staleReason(info)?.let { "recheck-$it" }
+                                logOutcome(service, resolve, result ?: "accepted")
+                                if (rejected != null && active) forget(info)
+                                if (result == null) {
+                                    serviceName = info.serviceName
+                                    Log.i(TAG, "Service accepted: type=$serviceType port=${resolved.port}")
+                                    observer.onChanged(host to resolved.port)
+                                }
+                                resolveDone()
                             }
                         }
-                    })
-                } catch (e: Exception) {
-                    Log.w(TAG, "Cannot resolve service: $request", e)
-                    forget(info)
+                    }
+                })
+            } catch (e: Exception) {
+                Log.w(TAG, "Cannot resolve service: $request", e)
+                forget(info)
+                resolveDone()
+            }
+        }
+
+        private fun resolveDone() {
+            inFlight--
+            if (!active) {
+                requeued.clear()
+                return
+            }
+            if (inFlight != 0) return
+            while (true) {
+                val next = requeued.removeFirstOrNull() ?: return
+                if (staleReason(next) == null) {
+                    issueResolve(next, label(next.serviceName))
+                    return
                 }
             }
         }
@@ -236,6 +280,7 @@ class AdbMdns(
         const val TLS_CONNECT = "_adb-tls-connect._tcp"
         const val TLS_PAIRING = "_adb-tls-pairing._tcp"
         const val TAG = "AdbMdns"
+        private const val MAX_REQUEUES = 3
         private val listenerIds = AtomicInteger()
     }
 }

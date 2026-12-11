@@ -12,6 +12,7 @@ import androidx.compose.material.icons.twotone.Link
 import androidx.compose.material.icons.twotone.NotificationsOff
 import androidx.compose.material.icons.twotone.PlayArrow
 import androidx.compose.material.icons.twotone.RestartAlt
+import androidx.compose.material.icons.twotone.SettingsEthernet
 import androidx.compose.material.icons.twotone.SystemUpdate
 import androidx.compose.material.icons.twotone.Wifi
 import androidx.compose.material.icons.twotone.WifiOff
@@ -34,6 +35,9 @@ internal data class StartupSettingsUiState(
     val autoUpdateServiceEnabled: Boolean,
     val showWirelessDebuggingOff: Boolean = false,
     val wirelessDebuggingOff: Boolean = false,
+    val showAdbTcpMode: Boolean = false,
+    val adbTcpMode: Boolean = false,
+    val adbTcpModeSummary: String = "",
     val showPairingMethod: Boolean,
     val pairingMethodLabel: String,
     val showTcpPort: Boolean,
@@ -49,6 +53,7 @@ internal data class StartupSettingsActions(
     val onWatchdogChange: (Boolean) -> Unit,
     val onAutoUpdateServiceChange: (Boolean) -> Unit,
     val onWirelessDebuggingOffChange: (Boolean) -> Unit,
+    val onAdbTcpModeChange: (Boolean) -> Unit,
     val onPairingMethod: () -> Unit,
     val onTcpPort: () -> Unit,
     val onBatteryOptimization: () -> Unit,
@@ -76,6 +81,8 @@ internal fun StartupSettingsContent(state: StartupSettingsUiState, actions: Star
             if (state.showWirelessDebuggingOff) SettingsSwitch(stringResource(R.string.settings_wireless_debugging_off), Icons.TwoTone.WifiOff,
                 state.wirelessDebuggingOff, stringResource(R.string.settings_wireless_debugging_off_summary),
                 onCheckedChange = actions.onWirelessDebuggingOffChange)
+            if (state.showAdbTcpMode) SettingsSwitch(stringResource(R.string.settings_adb_tcp_mode), Icons.TwoTone.SettingsEthernet,
+                state.adbTcpMode, state.adbTcpModeSummary, onCheckedChange = actions.onAdbTcpModeChange)
             if (state.showBatteryAction) SettingsItem(stringResource(R.string.porter_background_operation), Icons.TwoTone.Info,
                 stringResource(R.string.snackbar_battery_optimization_home), onClick = actions.onBatteryOptimization)
             if (state.showAlertsAction) SettingsItem(stringResource(R.string.settings_alerts_blocked_title), Icons.TwoTone.NotificationsOff,

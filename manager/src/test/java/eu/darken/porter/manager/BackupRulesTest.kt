@@ -74,6 +74,15 @@ class BackupRulesTest {
         assertTrue(allIncludes().none { it.endsWith("/${PorterSettings.BOOT_NAME}.xml") })
     }
 
+    /** A restored notice boot could match a boot there and hide its first skipped-switch notice. */
+    @Test fun theShizukuNoticeBootIsNeverBackedUp() {
+        store(PorterSettings.BOOT_NAME).edit().clear().commit()
+        PorterSettings.initialize(application)
+        PorterSettings.claimShizukuNoticeBoot(7)
+        assertTrue(store(PorterSettings.BOOT_NAME).contains(PorterSettings.Keys.KEY_SHIZUKU_NOTICE_BOOT))
+        assertTrue(allIncludes().none { it.endsWith("/${PorterSettings.BOOT_NAME}.xml") })
+    }
+
     @Test fun theSecretsFileIsNeverBackedUp() {
         assertTrue(allIncludes().none { it.endsWith("/${PorterSettings.SECRETS_NAME}.xml") })
     }
