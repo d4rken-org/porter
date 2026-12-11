@@ -7,7 +7,6 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import java.io.Closeable
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -15,6 +14,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import eu.darken.porter.manager.NotificationChannels
@@ -48,7 +50,10 @@ internal object AdbTcpMode {
     /** Not tied to a screen: leaving one between stopping Porter and closing the port would leave both undone. */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private val closing = AtomicBoolean(false)
+    private val closing = MutableStateFlow(false)
+
+    /** True while [closeInBackground] runs. */
+    val isClosing: StateFlow<Boolean> = closing.asStateFlow()
 
     /** Closes the port and reports the result in a toast. Ignored while a close is still running. */
     fun closeInBackground(context: Context) {
@@ -61,7 +66,7 @@ internal object AdbTcpMode {
                     Toast.makeText(appContext, adbTcpCloseMessage(appContext, result), Toast.LENGTH_LONG).show()
                 }
             } finally {
-                closing.set(false)
+                closing.value = false
             }
         }
     }
