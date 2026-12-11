@@ -8,8 +8,10 @@ import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.HelpOutline
@@ -25,8 +27,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -54,6 +58,8 @@ import eu.darken.porter.manager.home.compatibilityVersionText
 import eu.darken.porter.manager.management.ApplicationManagementActivity
 import eu.darken.porter.manager.management.AppsViewModel
 import eu.darken.porter.manager.ui.ComposeActivity
+import eu.darken.porter.manager.ui.DetailsLink
+import eu.darken.porter.manager.ui.DetailsSheet
 import eu.darken.porter.manager.ui.PorterScaffold
 import eu.darken.porter.manager.utils.CustomTabsHelper
 
@@ -354,10 +360,24 @@ internal fun CompatibilityUsage(running: Boolean, apps: AppsViewModel.State, onO
 
 @Composable
 internal fun CompatibilityExplanationCard() {
-    HomeCard(stringResource(R.string.compat_about_title), Icons.TwoTone.Info) {
-        Text(stringResource(R.string.compat_setup_description), style = MaterialTheme.typography.bodyMedium)
+    var details by rememberSaveable { mutableStateOf(false) }
+    val title = stringResource(R.string.compat_about_title)
+    HomeCard(title, Icons.TwoTone.Info) {
         Text(stringResource(R.string.compat_about_direct), style = MaterialTheme.typography.bodyMedium)
+        Box(Modifier.align(Alignment.End).clip(RoundedCornerShape(8.dp))
+            .clickable(onClickLabel = stringResource(R.string.settings_details_for, title), role = Role.Button) { details = true }
+            .minimumInteractiveComponentSize().padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+            DetailsLink(stringResource(R.string.settings_details))
+        }
     }
+    if (details) DetailsSheet(stringResource(R.string.compat_setup_title), Icons.TwoTone.Info,
+        stringResource(R.string.compat_about_direct),
+        listOf(
+            stringResource(R.string.compat_setup_description),
+            stringResource(R.string.compat_about_details_identity),
+            stringResource(R.string.compat_about_details_access),
+        ),
+        onDismiss = { details = false })
 }
 
 @Composable
