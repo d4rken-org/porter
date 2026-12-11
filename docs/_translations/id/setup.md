@@ -43,11 +43,11 @@ Anda memerlukan Wi-Fi dan Android 11 atau lebih baru. Beberapa produsen membatas
 6. Kembali ke Porter dan ketuk **Mulai** pada bagian proses debug nirkabel.
 7. Pastikan Porter menunjukkan bahwa layanan sedang berjalan.
 
-Porter membiarkan setelan proses debug Android aktif saat berhenti. Anda dapat menonaktifkannya di Opsi developer ketika akses tersebut tidak lagi diperlukan. Agar proses debug nirkabel dinonaktifkan setiap kali Porter dimulai melaluinya, aktifkan opsi **Nonaktifkan proses debug nirkabel** di **Setelan**, **Memulai Porter**. Ini memutuskan komputer dan aplikasi yang menggunakan proses debug nirkabel, dan Android mungkin meminta izin untuk jaringan lagi saat dimulai berikutnya, termasuk saat dimulai ulang secara otomatis.
+Porter membiarkan setelan proses debug Android aktif saat berhenti. Anda dapat menonaktifkannya di Opsi developer ketika akses tersebut tidak lagi diperlukan. **Mulai saat boot**, watchdog, dan [mulai melalui otomatisasi](#start-and-stop-from-other-apps) dapat mengaktifkan kembali proses debug saat mencoba menjalankan Porter tanpa root. Agar proses debug tetap nonaktif, nonaktifkan **Mulai saat boot** dan **Watchdog** di **Setelan**, **Memulai Porter**, lalu nonaktifkan otomatisasi yang menjalankan Porter. Agar proses debug nirkabel dinonaktifkan setiap kali Porter dimulai melaluinya, aktifkan opsi **Nonaktifkan proses debug nirkabel** di **Setelan**, **Memulai Porter**. Ini memutuskan komputer dan aplikasi yang menggunakan proses debug nirkabel, dan Android mungkin meminta izin untuk jaringan lagi saat dimulai berikutnya, termasuk saat dimulai ulang secara otomatis.
 
 **Pertahankan ADB di TCP sampai dimulai ulang** (Setelan, Memulai Porter) memungkinkan Porter dimulai ulang tanpa Wi-Fi hingga perangkat dimulai ulang berikutnya. Setelah dimulai melalui proses debug nirkabel, Porter mengalihkan ADB ke port TCP 5555. Ini memulai ulang ADB: komputer dan aplikasi yang terhubung akan terputus, dan apa pun yang mereka jalankan melalui ADB akan berhenti. Porter menyebutkan apa yang dihentikan oleh peralihan, di output saat memulai atau, untuk memulai di latar belakang, di notifikasi. Porter melewati peralihan ini selama layanan Shizuku asli berjalan dan dimulai melalui ADB; Shizuku yang dimulai dengan root tetap berjalan. Hingga perangkat dimulai ulang, ADB mendengarkan tanpa enkripsi di port 5555 pada setiap jaringan yang disambungkan perangkat, dan koneksi tetap memerlukan otorisasi. Saat setelan ini dinonaktifkan, Porter menawarkan untuk langsung menutup port, yang akan menghentikan Porter. Jika Android menanyakan "Izinkan proses debug USB?", izinkan. Jika Android kembali meminta izin proses debug nirkabel di jaringan ini, Porter tetap berjalan apa pun jawaban Anda.
 
-Penyambungan biasanya cukup dilakukan sekali. Menjalankan layanan adalah langkah terpisah yang harus diulang setelah perangkat dimulai ulang. Jika Android melupakan penyambungan, ulangi langkah-langkah ini.
+Penyambungan biasanya cukup dilakukan sekali. Menjalankan layanan adalah langkah terpisah yang harus diulang setelah perangkat dimulai ulang. Jika Android melupakan penyambungan, ulangi langkah-langkah ini. Secara bawaan, Android mencabut otorisasi debug yang tidak digunakan selama 7 hari. Jika terkadang Anda tidak menjalankan Porter lebih lama dari itu, aktifkan **Disable adb authorization timeout** di Opsi developer. Ini menonaktifkan kedaluwarsa otomatis untuk semua otorisasi debug yang tersimpan, bukan hanya milik Porter, sehingga komputer dan aplikasi yang pernah Anda otorisasi tetap terotorisasi meskipun tidak digunakan.
 
 Jika Anda memilih dialog dalam aplikasi di **Setelan**, **Memulai Porter**, **Metode penyambungan**, tunggu sampai dialog Porter menemukan layanan penyambungan, lalu masukkan kode di sana. Jika diminta port, gunakan port penyambungan dari dialog kode Android, bukan port koneksi di layar utama proses debug nirkabel.
 
@@ -98,6 +98,26 @@ Jika aplikasi menyediakan pemilih layanan, pilih Porter. Ikuti petunjuk aplikasi
 {: #stop-porter }
 
 Ketuk kartu yang menunjukkan Porter sedang berjalan, lalu pilih **Hentikan Porter**. Aplikasi yang terhubung kehilangan akses sampai Anda menjalankan Porter kembali.
+
+## Menjalankan dan menghentikan dari aplikasi lain
+{: #start-and-stop-from-other-apps }
+
+Aplikasi otomatisasi dapat menjalankan dan menghentikan Porter dengan mengirim broadcast. Buka **Setelan**, **Kontrol Porter dengan aplikasi otomatisasi** di Porter untuk melihat nilai yang perlu digunakan:
+
+- Aksi: `eu.darken.porter.START` atau `eu.darken.porter.STOP`
+- Paket: `eu.darken.porter`
+- Target: Broadcast Receiver
+- Ekstra: string bernama `auth` yang berisi token yang ditampilkan di Porter
+
+Contohnya, dari komputer:
+
+```sh
+adb shell am broadcast -a eu.darken.porter.START -p eu.darken.porter --es auth YOUR_TOKEN
+```
+
+Porter mengabaikan broadcast tanpa token yang benar. Token yang salah memunculkan notifikasi; broadcast tanpa ekstra `auth`, atau dengan ekstra kosong, diabaikan tanpa notifikasi. Aplikasi apa pun yang mengetahui token dapat menjalankan atau menghentikan Porter, jadi rahasiakan token tersebut. **Buat ulang token?** menggantinya; perbarui otomatisasi Anda setelahnya.
+
+Menjalankan dengan cara ini sama seperti **Mulai saat boot** di **Setelan**, **Memulai Porter**: dengan root jika terakhir kali Anda menjalankan Porter dengan root, dan jika tidak, melalui akses debug. Jika perangkat sudah menerima ADB melalui port TCP, misalnya setelah dialihkan oleh [**Pertahankan ADB di TCP sampai dimulai ulang**](#wireless-debugging), Porter menggunakan port tersebut; cara ini tidak memerlukan Wi-Fi dan juga berfungsi sebelum Android 11, termasuk di Android TV lama. Jika tidak, diperlukan Android 11 atau lebih baru, Wi-Fi, dan Porter yang sudah disambungkan melalui proses debug nirkabel, meskipun biasanya Anda menjalankan Porter dari komputer. Jalankan Porter sendiri sekali hingga berhasil sebelum mengandalkan otomatisasi. Mulai melalui otomatisasi tidak berpengaruh pada pengguna Android sekunder.
 
 ## Memperbarui Porter
 {: #update-porter }

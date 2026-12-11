@@ -38,11 +38,11 @@ You need a Wi-Fi connection and Android 11 or newer. Some device manufacturers r
 6. Return to Porter and tap **Start** under **Start via Wireless debugging**.
 7. Check that Porter says **Porter is running**.
 
-Porter leaves Android's debugging settings enabled when it stops. You can turn them off in Developer options when you no longer need debugging access. To have wireless debugging turned off whenever Porter starts through it, enable **Turn off wireless debugging** under **Settings**, **Startup**. This disconnects computers and apps that use wireless debugging, and Android may ask to allow the network again at the next start, including automatic restarts.
+Porter leaves Android's debugging settings enabled when it stops. You can turn them off in Developer options when you no longer need debugging access. **Start on boot**, the watchdog and [automation starts](#start-and-stop-from-other-apps) can turn debugging back on when they try to start Porter without root. To keep debugging off, turn off **Start on boot** and **Watchdog** under **Settings**, **Startup**, and disable automations that start Porter. To have wireless debugging turned off whenever Porter starts through it, enable **Turn off wireless debugging** under **Settings**, **Startup**. This disconnects computers and apps that use wireless debugging, and Android may ask to allow the network again at the next start, including automatic restarts.
 
 **Keep ADB on TCP until reboot** (Settings, Startup) lets Porter restart without Wi-Fi until the next reboot. After a start through wireless debugging, Porter switches ADB to TCP port 5555. This restarts ADB: connected computers and apps are disconnected and anything they started over ADB stops. Porter names what the switch stopped, in the start output or, for a start in the background, in a notification. Porter skips the switch while the original Shizuku service runs and was started over ADB; Shizuku started with root keeps running. Until reboot, ADB listens unencrypted on port 5555 on every network the device joins, and connections still need authorization. Turning the setting off offers to close the port right away, which stops Porter. If Android asks "Allow USB debugging?", allow it. If it asks again to allow wireless debugging on this network, either answer keeps Porter running.
 
-Pairing normally only needs to be done once. Starting the service is a separate step and is needed again after a device restart. If Android forgets the pairing, repeat these steps.
+Pairing normally only needs to be done once. Starting the service is a separate step and is needed again after a device restart. If Android forgets the pairing, repeat these steps. Android revokes debugging authorizations that have not been used for 7 days by default. If you sometimes go longer without starting Porter, enable **Disable adb authorization timeout** in Developer options. This turns off automatic expiry for all saved debugging authorizations, not only Porter's, so computers and apps you authorized earlier stay authorized while unused.
 
 If you selected **In-app dialog** under **Settings**, **Startup**, **Pairing method**, wait for Porter's dialog to discover the pairing service, then enter the code there. If it asks for a port, use the pairing port from Android's pairing-code dialog, not the connection port on the main Wireless debugging screen.
 
@@ -88,6 +88,25 @@ If the app has a service selector, choose Porter there. Follow the app's own set
 ## Stop Porter
 
 Tap **Porter is running** on the dashboard, then choose **Stop Porter**. Connected apps lose access until you start Porter again.
+
+## Start and stop from other apps
+
+Automation apps can start and stop Porter by sending a broadcast. Open **Settings**, **Control Porter with automation apps** in Porter to see the values to use:
+
+- Action: `eu.darken.porter.START` or `eu.darken.porter.STOP`
+- Package: `eu.darken.porter`
+- Target: Broadcast Receiver
+- Extra: a string named `auth` that contains the token shown in Porter
+
+For example, from a computer:
+
+```sh
+adb shell am broadcast -a eu.darken.porter.START -p eu.darken.porter --es auth YOUR_TOKEN
+```
+
+Porter ignores broadcasts without the correct token. A wrong token shows a notification; a broadcast without the `auth` extra, or with an empty one, is ignored without one. Any app that knows the token can start or stop Porter, so keep it private. **Regenerate token?** replaces it; update your automations afterward.
+
+Starting this way works like **Start on boot** under **Settings**, **Startup**: with root if you last started Porter with root, otherwise through debugging access. If the device already accepts ADB over a TCP port, for example after [**Keep ADB on TCP until reboot**](#wireless-debugging) switched it, Porter uses that port; this needs no Wi-Fi and also works before Android 11, including on older Android TVs. Otherwise it needs Android 11 or newer, Wi-Fi and Porter paired with wireless debugging, even if you usually start Porter from a computer. Start Porter successfully once yourself before relying on automation. Automation starts do nothing in a secondary Android user.
 
 ## Update Porter
 

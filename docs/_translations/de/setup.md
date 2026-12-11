@@ -43,11 +43,11 @@ Du brauchst eine WLAN-Verbindung und Android 11 oder neuer. Manche Hersteller sc
 6. Kehre zu Porter zurück und tippe unter **Per Debugging über WLAN starten** auf **Starten**.
 7. Prüfe, ob Porter **Porter läuft** anzeigt.
 
-Wenn Porter stoppt, bleiben die Debugging-Einstellungen von Android aktiviert. Du kannst sie in den Entwickleroptionen ausschalten, wenn du keinen Debugging-Zugriff mehr brauchst. Damit Porter Debugging über WLAN jedes Mal ausschaltet, nachdem es darüber gestartet ist, aktiviere unter **Einstellungen**, **Startverhalten** den Schalter **Debugging über WLAN ausschalten**. Dadurch werden Computer und Apps getrennt, die Debugging über WLAN nutzen, und Android fragt beim nächsten Start, auch bei automatischen Neustarts, eventuell erneut, ob das Netzwerk zugelassen werden soll.
+Wenn Porter stoppt, bleiben die Debugging-Einstellungen von Android aktiviert. Du kannst sie in den Entwickleroptionen ausschalten, wenn du keinen Debugging-Zugriff mehr brauchst. **Beim Systemstart starten**, der Watchdog und [Automatisierungsstarts](#start-and-stop-from-other-apps) können Debugging wieder einschalten, wenn sie versuchen, Porter ohne Root zu starten. Damit Debugging ausgeschaltet bleibt, schalte unter **Einstellungen**, **Startverhalten** die Optionen **Beim Systemstart starten** und **Watchdog** aus und deaktiviere Automatisierungen, die Porter starten. Damit Porter Debugging über WLAN jedes Mal ausschaltet, nachdem es darüber gestartet ist, aktiviere unter **Einstellungen**, **Startverhalten** den Schalter **Debugging über WLAN ausschalten**. Dadurch werden Computer und Apps getrennt, die Debugging über WLAN nutzen, und Android fragt beim nächsten Start, auch bei automatischen Neustarts, eventuell erneut, ob das Netzwerk zugelassen werden soll.
 
 **ADB bis zum Neustart auf TCP lassen** (Einstellungen, Startverhalten) ermöglicht es Porter, bis zum nächsten Neustart des Geräts ohne WLAN neu zu starten. Nach einem Start über Debugging über WLAN schaltet Porter ADB auf TCP-Port 5555 um. Dadurch wird ADB neu gestartet: Verbundene Computer und Apps werden getrennt, und alles, was sie über ADB gestartet haben, wird beendet. Porter nennt, was die Umschaltung beendet hat, in der Startausgabe oder, bei einem Start im Hintergrund, in einer Benachrichtigung. Porter überspringt die Umschaltung, solange der originale Shizuku-Dienst läuft und über ADB gestartet wurde; ein mit Root gestartetes Shizuku läuft weiter. Bis zum Neustart lauscht ADB unverschlüsselt auf Port 5555 in jedem Netzwerk, mit dem sich das Gerät verbindet, und Verbindungen müssen weiterhin autorisiert werden. Wenn du die Einstellung ausschaltest, bietet Porter an, den Port sofort zu schließen, wodurch Porter stoppt. Falls Android „USB-Debugging zulassen?“ fragt, erlaube es. Falls Android erneut fragt, ob Debugging über WLAN in diesem Netzwerk zugelassen werden soll, läuft Porter mit beiden Antworten weiter.
 
-Die Kopplung ist normalerweise nur einmal nötig. Den Dienst zu starten ist ein eigener Schritt, den du nach einem Neustart des Geräts wiederholen musst. Falls Android die Kopplung vergisst, führe die Schritte erneut aus.
+Die Kopplung ist normalerweise nur einmal nötig. Den Dienst zu starten ist ein eigener Schritt, den du nach einem Neustart des Geräts wiederholen musst. Falls Android die Kopplung vergisst, führe die Schritte erneut aus. Standardmäßig widerruft Android Debugging-Autorisierungen, die 7 Tage lang nicht genutzt wurden. Falls du Porter manchmal länger nicht startest, aktiviere in den Entwickleroptionen **Disable adb authorization timeout**. Dadurch laufen alle gespeicherten Debugging-Autorisierungen nicht mehr automatisch ab, nicht nur die von Porter. Computer und Apps, die du früher autorisiert hast, bleiben also auch ungenutzt autorisiert.
 
 Wenn du unter **Einstellungen**, **Startverhalten**, **Kopplungsmethode** die Option **Dialog in der App** ausgewählt hast, warte im Dialog auf die Erkennung des Kopplungsdienstes und gib den Code dort ein. Falls nach einem Port gefragt wird, verwende den Kopplungsport aus Androids Kopplungscode-Dialog. Er unterscheidet sich vom Verbindungsport auf der Hauptseite für drahtloses Debugging.
 
@@ -98,6 +98,26 @@ Falls die App eine Dienstauswahl hat, wähle dort Porter. Folge den Anweisungen 
 {: #stop-porter }
 
 Tippe auf der Startseite auf **Porter läuft** und dann auf **Porter stoppen**. Verbundene Apps verlieren den Zugriff, bis du Porter erneut startest.
+
+## Von anderen Apps aus starten und stoppen
+{: #start-and-stop-from-other-apps }
+
+Automatisierungs-Apps können Porter mit einem Broadcast starten und stoppen. Öffne in Porter **Einstellungen**, **Porter mit Automatisierungs-Apps steuern**, um die benötigten Werte zu sehen:
+
+- Aktion: `eu.darken.porter.START` oder `eu.darken.porter.STOP`
+- Paket: `eu.darken.porter`
+- Ziel: Broadcast Receiver
+- Extra: ein String namens `auth`, der das in Porter angezeigte Token enthält
+
+Zum Beispiel von einem Computer aus:
+
+```sh
+adb shell am broadcast -a eu.darken.porter.START -p eu.darken.porter --es auth YOUR_TOKEN
+```
+
+Porter ignoriert Broadcasts ohne das richtige Token. Ein falsches Token löst eine Benachrichtigung aus; ein Broadcast ohne das Extra `auth` oder mit einem leeren wird ohne Benachrichtigung ignoriert. Jede App, die das Token kennt, kann Porter starten oder stoppen. Halte es daher geheim. **Token neu generieren?** ersetzt es; passe danach deine Automatisierungen an.
+
+Ein Start auf diesem Weg funktioniert wie **Beim Systemstart starten** unter **Einstellungen**, **Startverhalten**: mit Root, wenn du Porter zuletzt mit Root gestartet hast, sonst über Debugging-Zugriff. Akzeptiert das Gerät bereits ADB über einen TCP-Port, etwa nachdem [**ADB bis zum Neustart auf TCP lassen**](#wireless-debugging) ADB umgeschaltet hat, verwendet Porter diesen Port; dafür ist kein WLAN nötig, und es funktioniert auch vor Android 11, einschließlich älterer Android-TV-Geräte. Andernfalls brauchst du Android 11 oder neuer und WLAN, und Porter muss über drahtloses Debugging gekoppelt sein, auch wenn du Porter sonst über einen Computer startest. Starte Porter einmal selbst erfolgreich, bevor du dich auf Automatisierung verlässt. In einem sekundären Android-Nutzer bewirken Automatisierungsstarts nichts.
 
 ## Porter aktualisieren
 {: #update-porter }

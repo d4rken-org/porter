@@ -18,7 +18,7 @@ Saat memakai akses debug, wajar jika Porter harus dijalankan lagi setelah perang
 
 Jalankan Porter secara manual sekali setelah pemasangan sebelum mengandalkan **Mulai saat boot**. Menjalankan melalui debug dengan sukses memberikan izin setelan Android untuk mulai otomatis berikutnya. Jika notifikasi menyebut `WRITE_SECURE_SETTINGS`, jalankan Porter menggunakan komputer, lalu coba lagi.
 
-Mulai otomatis tetap bergantung pada Android yang menyediakan akses debug dan mengizinkan Porter berjalan di latar belakang. Jika gagal, gunakan cara manual.
+Mulai otomatis tetap bergantung pada Android yang menyediakan akses debug dan mengizinkan Porter berjalan di latar belakang. Periksa [setelan produsen](#manufacturer-settings) untuk perangkat Anda. Jika masih gagal, gunakan cara manual.
 
 ## Penyambungan nirkabel tidak selesai
 {: #wireless-pairing-does-not-finish }
@@ -28,6 +28,7 @@ Mulai otomatis tetap bergantung pada Android yang menyediakan akses debug dan me
 - Biarkan dialog kode Android terbuka saat memasukkan kode di notifikasi Porter. Jika kedaluwarsa, buka dialog baru.
 - Dalam dialog Porter, salin port penyambungan dari dialog kode, bukan port koneksi di layar utama proses debug nirkabel.
 - Jika VPN atau pembatasan jaringan lokal menghalangi penemuan, coba jaringan yang mengizinkan komunikasi antarperangkat.
+- Di perangkat Xiaomi/POCO dengan MIUI, notifikasi penyambungan mungkin tidak menerima input. Di Setelan Android, ubah gaya notifikasi di **Notifikasi**, **Notification shade** menjadi **Android**, atau pilih **Dialog dalam aplikasi** di **Setelan**, **Memulai Porter**, **Metode penyambungan** di Porter.
 
 Jika sebuah kode ditolak, pilih **Coba lagi** di notifikasi. Jika notifikasinya hilang atau masih menampilkan kode lama, kembali ke **Penyambungan** di Porter lalu pilih **Mulai ulang penyambungan**. Tutup dialog kode lama Android, buka yang baru, lalu masukkan kode barunya. Cache atau data aplikasi Porter tidak perlu dihapus.
 
@@ -47,11 +48,37 @@ Jika perintah menyebut file tidak ditemukan, salin perintah baru dari **Lihat pe
 ## Porter terus berhenti
 {: #porter-keeps-stopping }
 
-Periksa terlebih dahulu apakah perangkat dimulai ulang atau Android mematikan proses debug. Jalankan Porter lagi jika perlu.
+Periksa terlebih dahulu apakah perangkat dimulai ulang atau Android mematikan proses debug. Jika Porter dijalankan melalui akses debug, menonaktifkan proses debug USB atau Opsi developer akan menghentikannya. Jalankan Porter lagi jika perlu.
 
-Jika berhenti saat perangkat tetap menyala, periksa pengaturan baterai dan aplikasi latar belakang dari produsen untuk Porter. Izinkan operasi latar belakang jika dibatasi. Perubahan jaringan dan modifikasi Android oleh produsen dapat memengaruhi akses debug.
+Jika berhenti saat perangkat tetap menyala, periksa pengaturan baterai dan aplikasi latar belakang dari produsen untuk Porter. Izinkan operasi latar belakang jika dibatasi. Perubahan jaringan dan modifikasi Android oleh produsen dapat memengaruhi akses debug. Lihat [setelan produsen](#manufacturer-settings) untuk penyebab yang diketahui pada perangkat tertentu.
+
+Agar Porter memulai ulang layanan setelah berhenti secara tak terduga, aktifkan **Watchdog** di **Setelan**, **Memulai Porter**. Watchdog menggunakan metode menjalankan dan persyaratan yang sama dengan [mulai melalui otomatisasi](/setup#start-and-stop-from-other-apps), termasuk penyambungan nirkabel saat menggunakan proses debug nirkabel. Agar Porter dapat dimulai ulang tanpa Wi-Fi hingga perangkat dimulai ulang berikutnya, lihat **Pertahankan ADB di TCP sampai dimulai ulang** di [penyiapan proses debug nirkabel](/setup#wireless-debugging). Upaya memulai ulang tanpa root dapat mengaktifkan kembali proses debug, jadi nonaktifkan watchdog sebelum menonaktifkan proses debug. Watchdog berjalan di aplikasi Porter, sehingga pembatasan baterai Android juga dapat menghentikannya. Izinkan operasi latar belakang saat Porter memintanya.
 
 Laporkan kejadian berulang dengan model perangkat, versi Android, metode menjalankan layanan, dan kejadian tepat sebelum Porter berhenti.
+
+## Setelan produsen
+{: #manufacturer-settings }
+
+Setelan ini berasal dari panduan pemecahan masalah Shizuku dari komunitas dan belum diverifikasi dengan Porter pada perangkat fisik. Nama dan letaknya berbeda menurut versi sistem.
+
+- Mengubah mode USB dapat menghentikan Porter jika dijalankan melalui akses debug, termasuk saat kabel USB menghubungkan perangkat ke Android Auto. [Watchdog](#porter-keeps-stopping) dapat menjalankannya kembali setelah itu.
+- Samsung: ketik `*#0808#` di aplikasi Telepon, pilih **MTP + ADB**, lalu konfirmasi dengan **OK**, meskipun opsi itu sudah dipilih.
+- Sony: jangan memilih opsi apa pun di dialog yang muncul setelah kabel USB dihubungkan. Pilihan itu mengubah mode USB.
+- Perangkat lain: di Opsi developer, setel **Konfigurasi USB default** ke **Charging only** atau **Tidak ada transfer data**.
+- Huawei dengan EMUI: aktifkan **Allow ADB debugging in "Charge only" mode** di Opsi developer.
+- Xiaomi/POCO dengan MIUI: nonaktifkan pemindaian di aplikasi **Keamanan**. Pemindaian itu dapat menonaktifkan Opsi developer.
+- ZTE: buka **Setelan**, **Baterai**, **Optimize by Scenes**, **Sleep Mode**, lalu aktifkan dan nonaktifkan kembali. Mode ini bisa aktif meskipun tampak nonaktif, lalu mencegah Porter dijalankan pada malam hari.
+- Banyak sistem, terutama dari produsen Tiongkok, memiliki setelan **Mulai otomatis** per aplikasi. Aktifkan setelan itu untuk Porter.
+- Aplikasi firewall, pemblokir iklan, dan VPN dapat memblokir koneksi jaringan yang diperlukan untuk menjalankan Porter melalui proses debug nirkabel. Kecualikan Porter dari aplikasi tersebut.
+
+Jika setelan perangkat sendiri tidak membuat Porter tetap berjalan di latar belakang, Anda dapat mengizinkan operasi latar belakang dari komputer:
+
+```sh
+adb shell cmd appops set eu.darken.porter RUN_IN_BACKGROUND allow
+adb shell cmd appops set eu.darken.porter RUN_ANY_IN_BACKGROUND allow
+```
+
+Perintah ini berlaku untuk aplikasi Porter, yang menjalankan watchdog dan mulai otomatis.
 
 ## Aplikasi tidak dapat terhubung
 {: #an-app-cannot-connect }
@@ -93,7 +120,7 @@ Akses debug lebih terbatas daripada root. Versi Android dan produsen menerapkan 
 
 Di perangkat Xiaomi/POCO dengan MIUI, Opsi developer mungkin memiliki sakelar terpisah **Debugging USB (Setelan keamanan)**. Mengaktifkan proses debug USB biasa saja dapat tetap membatasi pengelolaan aplikasi. Aktifkan setelan tambahan tersebut jika diperlukan, lalu mulai ulang Porter. Nama dan ketersediaannya berbeda menurut versi sistem.
 
-Beberapa sistem OPPO/OnePlus memiliki **Pemantauan izin** di Opsi developer yang membatasi debug. Menonaktifkannya dapat memungkinkan operasi, tetapi mengubah perlindungan produsen. Cara khusus produsen ini berasal dari [panduan Shizuku asli](https://shizuku.rikka.app/guide/setup/) dan belum diverifikasi dengan Porter pada perangkat fisik.
+Beberapa sistem OPPO/OnePlus memiliki **Pemantauan izin** di Opsi developer yang membatasi debug. Menonaktifkannya dapat memungkinkan operasi, tetapi mengubah perlindungan produsen. Beberapa sistem Meizu dengan Flyme memiliki **Flyme payment protection** di Opsi developer dengan efek yang sama. Cara khusus produsen ini berasal dari [panduan Shizuku asli](https://shizuku.rikka.app/guide/setup/) dan panduan Shizuku komunitas, serta belum diverifikasi dengan Porter pada perangkat fisik.
 
 ## Versi yang ditampilkan saat berjalan berbeda
 {: #the-version-shown-while-running-is-different }
