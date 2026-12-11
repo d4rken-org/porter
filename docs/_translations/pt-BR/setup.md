@@ -38,7 +38,7 @@ Você precisa de uma conexão Wi-Fi e Android 11 ou mais recente. Alguns fabrica
 1. Ative as **Opções do desenvolvedor** nas configurações do Android. Geralmente, abra **Sobre o telefone** e toque sete vezes em **Número da versão**. O local varia conforme o dispositivo.
 2. Nas opções do desenvolvedor, ative **Depuração USB** e **Depuração por Wi-Fi**. Aceite a solicitação de autorização da rede, se aparecer.
 3. No Porter, toque em **Pareamento** na seção de inicialização por depuração por Wi-Fi. Permita notificações e, se solicitado, acesso a dispositivos próximos ou à rede local.
-4. Abra as configurações de **Depuração por Wi-Fi** do Android e toque em **Parear dispositivo com código de pareamento**. Mantenha esse diálogo aberto.
+4. Abra as configurações de **Depuração por Wi-Fi** do Android e toque em **Parear o dispositivo com um código de pareamento**. Mantenha esse diálogo aberto.
 5. Expanda a notificação de pareamento do Porter e digite o código mostrado pelo Android. Aguarde a confirmação do pareamento.
 6. Volte ao Porter e toque em **Iniciar** na seção de depuração por Wi-Fi.
 7. Confirme que o Porter indica que está em execução.
@@ -54,7 +54,7 @@ Se você escolheu o diálogo dentro do app em **Configurações**, **Inicializa�
 ### Android TV
 {: #android-tv }
 
-Em uma TV com depuração por Wi-Fi, escolha **Pareamento** no Porter e siga as instruções para ativar o serviço de acessibilidade de pareamento. Em até um minuto, abra as **Opções do desenvolvedor**, **Depuração por Wi-Fi** e depois **Parear dispositivo com código de pareamento**. Mantenha esse diálogo aberto enquanto o Porter lê o código e conclui o pareamento.
+Em uma TV com depuração por Wi-Fi, escolha **Pareamento** no Porter e siga as instruções para ativar o serviço de acessibilidade de pareamento. Em até um minuto, abra as **Opções do desenvolvedor**, **Depuração por Wi-Fi** e depois **Parear o dispositivo com um código de pareamento**. Mantenha esse diálogo aberto enquanto o Porter lê o código e conclui o pareamento.
 
 O Porter mostra um painel de progresso sobre a tela do código de pareamento. Deixe essa tela aberta até o resultado do pareamento aparecer. Em seguida, o Porter abre a tela de resultado e desativa o serviço de acessibilidade de pareamento. Essa tela confirma quando o serviço está desativado, independentemente de o pareamento ter funcionado. Escolha **Iniciar** após um resultado positivo ou **Tentar novamente** após uma falha ou tempo esgotado. Se o Porter não abrir sozinho, abra-o para ver o resultado. Para controles de instalação que não podem ser selecionados pelo controle remoto, consulte os [avisos de instalação na TV](/troubleshooting#a-tv-installation-warning-cannot-be-selected-with-the-remote).
 

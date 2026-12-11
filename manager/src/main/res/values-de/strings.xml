@@ -32,7 +32,7 @@
     <string name="dialog_usb_debugging_not_enabled">USB-Debugging ist nicht aktiviert.\nBitte aktiviere es in den \"Entwickleroptionen\".</string>
     <string name="dialog_adb_pairing_accessibility_permission">Unter Android 14 widerruft das Installieren/Aktualisieren von Porter über den Paketinstaller die Berechtigung ^1, die zum Aktivieren der Bedienungshilfe für die Kopplung benötigt wird.\n\nFühre zum Erteilen folgenden ADB-Befehl aus:\n\n^2\n\nNach dem Ausführen des Befehls kannst du mit der Kopplung fortfahren.\n\nHinweis: Du kannst das umgehen, indem du Porter über ADB installierst/aktualisierst.</string>
     <string name="dialog_adb_pairing_accessibility_enable">Porters Bedienungshilfedienst liest Bildschirme der Android TV-Einstellungen, um Kopplungsadresse und -code von „Debugging über WLAN“ zu finden. Er prüft außerdem, welche App im Vordergrund ist, um den Kopplungsfortschritt ein- oder auszublenden, liest aber keine Inhalte anderer Apps. Porter nutzt Adresse und Code nur, um sich mit dieser Adresse zu koppeln, und erfasst oder teilt sie nicht.\n\nDer Dienst wird nach dem Kopplungsversuch ausgeschaltet oder wenn innerhalb einer Minute kein Code gefunden wurde. Porter zeigt das Ergebnis an und bietet einen erneuten Versuch an.\n\nWenn du zustimmst, öffnen sich als Nächstes die Bedienungshilfe-Einstellungen. Aktiviere den Dienst dort.</string>
-    <string name="dialog_adb_pairing_accessibility_navigate">Bitte starte die Kopplung mit folgenden Schritten:\n- Öffne die \"Entwickleroptionen\"\n- Aktiviere \"USB-Debugging\" und \"Debugging über WLAN\"\n- Tippe links auf \"Debugging über WLAN\"\n- Tippe auf \"Gerät mit Kopplungscode koppeln\". Porter erkennt den Kopplungscode automatisch.</string>
+    <string name="dialog_adb_pairing_accessibility_navigate">Bitte starte die Kopplung mit folgenden Schritten:\n- Öffne die \"Entwickleroptionen\"\n- Aktiviere \"USB-Debugging\" und \"Debugging über WLAN\"\n- Tippe links auf \"Debugging über WLAN\"\n- Tippe auf \"Gerät über einen Kopplungscode koppeln\". Porter erkennt den Kopplungscode automatisch.</string>
     <string name="adb_pairing_requires_multi_window">Bitte wechsle zuerst in den Splitscreen-Modus (Mehrfenstermodus).</string>
     <string name="adb_pairing_requires_multi_window_reason">Das System verlangt, dass der Kopplungsdialog immer sichtbar ist. Nur im Splitscreen-Modus können diese App und der Systemdialog gleichzeitig sichtbar sein.</string>
     <string name="adb_error_key_store">Es konnte kein Schlüssel für Debugging über WLAN erzeugt werden.\nMöglicherweise ist der KeyStore-Mechanismus dieses Geräts defekt.</string>
@@ -44,7 +44,7 @@
     <string name="notification_settings">Benachrichtigungseinstellungen</string>
     <string name="adb_pairing_tutorial_content_notification">Eine Benachrichtigung von Porter hilft dir, die Kopplung abzuschließen.</string>
     <string name="adb_pairing_tutorial_content_steps">Öffne die \"Entwickleroptionen\" und aktiviere dann \"USB-Debugging\" und \"Debugging über WLAN\".</string>
-    <string name="adb_pairing_tutorial_content_enter_pairing_code">Tippe links auf \"Debugging über WLAN\" und dann auf \"Gerät mit Kopplungscode koppeln\". Gib den Code in der Benachrichtigung ein, um die Kopplung abzuschließen.</string>
+    <string name="adb_pairing_tutorial_content_enter_pairing_code">Tippe links auf \"Debugging über WLAN\" und dann auf \"Gerät über einen Kopplungscode koppeln\". Gib den Code in der Benachrichtigung ein, um die Kopplung abzuschließen.</string>
     <string name="adb_pairing_tutorial_content_notification_blocked">Für die Kopplung musst du mit einer Benachrichtigung von Porter interagieren. Bitte erlaube Porter, Benachrichtigungen zu senden.</string>
     <string name="adb_pairing_tutorial_content_miui">MIUI-Nutzer müssen in den Systemeinstellungen unter \"Benachrichtigungen\" - \"Benachrichtigungsleiste\" möglicherweise den Benachrichtigungsstil auf \"Android\" umstellen.</string>
     <string name="adb_pairing_tutorial_content_miui_2">Andernfalls kannst du den Kopplungscode möglicherweise nicht über die Benachrichtigung eingeben.</string>
@@ -395,7 +395,7 @@
 
     <string name="porter_navigate_back">Zurück</string>
     <string name="porter_local_network_permission">Erlaube den Zugriff auf dein lokales Netzwerk, damit Porter den Dienst für Debugging über WLAN von Android finden und sich mit ihm verbinden kann.</string>
-    <string name="porter_pairing_dialog_instructions">Öffne in den Android-Entwickleroptionen Debugging über WLAN und wähle Gerät mit Kopplungscode koppeln. Gib hier den Port und den Kopplungscode ein.</string>
+    <string name="porter_pairing_dialog_instructions">Öffne in den Android-Entwickleroptionen Debugging über WLAN und wähle Gerät über einen Kopplungscode koppeln. Gib hier den Port und den Kopplungscode ein.</string>
     <string name="porter_permission_detail">Porter führt für diese App Befehle auf deinem Gerät aus, mit denselben Rechten, die Porter selbst hat. Erlaube nur Apps, denen du vertraust.</string>
     <string name="porter_permission_waiting">Warte auf Porter…</string>
     <string name="porter_permission_also_covers">Gilt auch für: %1$s</string>

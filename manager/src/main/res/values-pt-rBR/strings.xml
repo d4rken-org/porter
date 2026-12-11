@@ -32,7 +32,7 @@
     <string name="dialog_usb_debugging_not_enabled">A depuração USB não está ativada.\nAtive-a nas \"Opções do desenvolvedor\".</string>
     <string name="dialog_adb_pairing_accessibility_permission">No Android 14, instalar/atualizar o Porter pelo Instalador de pacotes revoga a permissão ^1, necessária para ativar o serviço de acessibilidade usado no pareamento.\n\nPara concedê-la, execute o seguinte comando ADB:\n\n^2\n\nDepois de executar o comando, você pode continuar o processo de pareamento.\n\nObservação: você pode evitar isso instalando/atualizando o Porter pelo ADB.</string>
     <string name="dialog_adb_pairing_accessibility_enable">O serviço de acessibilidade do Porter lê telas das Configurações do Android TV para encontrar o endereço e o código de pareamento da Depuração por Wi-Fi. Ele também verifica qual app está em primeiro plano para mostrar ou ocultar o progresso do pareamento, mas não lê o conteúdo de outros apps. O Porter usa o endereço e o código apenas para parear com esse endereço e não os coleta nem compartilha.\n\nO serviço de acessibilidade será desativado após a tentativa de pareamento ou se nenhum código for encontrado em um minuto. O Porter mostrará o resultado e permitirá que você tente de novo.\n\nSe você concordar, as configurações de acessibilidade serão abertas em seguida. Ative o serviço lá.</string>
-    <string name="dialog_adb_pairing_accessibility_navigate">Para iniciar o pareamento, siga estes passos:\n- Acesse as \"Opções do desenvolvedor\"\n- Ative a \"Depuração USB\" e a \"Depuração por Wi-Fi\"\n- Toque no lado esquerdo de \"Depuração por Wi-Fi\"\n- Toque em \"Parear dispositivo com código de pareamento\". O Porter detectará o código de pareamento automaticamente.</string>
+    <string name="dialog_adb_pairing_accessibility_navigate">Para iniciar o pareamento, siga estes passos:\n- Acesse as \"Opções do desenvolvedor\"\n- Ative a \"Depuração USB\" e a \"Depuração por Wi-Fi\"\n- Toque no lado esquerdo de \"Depuração por Wi-Fi\"\n- Toque em \"Parear o dispositivo com um código de pareamento\". O Porter detectará o código de pareamento automaticamente.</string>
     <string name="adb_pairing_requires_multi_window">Ative o modo de tela dividida (multijanela) primeiro.</string>
     <string name="adb_pairing_requires_multi_window_reason">O sistema exige que a caixa de diálogo de pareamento fique sempre visível. Usar o modo de tela dividida é a única forma de manter este app e a caixa de diálogo do sistema visíveis ao mesmo tempo.</string>
     <string name="adb_error_key_store">Não foi possível gerar a chave para a depuração por Wi-Fi.\nIsso pode acontecer porque o mecanismo KeyStore deste dispositivo está com defeito.</string>
@@ -44,7 +44,7 @@
     <string name="notification_settings">Opções de notificação</string>
     <string name="adb_pairing_tutorial_content_notification">Uma notificação do Porter ajudará você a concluir o pareamento.</string>
     <string name="adb_pairing_tutorial_content_steps">Acesse as \"Opções do desenvolvedor\" e ative a \"Depuração USB\" e a \"Depuração por Wi-Fi\".</string>
-    <string name="adb_pairing_tutorial_content_enter_pairing_code">Toque no lado esquerdo de \"Depuração por Wi-Fi\" e, em seguida, toque em \"Parear dispositivo com código de pareamento\". Digite o código na notificação para concluir o pareamento.</string>
+    <string name="adb_pairing_tutorial_content_enter_pairing_code">Toque no lado esquerdo de \"Depuração por Wi-Fi\" e, em seguida, toque em \"Parear o dispositivo com um código de pareamento\". Digite o código na notificação para concluir o pareamento.</string>
     <string name="adb_pairing_tutorial_content_notification_blocked">O processo de pareamento exige que você interaja com uma notificação do Porter. Permita que o Porter envie notificações.</string>
     <string name="adb_pairing_tutorial_content_miui">Usuários da MIUI podem precisar mudar o estilo de notificação para \"Android\" em \"Notificações\" - \"Área de notificações\" nas configurações do sistema.</string>
     <string name="adb_pairing_tutorial_content_miui_2">Caso contrário, talvez você não consiga digitar o código de pareamento pela notificação.</string>
@@ -395,7 +395,7 @@
 
     <string name="porter_navigate_back">Voltar</string>
     <string name="porter_local_network_permission">Permita o acesso à sua rede local para que o Porter possa encontrar o serviço de depuração por Wi-Fi do Android e se conectar a ele.</string>
-    <string name="porter_pairing_dialog_instructions">Abra Depuração por Wi-Fi nas opções do desenvolvedor do Android e escolha Parear dispositivo com código de pareamento. Digite a porta e o código de pareamento aqui.</string>
+    <string name="porter_pairing_dialog_instructions">Abra Depuração por Wi-Fi nas opções do desenvolvedor do Android e escolha Parear o dispositivo com um código de pareamento. Digite a porta e o código de pareamento aqui.</string>
     <string name="porter_permission_detail">O Porter vai executar comandos no seu dispositivo para este app, com os mesmos privilégios que o próprio Porter tem. Permita apenas apps em que você confia.</string>
     <string name="porter_permission_waiting">Aguardando o Porter…</string>
     <string name="porter_permission_also_covers">Também se aplica a: %1$s</string>

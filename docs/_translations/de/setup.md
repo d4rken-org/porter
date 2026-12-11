@@ -38,7 +38,7 @@ Du brauchst eine WLAN-Verbindung und Android 11 oder neuer. Manche Hersteller sc
 1. Aktiviere die **Entwickleroptionen** in den Android-Einstellungen. Meist öffnest du dafür **Über das Telefon** und tippst siebenmal auf **Build-Nummer**. Die Position variiert je nach Gerät.
 2. Aktiviere in den Entwickleroptionen **USB-Debugging** und **Debugging über WLAN**. Bestätige gegebenenfalls die Abfrage für das WLAN.
 3. Tippe in Porter unter **Per Debugging über WLAN starten** auf **Kopplung**. Erlaube Benachrichtigungen und, falls angefragt, den Zugriff auf Geräte in der Nähe oder das lokale Netzwerk.
-4. Öffne in Android die Einstellungen für **Debugging über WLAN** und wähle **Gerät mit Kopplungscode koppeln**. Lass den Dialog geöffnet.
+4. Öffne in Android die Einstellungen für **Debugging über WLAN** und wähle **Gerät über einen Kopplungscode koppeln**. Lass den Dialog geöffnet.
 5. Klappe Porters Kopplungsbenachrichtigung auf und gib den von Android angezeigten Code ein. Warte, bis die Kopplung erfolgreich abgeschlossen ist.
 6. Kehre zu Porter zurück und tippe unter **Per Debugging über WLAN starten** auf **Starten**.
 7. Prüfe, ob Porter **Porter läuft** anzeigt.
@@ -54,7 +54,7 @@ Wenn du unter **Einstellungen**, **Startverhalten**, **Kopplungsmethode** die Op
 ### Android TV
 {: #android-tv }
 
-Wähle auf einem Fernseher mit drahtlosem Debugging in Porter **Kopplung** und folge den Anweisungen zum Aktivieren des Bedienungshilfedienstes für die Kopplung. Öffne innerhalb einer Minute die **Entwickleroptionen**, **Debugging über WLAN** und anschließend **Gerät mit Kopplungscode koppeln**. Lass diesen Dialog geöffnet, während Porter den Code liest und die Kopplung abschließt.
+Wähle auf einem Fernseher mit drahtlosem Debugging in Porter **Kopplung** und folge den Anweisungen zum Aktivieren des Bedienungshilfedienstes für die Kopplung. Öffne innerhalb einer Minute die **Entwickleroptionen**, **Debugging über WLAN** und anschließend **Gerät über einen Kopplungscode koppeln**. Lass diesen Dialog geöffnet, während Porter den Code liest und die Kopplung abschließt.
 
 Porter zeigt das Ergebnis an und schaltet seinen Bedienungshilfedienst für die Kopplung aus. Wähle nach erfolgreicher Kopplung **Starten** oder nach einem Fehler beziehungsweise einer Zeitüberschreitung **Erneut versuchen**. Öffnet sich Porter nicht automatisch, öffne die App, um das Ergebnis zu sehen. Bei Installationsschaltflächen, die sich nicht mit der Fernbedienung auswählen lassen, helfen die Hinweise zu [Installationswarnungen auf dem Fernseher](/troubleshooting#a-tv-installation-warning-cannot-be-selected-with-the-remote).
 
