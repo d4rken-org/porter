@@ -67,7 +67,7 @@ jobs:
           shellcheck tools/release/bump.sh
           bats tools/release/bump.bats
       - name: Unit tests
-        run: ./gradlew :manager:testFossDebugUnitTest :manager:testGplayDebugUnitTest :server:testDebugUnitTest
+        run: ./gradlew :buildSrc:test :manager:testFossDebugUnitTest :manager:testGplayDebugUnitTest :server:testDebugUnitTest
       - name: Upload unit test reports
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f #v6.0.0
@@ -91,6 +91,33 @@ jobs:
             compat/build/outputs/apk/debug/*.apk
             probe/build/outputs/apk/**/*.apk
           if-no-files-found: error
+
+  # Builds a development-signed release, then the same sources unsigned in a fresh copy at another
+  # path, and requires the unsigned APK to be the signed one without its signature, which is what
+  # F-Droid's reproducible-build check compares (https://f-droid.org/docs/Reproducible_Builds/).
+  reproducible:
+    name: Unsigned release reproduction
+    needs: submodule
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: ./.github/actions/sdk-branch
+      - uses: ./.github/actions/android-setup
+      - name: Copy the sources for an independent rebuild
+        run: cp -a "$GITHUB_WORKSPACE/." "$RUNNER_TEMP/rebuild"
+      - name: Build signed release APKs
+        run: |
+          ./gradlew :manager:assembleFossRelease :compat:assembleRelease -Pporter.developmentSigning=true
+          mkdir "$RUNNER_TEMP/signed"
+          cp manager/build/outputs/apk/foss/release/*.apk compat/build/outputs/apk/release/*.apk "$RUNNER_TEMP/signed/"
+      - name: Build the same release unsigned from the copy
+        working-directory: ${{ runner.temp }}/rebuild
+        run: ./gradlew --no-build-cache :manager:assembleFossRelease -Pporter.unsignedRelease=true -Pporter.compatSignatureFrom="$(echo "$RUNNER_TEMP"/signed/porter-compat-*.apk)"
+      - name: Compare with the signed release
+        run: python3 tools/ci/compare-unsigned.py "$(echo "$RUNNER_TEMP"/signed/porter-v*-release.apk)" "$(echo "$RUNNER_TEMP"/rebuild/manager/build/outputs/apk/foss/release/porter-v*-release.apk)"
 
   lint:
     name: Android lint

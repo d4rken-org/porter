@@ -1,5 +1,6 @@
 import com.android.build.api.artifact.SingleArtifact
 import com.android.build.gradle.internal.tasks.CompileArtProfileTask
+import eu.darken.porter.release.ReleaseSigning
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.zip.ZipFile
@@ -8,16 +9,33 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 abstract class EmbedCompatibilityApk : DefaultTask() {
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val apkDirectories: ConfigurableFileCollection
+    @get:Input
+    abstract val unsignedRelease: Property<Boolean>
+    @get:Optional @get:InputFile @get:PathSensitive(PathSensitivity.NONE)
+    abstract val publishedApk: RegularFileProperty
     @get:OutputDirectory
     abstract val outputDirectory: DirectoryProperty
 
     @TaskAction
     fun embed() {
         val apks = apkDirectories.asFileTree.matching { include("**/*.apk") }.files
-        if (apks.size != 1) throw GradleException("Expected one signed compatibility APK, found ${apks.size}")
+        if (apks.size != 1) throw GradleException("Expected one compatibility APK, found ${apks.size}")
+        val built = apks.first().readBytes()
+        val embedded = if (unsignedRelease.get()) {
+            // The unsigned companion built here cannot be embedded; the published one is, once it is proven to be this build.
+            val published = publishedApk.orNull?.asFile
+                ?: throw GradleException("An unsigned release needs -P${ReleaseSigning.PUBLISHED_COMPAT}=<published porter-compat APK of this version>")
+            try {
+                ReleaseSigning.reproducedCompanion(published.readBytes(), built)
+            } catch (e: IllegalArgumentException) {
+                throw GradleException("$published: ${e.message}", e)
+            }
+        } else {
+            built
+        }
         val target = outputDirectory.file("compat/porter-compat.apk").get().asFile
         target.parentFile.mkdirs()
-        Files.copy(apks.first().toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        target.writeBytes(embedded)
     }
 }
 
@@ -159,6 +177,8 @@ kotlin {
     }
 }
 
+val unsignedReleaseRequested = providers.gradleProperty(ReleaseSigning.UNSIGNED).orNull == "true"
+
 androidComponents.onVariants(androidComponents.selector().all()) { variant ->
     val variantName = variant.name.replaceFirstChar { it.uppercase() }
     val buildTypeName = variant.buildType!!.replaceFirstChar { it.uppercase() }
@@ -186,8 +206,13 @@ androidComponents.onVariants(androidComponents.selector().all()) { variant ->
             isCanBeResolved = true
         }
         dependencies.add(embedded.name, dependencies.project(":compat", configuration = "embedded$buildTypeName"))
+        val unsigned = variant.buildType == "release" && unsignedReleaseRequested
         val task = tasks.register<EmbedCompatibilityApk>("embed${variantName}Compatibility") {
             apkDirectories.from(embedded)
+            unsignedRelease.set(unsigned)
+            if (unsigned) {
+                publishedApk.set(providers.gradleProperty(ReleaseSigning.PUBLISHED_COMPAT).map { rootProject.layout.projectDirectory.file(it) })
+            }
             outputDirectory.set(layout.buildDirectory.dir("generated/compatibilityAssets/${variant.name}"))
         }
         variant.sources.assets?.addGeneratedSourceDirectory(task, EmbedCompatibilityApk::outputDirectory)
@@ -210,7 +235,7 @@ android.applicationVariants.configureEach {
             val mappingDir = File(outDir, "mapping").absolutePath
             val apkDir = File(outDir, "apk").absolutePath
 
-            if (variant.buildType.isMinifyEnabled) {
+            if (variant.buildType.isMinifyEnabled && !unsignedReleaseRequested) {
                 copy {
                     from(variant.mappingFileProvider.get())
                     into(mappingDir)
