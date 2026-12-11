@@ -429,11 +429,11 @@
     <string name="porter_debug_recording_summary">Reproduziere das Problem und beende danach die Aufnahme.</string>
     <string name="porter_debug_start_summary">Zeichne auf, was passiert, während du ein Problem reproduzierst.</string>
     <string name="porter_debug_notification">Tippe hier, um den Support zu öffnen, oder beende die Aufnahme unten.</string>
-    <string name="porter_debug_consent">Die Aufnahme kann sensible Informationen enthalten, etwa App-Namen, Gerätedaten und Aktionen, die über Porter ausgeführt werden. Protokolle bleiben auf diesem Gerät, bis du sie teilst.\n\nStarte die Aufnahme, reproduziere das Problem und kehre hierher zurück, um sie zu beenden. Wenn Android Porter schließt, pausiert die Aufnahme. Beim nächsten Öffnen wird sie fortgesetzt, insgesamt bis zu 30 Minuten.</string>
+    <string name="porter_debug_consent">Die Aufnahme kann sensible Informationen enthalten, etwa App-Namen, Gerätedaten und Aktionen, die über Porter ausgeführt werden. Protokolle bleiben auf diesem Gerät, bis du sie teilst.\n\nStarte die Aufnahme, reproduziere das Problem und kehre hierher zurück, um sie zu beenden. Die Aufnahme läuft weiter, bis du sie beendest. Wenn Android Porter schließt oder das Gerät neu startet, pausiert die Aufnahme und wird fortgesetzt, sobald Porter wieder geöffnet wird.</string>
     <string name="porter_debug_short">Diese Aufnahme ist sehr kurz. Hast du das Problem reproduziert? Du kannst abbrechen, um weiter aufzunehmen.</string>
     <string name="porter_debug_stop_message">Diese Aufnahme speichern? Du kannst sie unter Gespeicherte Protokolle teilen oder bei einer Supportanfrage anhängen.</string>
     <string name="porter_debug_saved">Gespeicherte Protokolle</string>
-    <string name="porter_debug_storage">Die fünf neuesten gespeicherten Aufnahmen werden aufbewahrt. Jede Aufnahme enthält App-Protokolle und Dienstdiagnosen und endet automatisch bei Erreichen einer Zeitbegrenzung. Aufnahmen sind von Android-Backups ausgeschlossen.</string>
+    <string name="porter_debug_storage">Die fünf neuesten gespeicherten Aufnahmen werden aufbewahrt. Jede Aufnahme enthält App-Protokolle und Dienstdiagnosen. Aufnahmen sind von Android-Backups ausgeschlossen.</string>
     <string name="porter_debug_count">Gespeicherte Aufnahmen: %1$d</string>
     <string name="porter_debug_empty">Keine gespeicherten Protokolle</string>
     <string name="porter_debug_share">Diagnoseprotokoll teilen</string>

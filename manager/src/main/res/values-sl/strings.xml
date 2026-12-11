@@ -466,11 +466,11 @@
     <string name="porter_debug_recording_summary">Ponovite težavo, nato ustavite snemanje.</string>
     <string name="porter_debug_start_summary">Posnemite, kaj se dogaja, medtem ko ponavljate težavo.</string>
     <string name="porter_debug_notification">Dotaknite se, da odprete podporo ali spodaj ustavite snemanje.</string>
-    <string name="porter_debug_consent">Posnetek lahko vsebuje občutljive podatke, kot so imena aplikacij, podrobnosti o napravi in dejanja, izvedena prek aplikacije Porter. Dnevniki ostanejo v tej napravi, dokler se ne odločite, da jih delite.\n\nZačnite snemanje, ponovite težavo in se nato vrnite sem, da ga ustavite. Snemanje se začasno ustavi, ko Android zapre Porter, in se nadaljuje, ko se ta znova odpre, največ 30 minut.</string>
+    <string name="porter_debug_consent">Posnetek lahko vsebuje občutljive podatke, kot so imena aplikacij, podrobnosti o napravi in dejanja, izvedena prek aplikacije Porter. Dnevniki ostanejo v tej napravi, dokler se ne odločite, da jih delite.\n\nZačnite snemanje, ponovite težavo in se nato vrnite sem, da ga ustavite. Snemanje se nadaljuje, dokler ga ne ustavite. Če Android zapre Porter ali se naprava znova zažene, se snemanje začasno ustavi in nadaljuje, ko se Porter znova odpre.</string>
     <string name="porter_debug_short">Ta posnetek je zelo kratek. Ali ste ponovili težavo? Lahko prekličete in nadaljujete snemanje.</string>
     <string name="porter_debug_stop_message">Želite shraniti ta posnetek? Delite ga lahko iz razdelka Shranjeni dnevniki za odpravljanje napak ali ga priložite, ko se obrnete na podporo.</string>
     <string name="porter_debug_saved">Shranjeni dnevniki za odpravljanje napak</string>
-    <string name="porter_debug_storage">Hrani se pet najnovejših shranjenih posnetkov. Vsak posnetek vključuje dnevnike aplikacije in diagnostiko storitve ter se po časovni omejitvi samodejno ustavi. Posnetki so izključeni iz varnostnih kopij Androida.</string>
+    <string name="porter_debug_storage">Hrani se pet najnovejših shranjenih posnetkov. Vsak posnetek vključuje dnevnike aplikacije in diagnostiko storitve. Posnetki so izključeni iz varnostnih kopij Androida.</string>
     <string name="porter_debug_count">Shranjeni posnetki: %1$d</string>
     <string name="porter_debug_empty">Ni shranjenih dnevnikov za odpravljanje napak</string>
     <string name="porter_debug_share">Deli dnevnik za odpravljanje napak</string>

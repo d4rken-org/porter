@@ -466,11 +466,11 @@
     <string name="porter_debug_recording_summary">Reproduza o problema e, em seguida, pare a gravação.</string>
     <string name="porter_debug_start_summary">Grava o que acontece enquanto reproduz um problema.</string>
     <string name="porter_debug_notification">Toque para abrir o suporte ou pare a gravação abaixo.</string>
-    <string name="porter_debug_consent">A gravação pode conter informações sensíveis, como nomes de aplicações, detalhes do dispositivo e ações realizadas através do Porter. Os registos ficam neste dispositivo até decidir partilhá-los.\n\nInicie a gravação, reproduza o problema e volte aqui para parar. A gravação é pausada quando o Android fecha o Porter e retomada quando este volta a abrir, durante um máximo de 30 minutos.</string>
+    <string name="porter_debug_consent">A gravação pode conter informações sensíveis, como nomes de aplicações, detalhes do dispositivo e ações realizadas através do Porter. Os registos ficam neste dispositivo até decidir partilhá-los.\n\nInicie a gravação, reproduza o problema e volte aqui para parar. A gravação continua até a parar. Se o Android fechar o Porter ou o dispositivo for reiniciado, a gravação é pausada e retomada quando o Porter voltar a abrir.</string>
     <string name="porter_debug_short">Esta gravação é muito curta. Reproduziu o problema? Pode cancelar para continuar a gravar.</string>
     <string name="porter_debug_stop_message">Guardar esta gravação? Pode partilhá-la em Registos de depuração guardados ou anexá-la ao contactar o suporte.</string>
     <string name="porter_debug_saved">Registos de depuração guardados</string>
-    <string name="porter_debug_storage">Mantém as cinco gravações guardadas mais recentes. Cada gravação inclui registos da aplicação e diagnósticos do serviço, e para automaticamente ao fim de um limite de tempo. As gravações são excluídas das cópias de segurança do Android.</string>
+    <string name="porter_debug_storage">Mantém as cinco gravações guardadas mais recentes. Cada gravação inclui registos da aplicação e diagnósticos do serviço. As gravações são excluídas das cópias de segurança do Android.</string>
     <string name="porter_debug_count">Gravações guardadas: %1$d</string>
     <string name="porter_debug_empty">Nenhum registo de depuração guardado</string>
     <string name="porter_debug_share">Partilhar registo de depuração</string>

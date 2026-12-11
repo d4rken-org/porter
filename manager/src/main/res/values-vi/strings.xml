@@ -449,11 +449,11 @@
     <string name="porter_debug_recording_summary">Hãy tái hiện sự cố, sau đó dừng ghi.</string>
     <string name="porter_debug_start_summary">Ghi lại những gì xảy ra khi bạn tái hiện sự cố.</string>
     <string name="porter_debug_notification">Nhấn để mở mục hỗ trợ hoặc dừng ghi bên dưới.</string>
-    <string name="porter_debug_consent">Bản ghi có thể chứa thông tin nhạy cảm như tên ứng dụng, thông tin thiết bị và các thao tác được thực hiện qua Porter. Nhật ký được lưu trên thiết bị này cho đến khi bạn chọn chia sẻ.\n\nHãy bắt đầu ghi, tái hiện sự cố, sau đó quay lại đây để dừng. Việc ghi sẽ tạm dừng khi Android đóng Porter và tiếp tục khi Porter được mở lại, trong tối đa 30 phút.</string>
+    <string name="porter_debug_consent">Bản ghi có thể chứa thông tin nhạy cảm như tên ứng dụng, thông tin thiết bị và các thao tác được thực hiện qua Porter. Nhật ký được lưu trên thiết bị này cho đến khi bạn chọn chia sẻ.\n\nHãy bắt đầu ghi, tái hiện sự cố, sau đó quay lại đây để dừng. Việc ghi sẽ tiếp tục cho đến khi bạn dừng. Nếu Android đóng Porter hoặc thiết bị khởi động lại, việc ghi sẽ tạm dừng và tiếp tục khi Porter được mở lại.</string>
     <string name="porter_debug_short">Bản ghi này rất ngắn. Bạn đã tái hiện được sự cố chưa? Bạn có thể hủy để tiếp tục ghi.</string>
     <string name="porter_debug_stop_message">Lưu bản ghi này? Bạn có thể chia sẻ bản ghi từ mục Nhật ký gỡ lỗi đã lưu hoặc đính kèm khi liên hệ hỗ trợ.</string>
     <string name="porter_debug_saved">Nhật ký gỡ lỗi đã lưu</string>
-    <string name="porter_debug_storage">Giữ lại năm bản ghi đã lưu gần đây nhất. Mỗi bản ghi bao gồm nhật ký ứng dụng và thông tin chẩn đoán dịch vụ, đồng thời tự động dừng sau một khoảng thời gian giới hạn. Các bản ghi không được đưa vào bản sao lưu Android.</string>
+    <string name="porter_debug_storage">Giữ lại năm bản ghi đã lưu gần đây nhất. Mỗi bản ghi bao gồm nhật ký ứng dụng và thông tin chẩn đoán dịch vụ. Các bản ghi không được đưa vào bản sao lưu Android.</string>
     <string name="porter_debug_count">Bản ghi đã lưu: %1$d</string>
     <string name="porter_debug_empty">Không có nhật ký gỡ lỗi đã lưu</string>
     <string name="porter_debug_share">Chia sẻ nhật ký gỡ lỗi</string>

@@ -41,12 +41,16 @@ internal class FakeRemote : IPorterRemoteProcess.Stub() {
 /** The manager's own logcat, which runs until destroyed. */
 internal class FakeProcess : Process() {
     val input = BlockingInput()
+    val destroys = java.util.concurrent.atomic.AtomicInteger()
     override fun getOutputStream(): OutputStream = ByteArrayOutputStream()
     override fun getInputStream(): InputStream = input
     override fun getErrorStream(): InputStream = ByteArrayInputStream(ByteArray(0))
     override fun waitFor(): Int = 0
     override fun exitValue(): Int = 0
-    override fun destroy() = input.close()
+    override fun destroy() {
+        destroys.incrementAndGet()
+        input.close()
+    }
 }
 
 /** Records every service operation with the binder it was handed. */

@@ -451,11 +451,11 @@
     <string name="porter_debug_recording_summary">Problemi təkrarlayın, sonra yazmanı dayandırın.</string>
     <string name="porter_debug_start_summary">Problemi təkrarlayarkən baş verənləri yazın.</string>
     <string name="porter_debug_notification">Dəstəyi açmaq üçün toxunun və ya yazmanı aşağıda dayandırın.</string>
-    <string name="porter_debug_consent">Yazı tətbiq adları, cihaz təfərrüatları və Porter vasitəsilə yerinə yetirilən əməliyyatlar kimi həssas məlumatlar ehtiva edə bilər. Jurnallar siz paylaşmağı seçənə qədər bu cihazda qalır.\n\nYazmağa başlayın, problemi təkrarlayın, sonra dayandırmaq üçün bura qayıdın. Android Porter-i bağladıqda yazıya fasilə verilir və Porter yenidən açıldıqda davam edir, ən çoxu 30 dəqiqə ərzində.</string>
+    <string name="porter_debug_consent">Yazı tətbiq adları, cihaz təfərrüatları və Porter vasitəsilə yerinə yetirilən əməliyyatlar kimi həssas məlumatlar ehtiva edə bilər. Jurnallar siz paylaşmağı seçənə qədər bu cihazda qalır.\n\nYazmağa başlayın, problemi təkrarlayın, sonra dayandırmaq üçün bura qayıdın. Yazı siz onu dayandırana qədər davam edir. Android Porter-i bağlasa və ya cihaz yenidən işə salınsa, yazıya fasilə verilir və Porter yenidən açıldıqda davam edir.</string>
     <string name="porter_debug_short">Bu yazı çox qısadır. Problemi təkrarladınızmı? Yazmağa davam etmək üçün ləğv edə bilərsiniz.</string>
     <string name="porter_debug_stop_message">Bu yazı saxlanılsın? Onu Saxlanılmış sazlama jurnallarından paylaşa və ya dəstəklə əlaqə saxlayarkən əlavə edə bilərsiniz.</string>
     <string name="porter_debug_saved">Saxlanılmış sazlama jurnalları</string>
-    <string name="porter_debug_storage">Son saxlanılmış beş yazı saxlanılır. Hər yazı tətbiq jurnallarını və xidmət diaqnostikasını ehtiva edir və vaxt limitindən sonra avtomatik dayanır. Yazılar Android ehtiyat nüsxələrinə daxil edilmir.</string>
+    <string name="porter_debug_storage">Son saxlanılmış beş yazı saxlanılır. Hər yazı tətbiq jurnallarını və xidmət diaqnostikasını ehtiva edir. Yazılar Android ehtiyat nüsxələrinə daxil edilmir.</string>
     <string name="porter_debug_count">Saxlanılmış yazılar: %1$d</string>
     <string name="porter_debug_empty">Saxlanılmış sazlama jurnalı yoxdur</string>
     <string name="porter_debug_share">Sazlama jurnalını paylaşın</string>

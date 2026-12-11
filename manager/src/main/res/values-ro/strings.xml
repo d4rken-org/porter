@@ -459,11 +459,11 @@
     <string name="porter_debug_recording_summary">Reproduce problema, apoi oprește înregistrarea.</string>
     <string name="porter_debug_start_summary">Înregistrează ce se întâmplă în timp ce reproduci o problemă.</string>
     <string name="porter_debug_notification">Atinge pentru a deschide asistența sau oprește înregistrarea mai jos.</string>
-    <string name="porter_debug_consent">Înregistrarea poate conține informații sensibile, cum ar fi numele aplicațiilor, detalii despre dispozitiv și acțiunile efectuate prin Porter. Jurnalele rămân pe acest dispozitiv până când alegi să le partajezi.\n\nPornește înregistrarea, reproduce problema, apoi revino aici pentru a o opri. Înregistrarea se întrerupe când Android închide Porter și se reia când este redeschis, timp de cel mult 30 de minute.</string>
+    <string name="porter_debug_consent">Înregistrarea poate conține informații sensibile, cum ar fi numele aplicațiilor, detalii despre dispozitiv și acțiunile efectuate prin Porter. Jurnalele rămân pe acest dispozitiv până când alegi să le partajezi.\n\nPornește înregistrarea, reproduce problema, apoi revino aici pentru a o opri. Înregistrarea continuă până când o oprești. Dacă Android închide Porter sau dispozitivul este repornit, înregistrarea se întrerupe și se reia când Porter este redeschis.</string>
     <string name="porter_debug_short">Această înregistrare este foarte scurtă. Ai reprodus problema? Poți anula pentru a continua înregistrarea.</string>
     <string name="porter_debug_stop_message">Salvezi această înregistrare? O poți partaja din Jurnale de depanare salvate sau o poți atașa când contactezi asistența.</string>
     <string name="porter_debug_saved">Jurnale de depanare salvate</string>
-    <string name="porter_debug_storage">Păstrează cele mai recente cinci înregistrări salvate. Fiecare înregistrare include jurnalele aplicației și diagnosticarea serviciului și se oprește automat după o limită de timp. Înregistrările sunt excluse din backupurile Android.</string>
+    <string name="porter_debug_storage">Păstrează cele mai recente cinci înregistrări salvate. Fiecare înregistrare include jurnalele aplicației și diagnosticarea serviciului. Înregistrările sunt excluse din backupurile Android.</string>
     <string name="porter_debug_count">Înregistrări salvate: %1$d</string>
     <string name="porter_debug_empty">Niciun jurnal de depanare salvat</string>
     <string name="porter_debug_share">Partajează jurnalul de depanare</string>

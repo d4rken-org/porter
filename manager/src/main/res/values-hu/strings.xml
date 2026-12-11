@@ -463,11 +463,11 @@
     <string name="porter_debug_recording_summary">Idézze elő a problémát, majd állítsa le a rögzítést.</string>
     <string name="porter_debug_start_summary">Rögzítse, mi történik, miközben előidézi a problémát.</string>
     <string name="porter_debug_notification">Koppintson a támogatás megnyitásához, vagy állítsa le alább a rögzítést.</string>
-    <string name="porter_debug_consent">A rögzítés érzékeny adatokat tartalmazhat, például alkalmazásneveket, eszközadatokat és a Porteren keresztül végzett műveleteket. A naplók ezen az eszközön maradnak, amíg Ön meg nem osztja őket.\n\nIndítsa el a rögzítést, idézze elő a problémát, majd térjen vissza ide a leállításhoz. A rögzítés szünetel, amikor az Android bezárja a Portert, és folytatódik, amikor újra megnyílik, legfeljebb 30 percig.</string>
+    <string name="porter_debug_consent">A rögzítés érzékeny adatokat tartalmazhat, például alkalmazásneveket, eszközadatokat és a Porteren keresztül végzett műveleteket. A naplók ezen az eszközön maradnak, amíg Ön meg nem osztja őket.\n\nIndítsa el a rögzítést, idézze elő a problémát, majd térjen vissza ide a leállításhoz. A rögzítés addig folytatódik, amíg le nem állítja. Ha az Android bezárja a Portert, vagy az eszköz újraindul, a rögzítés szünetel, és folytatódik, amikor a Porter újra megnyílik.</string>
     <string name="porter_debug_short">Ez a rögzítés nagyon rövid. Előidézte a problémát? A Mégse gombbal folytathatja a rögzítést.</string>
     <string name="porter_debug_stop_message">Menti ezt a rögzítést? Megoszthatja a Mentett hibakeresési naplók közül, vagy csatolhatja, amikor a támogatáshoz fordul.</string>
     <string name="porter_debug_saved">Mentett hibakeresési naplók</string>
-    <string name="porter_debug_storage">Az öt legutóbbi mentett rögzítés marad meg. Minden rögzítés tartalmazza az alkalmazásnaplókat és a szolgáltatás diagnosztikáját, és egy időkorlát után automatikusan leáll. A rögzítések nem kerülnek bele az Android biztonsági mentéseibe.</string>
+    <string name="porter_debug_storage">Az öt legutóbbi mentett rögzítés marad meg. Minden rögzítés tartalmazza az alkalmazásnaplókat és a szolgáltatás diagnosztikáját. A rögzítések nem kerülnek bele az Android biztonsági mentéseibe.</string>
     <string name="porter_debug_count">Mentett rögzítések: %1$d</string>
     <string name="porter_debug_empty">Nincsenek mentett hibakeresési naplók</string>
     <string name="porter_debug_share">Hibakeresési napló megosztása</string>

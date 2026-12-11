@@ -456,11 +456,11 @@
     <string name="porter_debug_recording_summary">Reproduseer die probleem en stop dan die opname.</string>
     <string name="porter_debug_start_summary">Neem op wat gebeur terwyl jy \'n probleem reproduseer.</string>
     <string name="porter_debug_notification">Tik om ondersteuning oop te maak of stop die opname hieronder.</string>
-    <string name="porter_debug_consent">Die opname kan sensitiewe inligting bevat, soos programname, toestelbesonderhede en handelinge wat deur Porter uitgevoer is. Logboeke bly op hierdie toestel totdat jy kies om dit te deel.\n\nBegin die opname, reproduseer die probleem en keer dan hierheen terug om dit te stop. Die opname word onderbreek wanneer Android Porter toemaak en hervat wanneer dit weer oopmaak, vir hoogstens 30 minute.</string>
+    <string name="porter_debug_consent">Die opname kan sensitiewe inligting bevat, soos programname, toestelbesonderhede en handelinge wat deur Porter uitgevoer is. Logboeke bly op hierdie toestel totdat jy kies om dit te deel.\n\nBegin die opname, reproduseer die probleem en keer dan hierheen terug om dit te stop. Die opname gaan voort totdat jy dit stop. As Android Porter toemaak of die toestel herbegin, word die opname onderbreek en hervat wanneer Porter weer oopmaak.</string>
     <string name="porter_debug_short">Hierdie opname is baie kort. Het jy die probleem gereproduseer? Jy kan kanselleer om aan te hou opneem.</string>
     <string name="porter_debug_stop_message">Stoor hierdie opname? Jy kan dit vanaf Gestoorde ontfoutingslogboeke deel of dit aanheg wanneer jy ondersteuning kontak.</string>
     <string name="porter_debug_saved">Gestoorde ontfoutingslogboeke</string>
-    <string name="porter_debug_storage">Hou die vyf mees onlangse gestoorde opnames. Elke opname bevat programlogboeke en diensdiagnostiek, en stop outomaties ná \'n tydsbeperking. Opnames word van Android-rugsteune uitgesluit.</string>
+    <string name="porter_debug_storage">Hou die vyf mees onlangse gestoorde opnames. Elke opname bevat programlogboeke en diensdiagnostiek. Opnames word van Android-rugsteune uitgesluit.</string>
     <string name="porter_debug_count">Gestoorde opnames: %1$d</string>
     <string name="porter_debug_empty">Geen gestoorde ontfoutingslogboeke nie</string>
     <string name="porter_debug_share">Deel ontfoutingslogboek</string>

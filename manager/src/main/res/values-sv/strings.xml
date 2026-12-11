@@ -453,11 +453,11 @@
     <string name="porter_debug_recording_summary">Återskapa problemet och stoppa sedan inspelningen.</string>
     <string name="porter_debug_start_summary">Spela in vad som händer medan du återskapar ett problem.</string>
     <string name="porter_debug_notification">Tryck för att öppna support eller stoppa inspelningen nedan.</string>
-    <string name="porter_debug_consent">Inspelningen kan innehålla känslig information som appnamn, enhetsuppgifter och åtgärder som utförts via Porter. Loggarna stannar på den här enheten tills du väljer att dela dem.\n\nStarta inspelningen, återskapa problemet och återvänd sedan hit för att stoppa. Inspelningen pausas när Android stänger Porter och fortsätter när den öppnas igen, i upp till 30 minuter.</string>
+    <string name="porter_debug_consent">Inspelningen kan innehålla känslig information som appnamn, enhetsuppgifter och åtgärder som utförts via Porter. Loggarna stannar på den här enheten tills du väljer att dela dem.\n\nStarta inspelningen, återskapa problemet och återvänd sedan hit för att stoppa. Inspelningen fortsätter tills du stoppar den. Om Android stänger Porter eller enheten startas om pausas inspelningen och fortsätter när Porter öppnas igen.</string>
     <string name="porter_debug_short">Den här inspelningen är mycket kort. Har du återskapat problemet? Du kan avbryta för att fortsätta spela in.</string>
     <string name="porter_debug_stop_message">Spara den här inspelningen? Du kan dela den från Sparade felsökningsloggar eller bifoga den när du kontaktar support.</string>
     <string name="porter_debug_saved">Sparade felsökningsloggar</string>
-    <string name="porter_debug_storage">De fem senaste sparade inspelningarna behålls. Varje inspelning innehåller apploggar och tjänstdiagnostik och stoppas automatiskt efter en tidsgräns. Inspelningar undantas från Android-säkerhetskopior.</string>
+    <string name="porter_debug_storage">De fem senaste sparade inspelningarna behålls. Varje inspelning innehåller apploggar och tjänstdiagnostik. Inspelningar undantas från Android-säkerhetskopior.</string>
     <string name="porter_debug_count">Sparade inspelningar: %1$d</string>
     <string name="porter_debug_empty">Inga sparade felsökningsloggar</string>
     <string name="porter_debug_share">Dela felsökningslogg</string>

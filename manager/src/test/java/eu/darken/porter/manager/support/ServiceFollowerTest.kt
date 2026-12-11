@@ -35,7 +35,8 @@ class ServiceFollowerTest {
     private val operations = FakeOperations()
     private val directory by lazy { temporary.newFolder() }
     private val binders = MutableStateFlow<IBinder?>(null)
-    private val anchors = ClockAnchors(FixedClocks(elapsedMs = 1_000L))
+    private val clocks = FixedClocks(elapsedMs = 1_000L)
+    private val anchors = ClockAnchors(clocks)
     private val recordingStart = 1_790_607_900_000L
 
     @After fun cancelEverything() {
@@ -44,8 +45,21 @@ class ServiceFollowerTest {
 
     private fun service(pid: Int?) = Binder().also { binder -> pid?.let { synchronized(operations.pids) { operations.pids[binder] = it } } }
 
-    private fun follower(flow: Flow<IBinder?> = binders, deadline: Long = 601_000L) =
-        ServiceFollower(flow, operations, directory, deadline, recordingStart, anchors.read(), anchors, scope).also { it.start() }
+    private fun follower(flow: Flow<IBinder?> = binders) =
+        ServiceFollower(flow, operations, directory, recordingStart, anchors.read(), anchors, scope, renewalCheckMs = 10).also { it.start() }
+
+    private fun requests(binder: IBinder) = operations.callsFor(binder).count { it.operation == "requestLease" }
+
+    /** Grants [grants] in order, one per request, then nothing; a Throwable entry is thrown. */
+    private fun grantInSequence(vararg grants: Any?) {
+        val next = java.util.concurrent.atomic.AtomicInteger()
+        operations.grant = { _, _ ->
+            when (val grant = grants.getOrNull(next.getAndIncrement())) {
+                is Throwable -> throw grant
+                else -> grant as Long?
+            }
+        }
+    }
 
     private fun events() = File(directory, "events.txt").takeIf { it.isFile }?.readText().orEmpty()
     private fun awaitEvent(line: String) = eventually(message = { "missing \"$line\" in:\n${events()}" }) { events().contains(line) }
@@ -64,8 +78,8 @@ class ServiceFollowerTest {
         assertEquals(listOf(File(directory, "server-attach-1-pid4321.txt")), operations.metadata)
         val lease = operations.leases.single()
         assertSame(service, lease.binder)
-        assertEquals(600_000L, lease.durationMs)
-        assertTrue(events().contains("Debug logging granted for 600000ms at "))
+        assertEquals(3_600_000L, lease.durationMs)
+        assertTrue(events().contains("Debug logging granted for 3600000ms at "))
         val stream = operations.streams.single()
         assertSame(service, stream.binder)
         assertEquals("1790607900.000", stream.since)
@@ -178,22 +192,153 @@ class ServiceFollowerTest {
         assertTrue(operations.releases.isEmpty())
     }
 
-    @Test fun aClampedLeaseNotesHowEarlyItExpires() {
+    @Test fun aLeaseIsRenewedAtHalfItsGrantWithItsOwnToken() {
         follower()
-        operations.grant = { _, _ -> 200_000L }
-        binders.value = service(1)
+        operations.grant = { _, _ -> 2_000L }
+        val service = service(1)
+        binders.value = service
         awaitEvent("Server stream attached pid=1")
 
-        assertTrue(events().contains("Debug logging expires 400000ms early at "))
+        clocks.elapsedMs += 999
+        Thread.sleep(200)
+        assertEquals(1, requests(service))
+
+        clocks.elapsedMs += 1
+        eventually(timeoutMs = 1_000) { requests(service) == 2 }
+        awaitEvent("Debug logging renewed for 2000ms at ")
+        operations.leases.forEach {
+            assertSame(service, it.binder)
+            assertSame(operations.leases.first().token, it.token)
+        }
     }
 
-    @Test fun aRecordingPastItsDeadlineRequestsNoLease() {
-        follower(deadline = 1_000L)
-        binders.value = service(1)
+    @Test fun aSleepPastExpiryIsRenewedOnTheNextCheck() {
+        follower()
+        operations.grant = { _, _ -> 600_000L }
+        val service = service(1)
+        binders.value = service
         awaitEvent("Server stream attached pid=1")
 
-        assertTrue(events().contains("Debug logging skipped: recording ends at deadline at "))
-        assertTrue(operations.leases.isEmpty())
+        // Deep sleep: elapsed realtime jumps past the grant while the coroutine's own clock
+        // barely moves, so only a check against elapsed realtime renews within the wait below.
+        clocks.elapsedMs += 700_000
+        eventually(timeoutMs = 1_000) { requests(service) == 2 }
+    }
+
+    @Test fun aLostServiceIsNoLongerRenewed() {
+        follower()
+        operations.grant = { _, _ -> 2_000L }
+        val service = service(1)
+        binders.value = service
+        awaitEvent("Server stream attached pid=1")
+
+        binders.value = null
+        eventually { operations.releases.isNotEmpty() }
+        clocks.elapsedMs += 60_000
+        Thread.sleep(200)
+
+        assertEquals(1, requests(service))
+        assertEquals("releaseLease", operations.calls.last().operation)
+    }
+
+    @Test fun aRenewalThatIsNotGrantedEndsTheRenewals() {
+        follower()
+        grantInSequence(2_000L, 0L)
+        val service = service(1)
+        binders.value = service
+        awaitEvent("Server stream attached pid=1")
+
+        clocks.elapsedMs += 1_000
+        awaitEvent("Debug logging renewal granted nothing at ")
+        clocks.elapsedMs += 60_000
+        Thread.sleep(200)
+
+        assertEquals(2, requests(service))
+    }
+
+    @Test fun aRenewalWithoutAnAnswerEndsTheRenewals() {
+        follower()
+        grantInSequence(2_000L, null)
+        val service = service(1)
+        binders.value = service
+        awaitEvent("Server stream attached pid=1")
+
+        clocks.elapsedMs += 1_000
+        awaitEvent("Debug logging renewal granted nothing at ")
+        clocks.elapsedMs += 60_000
+        Thread.sleep(200)
+
+        assertEquals(2, requests(service))
+    }
+
+    @Test fun aRenewalThatFailsOnceIsRetried() {
+        follower()
+        grantInSequence(2_000L, IllegalStateException("transaction failed"), 2_000L)
+        val service = service(1)
+        binders.value = service
+        awaitEvent("Server stream attached pid=1")
+
+        clocks.elapsedMs += 1_000
+        awaitEvent("Debug logging renewed for 2000ms at ")
+
+        assertEquals(3, requests(service))
+        assertFalse(events().contains("Debug logging renewal failed"))
+        assertEquals(2, operations.leases.size)
+        assertSame(operations.leases[0].token, operations.leases[1].token)
+    }
+
+    @Test fun aRenewalThatKeepsFailingGivesUp() {
+        follower()
+        val failure = IllegalStateException("transaction failed")
+        grantInSequence(2_000L, failure, failure, failure, failure, failure, 2_000L)
+        val service = service(1)
+        binders.value = service
+        awaitEvent("Server stream attached pid=1")
+
+        clocks.elapsedMs += 1_000
+        awaitEvent("Debug logging renewal failed at ")
+        clocks.elapsedMs += 60_000
+        Thread.sleep(200)
+
+        assertEquals(6, requests(service))
+    }
+
+    @Test fun aReleaseWaitsForARenewalInFlight() = runBlocking {
+        follower()
+        val entered = CountDownLatch(1)
+        val proceed = CountDownLatch(1)
+        val next = java.util.concurrent.atomic.AtomicInteger()
+        operations.grant = { _, _ ->
+            if (next.getAndIncrement() == 1) {
+                entered.countDown()
+                proceed.await(5, TimeUnit.SECONDS)
+            }
+            2_000L
+        }
+        val service = service(1)
+        binders.value = service
+        awaitEvent("Server stream attached pid=1")
+        try {
+            clocks.elapsedMs += 1_000
+            assertTrue(entered.await(5, TimeUnit.SECONDS))
+
+            binders.value = null
+            Thread.sleep(300)
+            assertTrue(operations.releases.isEmpty())
+
+            // Overdue again by the time the blocked request returns: it must not make another.
+            clocks.elapsedMs += 60_000
+            proceed.countDown()
+            eventually { operations.releases.isNotEmpty() }
+        } finally {
+            proceed.countDown()
+        }
+        clocks.elapsedMs += 60_000
+        Thread.sleep(200)
+
+        assertEquals(2, requests(service))
+        assertEquals(1, operations.releases.size)
+        assertEquals("releaseLease", operations.calls.last().operation)
     }
 
     @Test fun aServiceWithoutDiagnosticsAttachesWithoutAStream() {

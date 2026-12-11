@@ -2,6 +2,7 @@ package eu.darken.porter.manager.support
 
 import android.content.Context
 import android.os.Binder
+import android.os.DeadObjectException
 import android.os.IBinder
 import android.util.Log
 import kotlinx.coroutines.CancellationException
@@ -10,6 +11,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -28,12 +30,16 @@ internal class ServiceFollower(
     private val binders: Flow<IBinder?>,
     private val operations: Operations,
     private val directory: File,
-    private val deadlineElapsed: Long,
     private val recordingStart: Long,
     private val session: ClockAnchors.Reading,
     private val anchors: ClockAnchors,
     private val scope: CoroutineScope,
+    private val renewalCheckMs: Long = 60_000L,
 ) {
+    init {
+        require(renewalCheckMs > 0)
+    }
+
     interface Operations {
         fun readInfo(binder: IBinder): ServerDiagnostics.Info?
         fun requestLease(binder: IBinder, token: IBinder, durationMs: Long): Long?
@@ -58,6 +64,7 @@ internal class ServiceFollower(
     /** What one attach has acquired so far, so a cancelled attach releases exactly that. */
     private class Instance(val binder: IBinder) {
         var lease: IBinder? = null
+        var renewal: Job? = null
         var stream: ServerDiagnostics.ServerStream? = null
         var reader: Job? = null
     }
@@ -173,18 +180,14 @@ internal class ServiceFollower(
      * still worth having, so no outcome here stops one.
      */
     private fun acquireLease(instance: Instance) {
-        val remaining = deadlineElapsed - anchors.elapsedNow()
-        if (remaining <= 0) {
-            note("Debug logging skipped: recording ends at deadline")
-            return
-        }
         if (!pings(instance.binder)) {
             note("Debug logging unavailable")
             return
         }
         val token = Binder()
+        val requestedAt = anchors.elapsedNow()
         val granted = try {
-            operations.requestLease(instance.binder, token, remaining)
+            operations.requestLease(instance.binder, token, LEASE_MS)
         } catch (e: SecurityException) {
             // The service answered and said no, which is a different thing from the call breaking.
             note("Debug logging refused")
@@ -200,11 +203,60 @@ internal class ServiceFollower(
             else -> {
                 instance.lease = token
                 note("Debug logging granted for ${granted}ms")
-                // The service clamps what it grants, so a long recording can outlive its own gate.
-                if (granted < remaining) note("Debug logging expires ${remaining - granted}ms early")
+                instance.renewal = scope.launch { renewLease(instance.binder, token, requestedAt + renewalDelay(granted)) }
             }
         }
     }
+
+    /**
+     * Takes the lease out again at half each grant, timed in elapsed realtime because the service
+     * expires it in elapsed realtime, deep sleep included; [renewalCheckMs] bounds how late a
+     * renewal comes after a wake. Refusal, a dead service or [MAX_RENEWAL_FAILURES] failures in a
+     * row end the renewals, and the lease then runs out on its own.
+     */
+    private suspend fun renewLease(binder: IBinder, token: IBinder, firstRenewAt: Long) {
+        var renewAt = firstRenewAt
+        var failures = 0
+        while (true) {
+            // An overdue renewal skips the delay, so a cancel that landed during the last request
+            // is honoured here rather than after another one.
+            currentCoroutineContext().ensureActive()
+            val wait = renewAt - anchors.elapsedNow()
+            if (wait > 0) {
+                delay(minOf(wait, renewalCheckMs))
+                continue
+            }
+            val requestedAt = anchors.elapsedNow()
+            val granted = try {
+                operations.requestLease(binder, token, LEASE_MS)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: SecurityException) {
+                note("Debug logging renewal refused")
+                return
+            } catch (e: DeadObjectException) {
+                note("Debug logging renewal failed: service gone")
+                return
+            } catch (e: Exception) {
+                Log.w(TAG, "Renewing debug logging failed", e)
+                if (++failures >= MAX_RENEWAL_FAILURES) {
+                    note("Debug logging renewal failed")
+                    return
+                }
+                delay(renewalCheckMs)
+                continue
+            } ?: 0L
+            failures = 0
+            if (granted <= 0) {
+                note("Debug logging renewal granted nothing")
+                return
+            }
+            note("Debug logging renewed for ${granted}ms")
+            renewAt = requestedAt + renewalDelay(granted)
+        }
+    }
+
+    private fun renewalDelay(granted: Long) = (granted / 2).coerceAtLeast(MIN_RENEWAL_MS)
 
     private suspend fun detach(): Unit = withContext(NonCancellable) {
         val instance = current ?: return@withContext
@@ -212,6 +264,8 @@ internal class ServiceFollower(
         // Released before the stream closes: stop producing the detail first, then stop capturing
         // it. The other order leaves the service briefly logging what nothing is reading. The
         // release goes to the binder that granted it, which a replaced service no longer answers.
+        // Renewals end first, or one in flight could take the lease out again after the release.
+        instance.renewal?.cancelAndJoin()
         instance.lease?.let { token -> runCatching { operations.releaseLease(instance.binder, token) } }
         instance.stream?.let { runCatching { it.close() } }
         instance.reader?.join()
@@ -231,6 +285,10 @@ internal class ServiceFollower(
     companion object {
         private const val TAG = "PorterRecorder"
         private const val SERVER_MAX_LOG_BYTES = 8L * 1024 * 1024
+        // counterpart: DebugLogLeases.MAX_LEASE_MS
+        private const val LEASE_MS = 60 * 60 * 1000L
+        private const val MIN_RENEWAL_MS = 1_000L
+        private const val MAX_RENEWAL_FAILURES = 5
         private val ATTACH_FILE = Regex("server-attach-(\\d+)-.*")
     }
 }

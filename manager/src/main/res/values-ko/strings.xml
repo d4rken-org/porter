@@ -410,11 +410,11 @@
     <string name="porter_debug_recording_summary">문제를 재현한 다음 기록을 중지하세요.</string>
     <string name="porter_debug_start_summary">문제를 재현하는 동안 발생하는 내용을 기록합니다.</string>
     <string name="porter_debug_notification">탭하여 지원을 열거나 아래에서 기록을 중지하세요.</string>
-    <string name="porter_debug_consent">기록에는 앱 이름, 기기 세부정보, Porter를 통해 수행된 작업 등 민감한 정보가 포함될 수 있습니다. 로그는 공유하기로 선택할 때까지 이 기기에 보관됩니다.\n\n기록을 시작하고 문제를 재현한 다음 여기로 돌아와 중지하세요. Android가 Porter를 종료하면 기록이 일시 중지되고 다시 열면 재개되며, 최대 30분까지 기록됩니다.</string>
+    <string name="porter_debug_consent">기록에는 앱 이름, 기기 세부정보, Porter를 통해 수행된 작업 등 민감한 정보가 포함될 수 있습니다. 로그는 공유하기로 선택할 때까지 이 기기에 보관됩니다.\n\n기록을 시작하고 문제를 재현한 다음 여기로 돌아와 중지하세요. 기록은 중지할 때까지 계속됩니다. Android가 Porter를 종료하거나 기기가 재부팅되면 기록이 일시 중지되고 Porter를 다시 열면 재개됩니다.</string>
     <string name="porter_debug_short">이 기록은 매우 짧습니다. 문제를 재현하셨나요? 취소하면 계속 기록할 수 있습니다.</string>
     <string name="porter_debug_stop_message">이 기록을 저장하시겠습니까? \"저장된 디버그 로그\"에서 공유하거나 지원팀에 문의할 때 첨부할 수 있습니다.</string>
     <string name="porter_debug_saved">저장된 디버그 로그</string>
-    <string name="porter_debug_storage">가장 최근에 저장된 기록 5개를 보관합니다. 각 기록에는 앱 로그와 서비스 진단 정보가 포함되며, 시간 제한에 도달하면 자동으로 중지됩니다. 기록은 Android 백업에서 제외됩니다.</string>
+    <string name="porter_debug_storage">가장 최근에 저장된 기록 5개를 보관합니다. 각 기록에는 앱 로그와 서비스 진단 정보가 포함됩니다. 기록은 Android 백업에서 제외됩니다.</string>
     <string name="porter_debug_count">저장된 기록: %1$d</string>
     <string name="porter_debug_empty">저장된 디버그 로그 없음</string>
     <string name="porter_debug_share">디버그 로그 공유</string>
