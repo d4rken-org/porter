@@ -1,0 +1,131 @@
+package eu.darken.porter.manager.receiver
+
+import android.content.Context
+import android.os.IBinder
+import androidx.annotation.VisibleForTesting
+import java.util.UUID
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import eu.darken.porter.manager.PorterSettings
+import eu.darken.porter.manager.PorterSettings.Keys
+import eu.darken.porter.manager.ServerBinder
+import eu.darken.porter.manager.adb.PORTER_STOP_WAIT_MS
+import eu.darken.porter.manager.adb.TCP_SWITCH_POLL_MS
+import eu.darken.porter.manager.service.ServiceStatusRepository
+import eu.darken.porter.manager.utils.LOGGER
+
+/**
+ * With [PorterSettings.stopAfterBootStart], stops Porter once the start after boot brought it up
+ * over ADB on TCP, so a later start, as from automation, needs no Wi-Fi until the next restart.
+ * A start over wireless debugging, as when the switch to TCP was skipped or failed, leaves it
+ * running: stopped, nothing could start it again without Wi-Fi.
+ */
+internal object StopAfterBootStart {
+
+    private val lock = Any()
+
+    /** While a stop runs; an automation start then waits for it instead of finding the dying server. */
+    private var stopping = false
+    private var deferred = false
+
+    /**
+     * For an automation start: records it, and returns true when it waits for a stop under way,
+     * which starts Porter again once the server is gone.
+     */
+    fun automationStart(context: Context): Boolean = synchronized(lock) {
+        LastBootStart.startRequested(context)
+        if (stopping) deferred = true
+        stopping
+    }
+
+    /** For an automation stop: a start waiting for a stop under way is no longer wanted. */
+    fun automationStop() = synchronized(lock) { deferred = false }
+
+    /** Whether the work request [workId] stopped Porter: a run of it again must not start it. */
+    fun stoppedBy(workId: UUID): Boolean =
+        PorterSettings.bootPreferences.getString(Keys.KEY_STOP_AFTER_BOOT_WORK, null) == workId.toString()
+
+    /**
+     * For the ADB start [workId] whose launch [mark] brought a running server. Runs to the end even
+     * when the work is stopped, and throws only that work's cancellation: the start it follows
+     * succeeded either way.
+     */
+    suspend fun stopIfDue(context: Context, workId: UUID, mark: Any?, overTcp: Boolean) {
+        try {
+            withContext(NonCancellable) {
+                stopIfDue(
+                    overTcp = overTcp,
+                    enabled = { PorterSettings.stopAfterBootStart && PorterSettings.adbTcpMode && PorterSettings.isStartOnBoot(context) },
+                    server = { if (LastBootStart.startedBy(context, mark)) LastBootStart.startedServer else null },
+                    requested = { LastBootStart.requested(context) },
+                    held = { ServerBinder.binder.value === it },
+                    claim = { PorterSettings.bootPreferences.edit().putString(Keys.KEY_STOP_AFTER_BOOT_WORK, workId.toString()).commit() },
+                    stop = { ServiceStatusRepository.stop(it) },
+                    alive = IBinder::isBinderAlive,
+                    stopped = { LastBootStart.stoppedAfterStart(context) },
+                    start = { PorterReceiverStarter.start(context) },
+                )
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            LOGGER.w(e, "Stop after the boot start")
+        }
+    }
+
+    /** Returns whether [server] stopped. */
+    @VisibleForTesting
+    internal suspend fun <S : Any> stopIfDue(
+        overTcp: Boolean,
+        enabled: () -> Boolean,
+        server: () -> S?,
+        requested: () -> Boolean,
+        held: (S) -> Boolean,
+        claim: () -> Unit,
+        stop: (S) -> Unit,
+        alive: (S) -> Boolean,
+        stopped: () -> Unit,
+        start: () -> Unit,
+        pause: suspend (Long) -> Unit = { delay(it) },
+    ): Boolean {
+        if (!overTcp || !enabled()) return false
+        val target = server() ?: return false
+        synchronized(lock) {
+            if (requested()) {
+                LOGGER.i("Not stopping Porter after the boot start: an automation start asked for it")
+                return false
+            }
+            if (!held(target)) {
+                LOGGER.i("Not stopping Porter after the boot start: another server replaced its own")
+                return false
+            }
+            stopping = true
+            deferred = false
+        }
+        var gone = false
+        try {
+            LOGGER.i("Stopping Porter after the boot start, as set")
+            claim()
+            stop(target)
+            var waited = 0L
+            while (alive(target) && waited < PORTER_STOP_WAIT_MS) {
+                pause(TCP_SWITCH_POLL_MS)
+                waited += TCP_SWITCH_POLL_MS
+            }
+            gone = !alive(target)
+            if (gone) stopped() else LOGGER.w("Porter still runs after the stop that follows the boot start")
+        } finally {
+            val startAgain = synchronized(lock) {
+                stopping = false
+                deferred.also { deferred = false }
+            }
+            if (startAgain) {
+                LOGGER.i("Starting Porter again for the automation start that came during the stop")
+                start()
+            }
+        }
+        return gone
+    }
+}

@@ -196,6 +196,11 @@
     <string name="settings_adb_tcp_mode_close_title">ปิดพอร์ต %1$d เลยไหม</string>
     <string name="settings_adb_tcp_mode_close_message">การดำเนินการนี้จะรีสตาร์ท ADB ซึ่งจะหยุด Porter และทุกอย่างอื่นที่เริ่มทำงานผ่าน ADB หลังจากนั้นการเริ่ม Porter อีกครั้งจะต้องใช้การแก้ไขข้อบกพร่องผ่าน Wi-Fi</string>
     <string name="settings_adb_tcp_mode_close_keep">เปิดไว้</string>
+    <string name="adb_tcp_stop_after_boot">หยุด Porter เมื่อการเริ่มทำงานหลังบูตเครื่องเสร็จสิ้น</string>
+    <string name="adb_tcp_stop_after_boot_summary">ADB จะเปลี่ยนไปใช้ TCP ตอนบูตเครื่อง จากนั้น Porter จะหยุดทำงาน แอปที่เริ่ม Porter ผ่านระบบอัตโนมัติจะเริ่ม Porter ได้โดยไม่ต้องใช้ Wi-Fi จนกว่าจะรีสตาร์ทครั้งถัดไป</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">ต้องเปิด “เริ่มต้นเมื่อบูตเครื่อง”</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">ต้องเปิด “ADB ผ่าน TCP”</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s จากนั้น Porter หยุดทำงานตามที่ตั้งค่าไว้ใน “ADB ผ่าน TCP”</string>
     <string name="settings_adb_tcp_mode_close_confirm">ปิดเลย</string>
     <string name="settings_adb_tcp_mode_closed">ปิดพอร์ต %1$d แล้ว</string>
     <string name="settings_adb_tcp_mode_closed_stopped">ปิดพอร์ต %1$d แล้ว และหยุดสิ่งนี้ด้วย: %2$s</string>

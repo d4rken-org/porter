@@ -20,13 +20,19 @@ class AdbTcpModeContentTest : ComposeTest() {
         onBack = { clicks += "back" },
         onAdbTcpModeChange = { clicks += "adbTcpMode=$it" },
         onClose = { clicks += "close" },
+        onStopAfterBootStartChange = { clicks += "stopAfterBootStart=$it" },
     )
 
-    private fun render(adbTcpMode: Boolean = false, port: Int = -1, closing: Boolean = false) {
+    private fun render(adbTcpMode: Boolean = false, port: Int = -1, closing: Boolean = false,
+                       startOnBoot: Boolean = false, stopAfterBootStart: Boolean = false) {
         composeTestRule.setContent {
-            PorterTheme(dark = false) { AdbTcpModeContent(AdbTcpModeUiState(adbTcpMode, port, closing), actions) }
+            PorterTheme(dark = false) {
+                AdbTcpModeContent(AdbTcpModeUiState(adbTcpMode, port, closing, startOnBoot, stopAfterBootStart), actions)
+            }
         }
     }
+
+    private fun stopAfterBootStart() = composeTestRule.onNode(hasText(string(R.string.adb_tcp_stop_after_boot), substring = true) and isToggleable())
 
     private fun closeNow() = composeTestRule.onAllNodesWithText(string(R.string.settings_adb_tcp_mode_close_confirm))
 
@@ -81,5 +87,36 @@ class AdbTcpModeContentTest : ComposeTest() {
         render(adbTcpMode = true)
         composeTestRule.onNodeWithText(string(R.string.adb_tcp_use)).assertIsOn().performClick()
         assertEquals(listOf("adbTcpMode=false"), clicks.toList())
+    }
+
+    @Test fun stopAfterBootStartToggles() {
+        render(adbTcpMode = true, startOnBoot = true)
+        composeTestRule.onNodeWithText(string(R.string.settings_start_on_boot)).assertExists()
+        stopAfterBootStart().assertIsEnabled().assertIsOff().performClick()
+        assertEquals(listOf("stopAfterBootStart=true"), clicks.toList())
+        stopAfterBootStart()
+            .assert(hasContentDescription(string(R.string.adb_tcp_stop_after_boot_needs_boot), substring = true).not())
+            .assert(hasContentDescription(string(R.string.adb_tcp_stop_after_boot_needs_tcp), substring = true).not())
+    }
+
+    @Test fun stopAfterBootStartNeedsStartOnBoot() {
+        render(adbTcpMode = true, stopAfterBootStart = true)
+        stopAfterBootStart().assertIsNotEnabled().assertIsOn()
+            .assert(hasContentDescription(string(R.string.adb_tcp_stop_after_boot_needs_boot), substring = true))
+            .assert(hasContentDescription(string(R.string.adb_tcp_stop_after_boot_needs_tcp), substring = true).not())
+    }
+
+    @Test fun stopAfterBootStartNeedsAdbOverTcp() {
+        render(startOnBoot = true)
+        stopAfterBootStart().assertIsNotEnabled()
+            .assert(hasContentDescription(string(R.string.adb_tcp_stop_after_boot_needs_tcp), substring = true))
+            .assert(hasContentDescription(string(R.string.adb_tcp_stop_after_boot_needs_boot), substring = true).not())
+    }
+
+    @Test fun stopAfterBootStartNamesEveryMissingSetting() {
+        render()
+        stopAfterBootStart().assertIsNotEnabled()
+            .assert(hasContentDescription(string(R.string.adb_tcp_stop_after_boot_needs_boot), substring = true))
+            .assert(hasContentDescription(string(R.string.adb_tcp_stop_after_boot_needs_tcp), substring = true))
     }
 }

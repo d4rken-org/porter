@@ -209,6 +209,11 @@
     <string name="settings_adb_tcp_mode_close_title">Fechar a porta %1$d agora?</string>
     <string name="settings_adb_tcp_mode_close_message">Isto reinicia o ADB, o que para o Porter e tudo o resto que foi iniciado através do ADB. Depois, para voltar a iniciar o Porter, é necessária a depuração sem fios.</string>
     <string name="settings_adb_tcp_mode_close_keep">Manter aberta</string>
+    <string name="adb_tcp_stop_after_boot">Parar o Porter após o início no arranque</string>
+    <string name="adb_tcp_stop_after_boot_summary">O ADB muda para TCP no arranque e depois o Porter para. As aplicações que iniciam o Porter através de automação podem então iniciá-lo sem Wi-Fi até ao próximo reinício.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">Requer “Iniciar no arranque”.</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">Requer “ADB por TCP”.</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Depois, o Porter parou, conforme definido em “ADB por TCP”.</string>
     <string name="settings_adb_tcp_mode_close_confirm">Fechar agora</string>
     <string name="settings_adb_tcp_mode_closed">Porta %1$d fechada</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Porta %1$d fechada, também parou: %2$s</string>

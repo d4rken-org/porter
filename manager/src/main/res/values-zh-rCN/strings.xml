@@ -179,6 +179,11 @@
     <string name="settings_adb_tcp_mode_close_title">立即关闭端口 %1$d？</string>
     <string name="settings_adb_tcp_mode_close_message">这会重启 ADB，从而停止 Porter 以及其他所有通过 ADB 启动的内容。之后再次启动 Porter 需要使用无线调试。</string>
     <string name="settings_adb_tcp_mode_close_keep">保持开启</string>
+    <string name="adb_tcp_stop_after_boot">开机启动后停止 Porter</string>
+    <string name="adb_tcp_stop_after_boot_summary">开机时 ADB 会切换到 TCP 模式，随后 Porter 停止。之后，通过自动化启动 Porter 的应用无需 Wi-Fi 即可启动它，直到下次重启。</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">需要开启“开机启动”。</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">需要开启“ADB TCP 模式”。</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s随后 Porter 已按“ADB TCP 模式”中的设置停止。</string>
     <string name="settings_adb_tcp_mode_close_confirm">立即关闭</string>
     <string name="settings_adb_tcp_mode_closed">端口 %1$d 已关闭</string>
     <string name="settings_adb_tcp_mode_closed_stopped">端口 %1$d 已关闭，同时已停止：%2$s</string>

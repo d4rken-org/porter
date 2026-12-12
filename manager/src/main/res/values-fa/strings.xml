@@ -188,6 +188,11 @@
     <string name="settings_adb_tcp_mode_close_title">پورت %1$d اکنون بسته شود؟</string>
     <string name="settings_adb_tcp_mode_close_message">این کار ADB را دوباره راه‌اندازی می‌کند که Porter و هر چیز دیگری را که از طریق ADB شروع شده متوقف می‌کند. پس از آن، شروع دوباره Porter به اشکال‌زدایی بی‌سیم نیاز دارد.</string>
     <string name="settings_adb_tcp_mode_close_keep">باز بماند</string>
+    <string name="adb_tcp_stop_after_boot">توقف Porter پس از شروع در بوت</string>
+    <string name="adb_tcp_stop_after_boot_summary">ADB هنگام بوت به TCP تغییر می‌کند و سپس Porter متوقف می‌شود. پس از آن، برنامه‌های اتوماسیون می‌توانند Porter را تا راه‌اندازی مجدد بعدی بدون Wi-Fi شروع کنند.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">به \"شروع در بوت\" نیاز دارد.</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">به \"ADB از طریق TCP\" نیاز دارد.</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s سپس Porter طبق تنظیم \"ADB از طریق TCP\" متوقف شد.</string>
     <string name="settings_adb_tcp_mode_close_confirm">اکنون ببند</string>
     <string name="settings_adb_tcp_mode_closed">پورت %1$d بسته شد</string>
     <string name="settings_adb_tcp_mode_closed_stopped">پورت %1$d بسته شد، این‌ها هم متوقف شدند: %2$s</string>

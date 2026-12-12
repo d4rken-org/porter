@@ -10,6 +10,7 @@ class ManualStartReceiver : AuthenticatedReceiver() {
         val applicationId = BuildConfig.APPLICATION_ID
         if (intent.action != "${applicationId}.START") return
 
+        if (StopAfterBootStart.automationStart(context)) return
         PorterReceiverStarter.start(context)
     }
 }

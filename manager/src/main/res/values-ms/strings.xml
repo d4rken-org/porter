@@ -205,6 +205,11 @@
     <string name="settings_adb_tcp_mode_close_title">Tutup port %1$d sekarang?</string>
     <string name="settings_adb_tcp_mode_close_message">Ini memulakan semula ADB, yang menghentikan Porter dan apa-apa lagi yang dimulakan melalui ADB. Selepas itu, memulakan Porter semula memerlukan penyahpepijatan wayarles.</string>
     <string name="settings_adb_tcp_mode_close_keep">Biarkan terbuka</string>
+    <string name="adb_tcp_stop_after_boot">Hentikan Porter selepas permulaan but</string>
+    <string name="adb_tcp_stop_after_boot_summary">ADB bertukar kepada TCP semasa but, kemudian Porter berhenti. Apl yang memulakan Porter melalui automasi kemudian boleh memulakannya tanpa Wi-Fi sehingga mula semula seterusnya.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">Memerlukan “Mulakan semasa but”.</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">Memerlukan “ADB melalui TCP”.</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Kemudian Porter berhenti, seperti yang ditetapkan di bawah “ADB melalui TCP”.</string>
     <string name="settings_adb_tcp_mode_close_confirm">Tutup sekarang</string>
     <string name="settings_adb_tcp_mode_closed">Port %1$d ditutup</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Port %1$d ditutup, turut dihentikan: %2$s</string>

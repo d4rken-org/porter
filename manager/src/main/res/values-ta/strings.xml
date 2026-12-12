@@ -183,6 +183,11 @@
     <string name="settings_adb_tcp_mode_close_title">போர்ட் %1$d ஐ இப்போது மூடவா?</string>
     <string name="settings_adb_tcp_mode_close_message">இது ADB ஐ மறுதொடக்கம் செய்யும், இது Porter ஐயும் ADB மூலம் தொடங்கப்பட்ட மற்ற அனைத்தையும் நிறுத்தும். அதன் பிறகு Porter ஐ மீண்டும் தொடங்க வயர்லெஸ் பிழைத்திருத்தம் தேவை.</string>
     <string name="settings_adb_tcp_mode_close_keep">திறந்தே வை</string>
+    <string name="adb_tcp_stop_after_boot">துவக்கத் தொடக்கத்திற்குப் பிறகு Porter ஐ நிறுத்து</string>
+    <string name="adb_tcp_stop_after_boot_summary">துவக்கத்தின்போது ADB TCP க்கு மாறும், பிறகு Porter நின்றுவிடும். ஆட்டோமேஷன் மூலம் Porter ஐத் தொடங்கும் பயன்பாடுகள், அதன் பிறகு அடுத்த மறுதொடக்கம் வரை Wi-Fi இல்லாமலேயே அதைத் தொடங்கலாம்.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">“துவக்கத்தில் தொடங்கு” தேவை.</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">“TCP வழியாக ADB” தேவை.</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s பிறகு, “TCP வழியாக ADB” இல் அமைத்தபடி Porter நின்றது.</string>
     <string name="settings_adb_tcp_mode_close_confirm">இப்போது மூடு</string>
     <string name="settings_adb_tcp_mode_closed">போர்ட் %1$d மூடப்பட்டது</string>
     <string name="settings_adb_tcp_mode_closed_stopped">போர்ட் %1$d மூடப்பட்டது, இதுவும் நிறுத்தப்பட்டது: %2$s</string>

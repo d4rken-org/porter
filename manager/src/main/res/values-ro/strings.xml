@@ -202,6 +202,11 @@
     <string name="settings_adb_tcp_mode_close_title">Închizi acum portul %1$d?</string>
     <string name="settings_adb_tcp_mode_close_message">Aceasta repornește ADB, ceea ce oprește Porter și orice altceva pornit prin ADB. După aceea, pentru a porni din nou Porter, este nevoie de remedierea erorilor wireless.</string>
     <string name="settings_adb_tcp_mode_close_keep">Lasă deschis</string>
+    <string name="adb_tcp_stop_after_boot">Oprește Porter după pornirea la bootare</string>
+    <string name="adb_tcp_stop_after_boot_summary">ADB comută pe TCP la bootare, apoi Porter se oprește. Aplicațiile care pornesc Porter prin automatizare îl pot porni apoi fără Wi-Fi până la următoarea repornire.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">Necesită „Pornire la bootare”.</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">Necesită „ADB prin TCP”.</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Apoi Porter s-a oprit, așa cum este setat la „ADB prin TCP”.</string>
     <string name="settings_adb_tcp_mode_close_confirm">Închide acum</string>
     <string name="settings_adb_tcp_mode_closed">Portul %1$d a fost închis</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Portul %1$d a fost închis, s-a oprit și: %2$s</string>

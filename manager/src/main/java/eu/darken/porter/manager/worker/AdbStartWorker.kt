@@ -17,6 +17,7 @@ import androidx.lifecycle.asFlow
 import androidx.work.*
 import java.io.EOFException
 import java.net.SocketTimeoutException
+import java.util.UUID
 import java.util.concurrent.TimeoutException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,7 @@ import eu.darken.porter.manager.receiver.LastBootStart
 import eu.darken.porter.manager.receiver.PorterReceiverStarter
 import eu.darken.porter.manager.receiver.PorterReceiverStarter.WorkerState
 import eu.darken.porter.manager.receiver.PorterReceiverStarter.updateNotification
+import eu.darken.porter.manager.receiver.StopAfterBootStart
 import eu.darken.porter.manager.support.SupportActivity
 import eu.darken.porter.manager.utils.EnvironmentUtils
 import eu.darken.porter.manager.utils.LOGGER
@@ -57,6 +59,11 @@ class AdbStartWorker(context: Context, params: WorkerParameters) : CoroutineWork
     internal var handedOff = false
 
     override suspend fun doWork(): Result {
+        // As after WorkManager stopped this request during that stop, and runs it again.
+        if (StopAfterBootStart.stoppedBy(id)) {
+            cancelStartNotification(applicationContext)
+            return Result.success()
+        }
         val forced = inputData.getBoolean(KEY_FORCE, false)
         // A server started another way while this request waited, as from root or a computer.
         // Replacing it is for a forced start, which asks for exactly that.
@@ -183,8 +190,12 @@ class AdbStartWorker(context: Context, params: WorkerParameters) : CoroutineWork
             }.first()
             
             var launch: Any? = null
+            var launchedOverTcp = false
             try {
-                startServer(applicationContext, port, tcpPort == null) { launch = LastBootStart.launched() }
+                startServer(applicationContext, port, tcpPort == null) { overTcp ->
+                    launch = LastBootStart.launched()
+                    launchedOverTcp = overTcp
+                }
             } catch (e: Throwable) {
                 // A launch cancelled after its command may still bring its server.
                 if (e !is CancellationException) LastBootStart.launchFailed(launch)
@@ -194,6 +205,8 @@ class AdbStartWorker(context: Context, params: WorkerParameters) : CoroutineWork
             val nm = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.cancel(PorterReceiverStarter.NOTIFICATION_ID)
             nm.cancel(NOTIFICATION_ID)
+
+            stopAfterBootStart(applicationContext, id, launch, launchedOverTcp)
 
             return Result.success()
         } catch (e: CancellationException) {
@@ -367,11 +380,14 @@ class AdbStartWorker(context: Context, params: WorkerParameters) : CoroutineWork
             nm.cancel(PorterReceiverStarter.NOTIFICATION_ID)
         }
 
-        /** The last argument runs right before the starter command is sent. */
+        /** The last argument runs right before the starter command is sent, with whether it goes over ADB on TCP. */
         @VisibleForTesting
-        internal var startServer: suspend (Context, Int, Boolean, () -> Unit) -> Unit = { context, port, requireTls, onLaunch ->
+        internal var startServer: suspend (Context, Int, Boolean, (Boolean) -> Unit) -> Unit = { context, port, requireTls, onLaunch ->
             startOverAdb(context, port, requireTls = requireTls, start = { c, p, tls, log -> AdbStarter.startAdb(c, p, tls, log, onLaunch) })
         }
+
+        @VisibleForTesting
+        internal var stopAfterBootStart: suspend (Context, UUID, Any?, Boolean) -> Unit = StopAfterBootStart::stopIfDue
 
         @VisibleForTesting
         internal var enqueueUnique: (Context, OneTimeWorkRequest, (() -> Unit)?) -> Unit = { context, request, onEnqueued ->

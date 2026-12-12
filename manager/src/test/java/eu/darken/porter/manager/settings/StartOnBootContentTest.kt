@@ -160,6 +160,12 @@ class StartOnBootContentTest : ComposeTest() {
         composeTestRule.onAllNodesWithText(string(R.string.start_on_boot_last_none)).assertCountEquals(0)
     }
 
+    @Test fun aBootStartStoppedAsSetSaysSoAfterWhenItStarted() {
+        render(lastBootStart = lastBootStart(Outcome.STARTED_THEN_STOPPED))
+        composeTestRule.onNodeWithText(context.getString(R.string.start_on_boot_last_stopped_as_set,
+            context.getString(R.string.start_on_boot_last_started, "Today, 08:12", "14 seconds"))).assertExists()
+    }
+
     @Test fun aFailedBootStartSaysWhy() {
         render(lastBootStart = lastBootStart(Outcome.ROOT_UNAVAILABLE))
         composeTestRule.onNodeWithText(context.getString(R.string.start_on_boot_last_failed, "Today, 08:12",

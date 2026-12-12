@@ -61,6 +61,8 @@ class AdbStartWorkerTest {
     private val nm = application.getSystemService(NotificationManager::class.java)
     private val starts = mutableListOf<Int>()
     private val originalStart = AdbStartWorker.startServer
+    private val originalStopAfterBootStart = AdbStartWorker.stopAfterBootStart
+    private val stopChecks = mutableListOf<Pair<Any?, Boolean>>()
 
     @Before fun setUp() {
         // EnvironmentUtils takes its context from the production application, which no unit test creates.
@@ -72,11 +74,13 @@ class AdbStartWorkerTest {
         PorterStateMachine.instance.set(PorterStateMachine.State.STOPPED)
         LastBootStart.resetLaunchForTest()
         Settings.Global.putInt(application.contentResolver, Settings.Global.ADB_ENABLED, 0)
-        AdbStartWorker.startServer = { _, port, _, onLaunch -> onLaunch(); starts += port }
+        AdbStartWorker.startServer = { _, port, _, onLaunch -> onLaunch(false); starts += port }
+        AdbStartWorker.stopAfterBootStart = { _, _, mark, overTcp -> stopChecks += mark to overTcp }
     }
 
     @After fun restore() {
         AdbStartWorker.startServer = originalStart
+        AdbStartWorker.stopAfterBootStart = originalStopAfterBootStart
         forgetServer()
     }
 
@@ -88,8 +92,8 @@ class AdbStartWorkerTest {
 
     private val direct = Executor { it.run() }
 
-    private fun worker(force: Boolean = false) = AdbStartWorker(application, WorkerParameters(
-        UUID.randomUUID(),
+    private fun worker(force: Boolean = false, id: UUID = UUID.randomUUID()) = AdbStartWorker(application, WorkerParameters(
+        id,
         workDataOf(AdbStartWorker.KEY_FORCE to force),
         emptyList(),
         WorkerParameters.RuntimeExtras(),
@@ -251,7 +255,7 @@ class AdbStartWorkerTest {
 
     @Test fun aFailedLaunchTakesItsMarkBack() = runTest {
         AdbStartWorker.startServer = { _, _, _, onLaunch ->
-            onLaunch()
+            onLaunch(false)
             throw IllegalStateException("adbd went away")
         }
 
@@ -273,13 +277,62 @@ class AdbStartWorkerTest {
     /** Its command went out, so its server may still arrive. */
     @Test fun aLaunchCancelledAfterItsCommandKeepsItsMark() = runTest {
         AdbStartWorker.startServer = { _, _, _, onLaunch ->
-            onLaunch()
+            onLaunch(false)
             throw CancellationException("cancelled")
         }
 
         worker().cancelled()
 
         assertTrue(LastBootStart.launching)
+    }
+
+    @Test fun aStartedServerIsOfferedToTheStopAfterTheBootStartWithItsLaunch() = runTest {
+        AdbStartWorker.startServer = { _, _, _, onLaunch -> onLaunch(true) }
+
+        assertEquals(ListenableWorker.Result.success(), worker().doWork())
+
+        assertEquals(1, stopChecks.size)
+        assertNotNull(stopChecks[0].first)
+        assertTrue(stopChecks[0].second)
+    }
+
+    @Test fun aLaunchOverWirelessDebuggingSaysSo() = runTest {
+        worker().doWork()
+
+        assertEquals(listOf(false), stopChecks.map { it.second })
+    }
+
+    @Test fun aFailedStartIsNotOfferedToTheStop() = runTest {
+        AdbStartWorker.startServer = { _, _, _, onLaunch ->
+            onLaunch(true)
+            throw IllegalStateException("adbd went away")
+        }
+
+        worker().doWork()
+
+        assertTrue(stopChecks.isEmpty())
+    }
+
+    @Test fun theStopIsOfferedTheRunsOwnWorkId() = runTest {
+        val id = UUID.randomUUID()
+        var offered: UUID? = null
+        AdbStartWorker.stopAfterBootStart = { _, workId, _, _ -> offered = workId }
+
+        worker(id = id).doWork()
+
+        assertEquals(id, offered)
+    }
+
+    /** As after WorkManager stopped the request while it stopped Porter, and runs it again. */
+    @Test fun aRunOfTheRequestThatStoppedPorterStartsNothing() = runTest {
+        val id = UUID.randomUUID()
+        PorterSettings.bootPreferences.edit().putString(PorterSettings.Keys.KEY_STOP_AFTER_BOOT_WORK, id.toString()).commit()
+
+        assertEquals(ListenableWorker.Result.success(), worker(id = id).doWork())
+        assertTrue(starts.isEmpty())
+
+        worker().doWork()
+        assertEquals(listOf(5555), starts)
     }
 
     @Test fun onlyAWaitingOrRunningAttemptIsOne() {

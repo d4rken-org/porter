@@ -212,6 +212,11 @@
     <string name="settings_adb_tcp_mode_close_title">Κλείσιμο της θύρας %1$d τώρα;</string>
     <string name="settings_adb_tcp_mode_close_message">Αυτό επανεκκινεί το ADB, κάτι που σταματά το Porter και οτιδήποτε άλλο έχει ξεκινήσει μέσω ADB. Για να ξεκινήσει ξανά το Porter, θα χρειαστεί στη συνέχεια ασύρματος εντοπισμός σφαλμάτων.</string>
     <string name="settings_adb_tcp_mode_close_keep">Να μείνει ανοιχτή</string>
+    <string name="adb_tcp_stop_after_boot">Διακοπή του Porter μετά την εκκίνηση συστήματος</string>
+    <string name="adb_tcp_stop_after_boot_summary">Κατά την εκκίνηση συστήματος το ADB αλλάζει σε TCP και μετά το Porter σταματά. Οι εφαρμογές αυτοματισμού μπορούν έπειτα να ξεκινούν το Porter χωρίς Wi-Fi μέχρι την επόμενη επανεκκίνηση.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">Απαιτεί την επιλογή \"Εκκίνηση με την ενεργοποίηση της συσκευής\".</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">Απαιτεί την επιλογή \"ADB μέσω TCP\".</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Στη συνέχεια το Porter σταμάτησε, όπως έχει οριστεί στο \"ADB μέσω TCP\".</string>
     <string name="settings_adb_tcp_mode_close_confirm">Κλείσιμο τώρα</string>
     <string name="settings_adb_tcp_mode_closed">Η θύρα %1$d έκλεισε</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Η θύρα %1$d έκλεισε, σταμάτησαν επίσης: %2$s</string>

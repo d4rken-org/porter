@@ -202,6 +202,11 @@
     <string name="settings_adb_tcp_mode_close_title">Sluit poort %1$d nou?</string>
     <string name="settings_adb_tcp_mode_close_message">Dit herbegin ADB, wat Porter en enigiets anders stop wat oor ADB begin is. Om Porter daarna weer te begin, is draadlose ontfouting nodig.</string>
     <string name="settings_adb_tcp_mode_close_keep">Hou oop</string>
+    <string name="adb_tcp_stop_after_boot">Stop Porter ná \'n begin ná opstart</string>
+    <string name="adb_tcp_stop_after_boot_summary">ADB skakel by opstart na TCP oor, dan stop Porter. Outomatiseringsprogramme kan Porter daarna tot die volgende herbegin sonder Wi-Fi begin.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">\"Begin met opstart\" is nodig.</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">\"ADB oor TCP\" is nodig.</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Daarna het Porter gestop, soos ingestel onder \"ADB oor TCP\".</string>
     <string name="settings_adb_tcp_mode_close_confirm">Sluit nou</string>
     <string name="settings_adb_tcp_mode_closed">Poort %1$d gesluit</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Poort %1$d gesluit, ook gestop: %2$s</string>

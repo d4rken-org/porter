@@ -2,14 +2,18 @@ package eu.darken.porter.manager.receiver
 
 import android.app.Application
 import android.content.Context
+import android.os.Binder
 import androidx.test.core.app.ApplicationProvider
 import eu.darken.porter.manager.PorterSettings
+import eu.darken.porter.manager.ServerBinder
 import eu.darken.porter.manager.TestApplication
 import eu.darken.porter.manager.receiver.LastBootStart.Outcome
 import eu.darken.porter.manager.receiver.LastBootStart.Record
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -145,5 +149,146 @@ class LastBootStartTest {
 
         assertNull(LastBootStart.resolve(Outcome.STARTED_ELSEWHERE, boot = 7, elapsed = 30_000 + 3_600_000, now = 3_611_000))
         assertEquals(Outcome.STOPPED, LastBootStart.shown(boot = 7, elapsed = 30_000 + 3_600_000)?.outcome)
+    }
+
+    @Test fun theLaunchWhoseServerEndedTheStartIsKnown() {
+        LastBootStart.begin(application)
+        val mark = LastBootStart.launched()
+
+        assertNotNull(LastBootStart.serverArrived(application))
+        assertTrue(LastBootStart.startedBy(application, mark))
+        assertFalse(LastBootStart.startedBy(application, Any()))
+        assertFalse(LastBootStart.startedBy(application, null))
+    }
+
+    /** The launch can see its server before the server's delivery is reported. */
+    @Test fun aLaunchReportsItsServerItself() {
+        LastBootStart.begin(application)
+        val mark = LastBootStart.launched()
+
+        assertTrue(LastBootStart.startedBy(application, mark))
+        assertEquals(Outcome.STARTED, LastBootStart.shown(application)?.outcome)
+        assertNull(LastBootStart.serverArrived(application))
+    }
+
+    @Test fun aServerStartedAnotherWayEndedTheStartForNoLaunch() {
+        LastBootStart.begin(application)
+        LastBootStart.serverArrived(application)
+        val mark = LastBootStart.launched()
+
+        assertFalse(LastBootStart.startedBy(application, mark))
+    }
+
+    /** As an automation start later in the same boot. */
+    @Test fun aLaterLaunchDidNotEndTheStart() {
+        LastBootStart.begin(application)
+        LastBootStart.startedBy(application, LastBootStart.launched())
+
+        assertFalse(LastBootStart.startedBy(application, LastBootStart.launched()))
+    }
+
+    @Test fun aNewBootStartForgetsTheLaunchThatEndedTheLastOne() {
+        LastBootStart.begin(application)
+        val mark = LastBootStart.launched()
+        LastBootStart.serverArrived(application)
+        LastBootStart.begin(application)
+
+        assertFalse(LastBootStart.startedBy(application, mark))
+    }
+
+    @Test fun anAutomationStartDuringTheBootStartIsNoted() {
+        LastBootStart.begin(boot = 7, elapsed = 20_000, now = 1_000)
+        LastBootStart.startRequested(boot = 7, elapsed = 25_000)
+
+        assertTrue(LastBootStart.requested(boot = 7, elapsed = 30_000))
+    }
+
+    /** As an automation app whose own boot trigger ran before Porter's. */
+    @Test fun anAutomationStartBeforeTheBootStartBeganIsNoted() {
+        LastBootStart.startRequested(boot = 7, elapsed = 12_000)
+        LastBootStart.begin(boot = 7, elapsed = 20_000, now = 1_000)
+
+        assertTrue(LastBootStart.requested(boot = 7, elapsed = 30_000))
+    }
+
+    @Test fun anAutomationStartFromAnEarlierBootIsNotNoted() {
+        assertFalse(LastBootStart.requested(boot = 7, elapsed = 30_000))
+
+        LastBootStart.startRequested(boot = 6, elapsed = 900_000)
+        LastBootStart.begin(boot = 7, elapsed = 20_000, now = 1_000)
+
+        assertFalse(LastBootStart.requested(boot = 7, elapsed = 30_000))
+    }
+
+    /** Without a boot count, an uptime that went back is another boot. */
+    @Test fun withoutABootCountAnAutomationStartCountsUntilTheUptimeGoesBack() {
+        LastBootStart.startRequested(boot = null, elapsed = 25_000)
+
+        assertTrue(LastBootStart.requested(boot = null, elapsed = 30_000))
+        assertFalse(LastBootStart.requested(boot = null, elapsed = 10_000))
+    }
+
+    @Test fun theServerThatEndedTheStartIsKept() {
+        val server = Binder()
+        ServerBinder.deliver(server)
+        try {
+            LastBootStart.begin(application)
+            val mark = LastBootStart.launched()
+            LastBootStart.serverArrived(application)
+
+            assertTrue(LastBootStart.startedBy(application, mark))
+            assertSame(server, LastBootStart.startedServer)
+        } finally {
+            ServerBinder.drop(server)
+        }
+    }
+
+    /** As a replacement delivered while the arrival of the boot start's own server is handled. */
+    @Test fun theServerThatArrivedIsKeptRatherThanTheOneHeldNow() {
+        val replacement = Binder()
+        ServerBinder.deliver(replacement)
+        try {
+            LastBootStart.begin(application)
+            LastBootStart.launched()
+            val arrived = Binder()
+            LastBootStart.serverArrived(application, arrived)
+
+            assertSame(arrived, LastBootStart.startedServer)
+        } finally {
+            ServerBinder.drop(replacement)
+        }
+    }
+
+    @Test fun aNewBootStartForgetsTheServer() {
+        val server = Binder()
+        ServerBinder.deliver(server)
+        try {
+            LastBootStart.begin(application)
+            LastBootStart.launched()
+            LastBootStart.serverArrived(application)
+            LastBootStart.begin(application)
+
+            assertNull(LastBootStart.startedServer)
+        } finally {
+            ServerBinder.drop(server)
+        }
+    }
+
+    @Test fun aStopAfterTheStartKeepsWhenItStarted() {
+        LastBootStart.begin(boot = 7, elapsed = 20_000, now = 1_000)
+        LastBootStart.resolve(Outcome.STARTED, boot = 7, elapsed = 34_000, now = 15_000)
+        LastBootStart.stoppedAfterStart(boot = 7, elapsed = 36_000)
+
+        assertEquals(Record(Outcome.STARTED_THEN_STOPPED, 15_000, 34_000, 7), LastBootStart.shown(boot = 7, elapsed = 40_000))
+    }
+
+    @Test fun onlyAStartedBootStartOfThisBootTurnsIntoStopped() {
+        LastBootStart.begin(boot = 7, elapsed = 20_000, now = 1_000)
+        LastBootStart.stoppedAfterStart(boot = 7, elapsed = 36_000)
+        assertEquals(Outcome.TRYING, LastBootStart.shown(boot = 7, elapsed = 40_000)?.outcome)
+
+        LastBootStart.resolve(Outcome.STARTED, boot = 7, elapsed = 34_000, now = 15_000)
+        LastBootStart.stoppedAfterStart(boot = 8, elapsed = 36_000)
+        assertEquals(Outcome.STARTED, LastBootStart.shown(boot = 7, elapsed = 40_000)?.outcome)
     }
 }

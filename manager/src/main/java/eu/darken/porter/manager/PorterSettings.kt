@@ -59,6 +59,10 @@ object PorterSettings {
         const val KEY_LAST_BOOT_START_AT = "last_boot_start_at"
         const val KEY_LAST_BOOT_START_ELAPSED = "last_boot_start_elapsed"
         const val KEY_LAST_BOOT_START_BOOT = "last_boot_start_boot"
+        const val KEY_START_REQUESTED_BOOT = "start_requested_boot"
+        const val KEY_START_REQUESTED_ELAPSED = "start_requested_elapsed"
+        const val KEY_STOP_AFTER_BOOT_WORK = "stop_after_boot_work"
+        const val KEY_STOP_AFTER_BOOT_START = "stop_after_boot_start"
         const val KEY_SHIZUKU_NOTICE_BOOT = "shizuku_notice_boot"
         const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
         const val KEY_UPDATE_CHECK = "update_check"
@@ -243,6 +247,13 @@ object PorterSettings {
 
     fun setAdbTcpMode(enable: Boolean) {
         preferences.edit().putBoolean(Keys.KEY_ADB_TCP_MODE, enable).apply()
+    }
+
+    val stopAfterBootStart: Boolean
+        get() = preferences.getBoolean(Keys.KEY_STOP_AFTER_BOOT_START, false)
+
+    fun setStopAfterBootStart(enable: Boolean) {
+        preferences.edit().putBoolean(Keys.KEY_STOP_AFTER_BOOT_START, enable).apply()
     }
 
     val isWatchdogRunning: Boolean

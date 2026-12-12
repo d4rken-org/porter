@@ -199,6 +199,11 @@
     <string name="settings_adb_tcp_mode_close_title">Stänga port %1$d nu?</string>
     <string name="settings_adb_tcp_mode_close_message">Detta startar om ADB, vilket stoppar Porter och allt annat som startats via ADB. För att starta Porter igen krävs sedan trådlös felsökning.</string>
     <string name="settings_adb_tcp_mode_close_keep">Håll öppen</string>
+    <string name="adb_tcp_stop_after_boot">Stoppa Porter efter start vid uppstart</string>
+    <string name="adb_tcp_stop_after_boot_summary">ADB växlar till TCP vid uppstart, sedan stoppas Porter. Appar som startar Porter via automatisering kan sedan starta den utan Wi-Fi fram till nästa omstart.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">Kräver ”Starta vid uppstart”.</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">Kräver ”ADB via TCP”.</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Sedan stoppades Porter, enligt inställningen under ”ADB via TCP”.</string>
     <string name="settings_adb_tcp_mode_close_confirm">Stäng nu</string>
     <string name="settings_adb_tcp_mode_closed">Port %1$d stängd</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Port %1$d stängd, stoppade även: %2$s</string>

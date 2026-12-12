@@ -161,6 +161,11 @@
     <string name="settings_adb_tcp_mode_close_title">Zavřít port %1$d nyní?</string>
     <string name="settings_adb_tcp_mode_close_message">Tím se restartuje ADB, což zastaví Porter a vše ostatní, co bylo spuštěno přes ADB. Pro opětovné spuštění aplikace Porter pak bude potřeba bezdrátové ladění.</string>
     <string name="settings_adb_tcp_mode_close_keep">Ponechat otevřený</string>
+    <string name="adb_tcp_stop_after_boot">Po spuštění po startu Porter opět zastavit</string>
+    <string name="adb_tcp_stop_after_boot_summary">Při startu se ADB přepne na TCP a Porter se pak zastaví. Automatizační aplikace pak mohou Porter až do příštího restartu spustit bez Wi-Fi.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">Vyžaduje „Spustit po startu“.</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">Vyžaduje „ADB přes TCP“.</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Poté se Porter zastavil, jak je nastaveno v „ADB přes TCP“.</string>
     <string name="settings_adb_tcp_mode_close_confirm">Zavřít nyní</string>
     <string name="settings_adb_tcp_mode_closed">Port %1$d zavřen</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Port %1$d zavřen, zastaveno také: %2$s</string>

@@ -207,6 +207,11 @@
     <string name="settings_adb_tcp_mode_close_title">Želite zdaj zapreti vrata %1$d?</string>
     <string name="settings_adb_tcp_mode_close_message">S tem se ADB znova zažene, kar ustavi Porter in vse drugo, kar je bilo zagnano prek ADB. Za vnovični zagon aplikacije Porter bo nato potrebno brezžično odpravljanje napak.</string>
     <string name="settings_adb_tcp_mode_close_keep">Pusti odprta</string>
+    <string name="adb_tcp_stop_after_boot">Ustavi Porter po zagonu ob zagonu naprave</string>
+    <string name="adb_tcp_stop_after_boot_summary">Ob zagonu naprave ADB preklopi na TCP, nato se Porter ustavi. Aplikacije, ki Porter zaženejo prek avtomatizacije, ga lahko nato zaženejo brez omrežja Wi-Fi do naslednjega vnovičnega zagona.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">Zahteva »Zaženi ob zagonu«.</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">Zahteva »ADB prek TCP«.</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Nato se je Porter ustavil, kot je nastavljeno pod »ADB prek TCP«.</string>
     <string name="settings_adb_tcp_mode_close_confirm">Zapri zdaj</string>
     <string name="settings_adb_tcp_mode_closed">Vrata %1$d so zaprta</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Vrata %1$d so zaprta, ustavljeno je bilo tudi: %2$s</string>

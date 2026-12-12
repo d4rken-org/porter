@@ -44,9 +44,10 @@ object BootStart {
         binders.collect { binder ->
             if (binder != null) {
                 // First: the arrival time is what it records, and the lookups below block.
-                LastBootStart.serverArrived(context)
+                LastBootStart.serverArrived(context, binder)
                 serverSeen(context)
-                AdbStartWorker.supersede(context)
+                // A server gone by now, as one stopped after the boot start, satisfies nothing waiting.
+                if (binder.isBinderAlive) AdbStartWorker.supersede(context)
             }
         }
     }

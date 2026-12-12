@@ -48,6 +48,9 @@ class RunStarterOverAdbTest {
     /** The index in [events] the next event takes, at each launch. */
     private val launches = mutableListOf<Int>()
 
+    /** Whether each launch went over ADB on TCP. */
+    private val overTcp = mutableListOf<Boolean>()
+
     private var checkOutput = groupOutput()
     private var checkFailure: Exception? = null
     private var tcpipFailure: Exception? = null
@@ -121,7 +124,10 @@ class RunStarterOverAdbTest {
             shizukuNotices++
         },
         clearShizukuSkip = { events += CLEAR_NOTICE },
-        onLaunch = { launches += events.size },
+        onLaunch = {
+            launches += events.size
+            overTcp += it
+        },
     )
 
     @Before fun setUp() {
@@ -478,5 +484,43 @@ class RunStarterOverAdbTest {
                     "porter-group-end",
                 )
             ).joinToString("\n", postfix = "\n")
+    }
+
+    @Test fun aLaunchOverWirelessDebuggingIsNotOverTcp() = runTest {
+        start()
+        assertEquals(listOf(false), overTcp)
+    }
+
+    @Test fun aLaunchAfterTheSwitchIsOverTcp() = runTest {
+        tcpMode()
+        start()
+        assertEquals(listOf(true), overTcp)
+    }
+
+    /** As adbd already on TCP when the start began. */
+    @Test fun aPlainLaunchIsOverTcp() = runTest {
+        start(requireTls = false, port = 5555)
+        assertEquals(listOf(true), overTcp)
+    }
+
+    @Test fun aLaunchWithTheSwitchSkippedIsNotOverTcp() = runTest {
+        tcpMode()
+        checkOutput = groupOutput("porter-group-proc:2001:1:shizuku_server")
+        start()
+        assertEquals(listOf(false), overTcp)
+    }
+
+    @Test fun aLaunchAfterASwitchThatNeverTookIsNotOverTcp() = runTest {
+        tcpMode()
+        switches = false
+        start()
+        assertEquals(listOf(false), overTcp)
+    }
+
+    @Test fun aLaunchOverRediscoveredWirelessDebuggingIsNotOverTcp() = runTest {
+        tcpMode()
+        connectFailures[3] = ConnectException("refused")
+        start()
+        assertEquals(listOf(false), overTcp)
     }
 }

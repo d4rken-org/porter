@@ -179,6 +179,11 @@
     <string name="settings_adb_tcp_mode_close_title">ポート%1$dを今すぐ閉じますか？</string>
     <string name="settings_adb_tcp_mode_close_message">ADBが再起動し、PorterとADB経由で起動した他のものはすべて停止します。その後Porterを再び起動するにはワイヤレスデバッグが必要です。</string>
     <string name="settings_adb_tcp_mode_close_keep">開いたままにする</string>
+    <string name="adb_tcp_stop_after_boot">起動時の開始後にPorterを停止</string>
+    <string name="adb_tcp_stop_after_boot_summary">起動時にADBがTCPに切り替わり、その後Porterは停止します。自動化でPorterを起動するアプリは、次回の再起動までWi-FiなしでPorterを起動できます。</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">「起動時に開始」が必要です。</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">「TCP経由のADB」が必要です。</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$sその後、「TCP経由のADB」の設定に従ってPorterが停止しました。</string>
     <string name="settings_adb_tcp_mode_close_confirm">今すぐ閉じる</string>
     <string name="settings_adb_tcp_mode_closed">ポート%1$dを閉じました</string>
     <string name="settings_adb_tcp_mode_closed_stopped">ポート%1$dを閉じました。ほかに停止したもの: %2$s</string>
