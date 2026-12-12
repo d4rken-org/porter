@@ -122,6 +122,7 @@ class PairingViewModel(application: Application, savedStateHandle: SavedStateHan
         viewModelScope.launch {
             try {
                 pairAdb(host.ifEmpty { "127.0.0.1" }, port, password)
+                AdbMdnsHold.afterPairing(getApplication())
                 success.value = true
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) {

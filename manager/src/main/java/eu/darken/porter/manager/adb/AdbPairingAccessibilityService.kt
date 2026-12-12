@@ -96,6 +96,7 @@ class AdbPairingAccessibilityService : AccessibilityService() {
             try {
                 pair(credentials.host, credentials.port, credentials.code)
                 coroutineContext.ensureActive()
+                AdbMdnsHold.afterPairing(this@AdbPairingAccessibilityService)
                 finishPairing(true, tvPairingUiContext().getString(R.string.notification_adb_pairing_succeed_text))
             } catch (e: CancellationException) {
                 throw e
