@@ -109,6 +109,7 @@ class AdbPairingService : Service() {
                             }
                             pair(host, port, code)
                             coroutineContext.ensureActive()
+                            AdbMdnsHold.afterPairing(this@AdbPairingService)
                             handleResult(true, null)
                         } catch (e: CancellationException) {
                             throw e

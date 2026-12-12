@@ -1,5 +1,6 @@
 package eu.darken.porter.manager.adb
 
+import android.net.nsd.NsdManager
 import android.os.Looper
 import android.os.LocaleList
 import android.app.LocaleManager
@@ -26,6 +27,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ServiceController
+import org.robolectric.annotation.Config
 import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.ShadowWindowManagerImpl
 import java.time.Duration
@@ -54,7 +56,16 @@ class TvPairingTest {
         controller = Robolectric.buildService(AdbPairingAccessibilityService::class.java).create()
         store.clear()
     }
-    @After fun cleanup() { controller.destroy(); store.clear(); Dispatchers.resetMain() }
+    @After fun cleanup() { AdbMdnsHold.release(); idle(); controller.destroy(); store.clear(); Dispatchers.resetMain() }
+
+    @Config(sdk = [33])
+    @Test fun successfulTvPairingKeepsConnectDiscoveryOpen() {
+        val nsd = shadowOf(service.applicationContext.getSystemService(NsdManager::class.java))
+        service.pair = { _, _, _ -> }
+        service.startPairing(); credentials()
+        assertTrue(store.read()!!.success)
+        assertEquals(1, nsd.getDiscoveryListeners(AdbMdns.TLS_CONNECT).orEmpty().size)
+    }
 
     @Test fun timeoutPersistsRecoveryInstructionsUntilAcknowledged() {
         service.startPairing()

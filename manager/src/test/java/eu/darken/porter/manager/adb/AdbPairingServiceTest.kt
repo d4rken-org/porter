@@ -26,8 +26,10 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ServiceController
+import org.robolectric.annotation.Config
 import java.net.InetAddress
 import java.net.ServerSocket
+import java.time.Duration
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -47,7 +49,8 @@ class AdbPairingServiceTest {
         Dispatchers.setMain(dispatcher)
         controller = Robolectric.buildService(AdbPairingService::class.java).create()
     }
-    @After fun cleanup() { controller.destroy(); Dispatchers.resetMain() }
+    private var destroyed = false
+    @After fun cleanup() { AdbMdnsHold.release(); idle(); if (!destroyed) controller.destroy(); Dispatchers.resetMain() }
     private fun start() { service.onStartCommand(AdbPairingService.startIntent(context), 0, 1); idle() }
     private fun reply(code: String) {
         val intent = Intent(context, AdbPairingService::class.java).setAction("reply")
@@ -114,6 +117,69 @@ class AdbPairingServiceTest {
         result.complete(Unit); idle()
         assertEquals(context.getString(R.string.notification_adb_pairing_searching_for_service_title), title())
         assertFalse(shadowOf(service).isStoppedBySelf)
+    }
+
+    private fun connectDiscoveries() = nsd.getDiscoveryListeners(AdbMdns.TLS_CONNECT).orEmpty()
+
+    @Config(sdk = [33])
+    @Test fun successfulPairingKeepsConnectDiscoveryOpenUntilTheHoldExpires() {
+        service.pair = { _, _, _ -> }
+        start(); reply("123456")
+        assertEquals(context.getString(R.string.notification_adb_pairing_succeed_title), title())
+        assertEquals(1, connectDiscoveries().size)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(AdbMdnsHold.DURATION_MS - 1000))
+        assertEquals(1, connectDiscoveries().size)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1000))
+        assertTrue(connectDiscoveries().isEmpty())
+    }
+
+    @Config(sdk = [33])
+    @Test fun failedPairingOpensNoConnectDiscovery() {
+        service.pair = { _, _, _ -> throw AdbInvalidPairingCodeException() }
+        start(); reply("123456")
+        assertEquals(context.getString(R.string.notification_adb_pairing_failed_title), title())
+        assertTrue(connectDiscoveries().isEmpty())
+    }
+
+    @Config(sdk = [33])
+    @Test fun holdOutlivesThePairingService() {
+        service.pair = { _, _, _ -> }
+        start(); reply("123456")
+        controller.destroy(); destroyed = true; idle()
+        assertEquals(1, connectDiscoveries().size)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(AdbMdnsHold.DURATION_MS))
+        assertTrue(connectDiscoveries().isEmpty())
+    }
+
+    @Config(sdk = [33])
+    @Test fun secondPairingExtendsTheHoldWithoutASecondDiscovery() {
+        service.pair = { _, _, _ -> }
+        start(); reply("123456")
+        val original = connectDiscoveries().single()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(AdbMdnsHold.DURATION_MS / 2))
+        start(); reply("654321")
+        assertSame(original, connectDiscoveries().single())
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(AdbMdnsHold.DURATION_MS - 1000))
+        assertEquals(1, connectDiscoveries().size)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1000))
+        assertTrue(connectDiscoveries().isEmpty())
+    }
+
+    @Config(sdk = [33])
+    @Test fun releaseBeforeRegistrationStopsTheLateDiscovery() {
+        AdbMdnsHold.afterPairing(context)
+        AdbMdnsHold.release()
+        assertEquals(1, connectDiscoveries().size)
+        idle()
+        assertTrue(connectDiscoveries().isEmpty())
+    }
+
+    @Config(sdk = [34])
+    @Test fun successfulPairingOpensNoConnectDiscoveryFromAndroid14() {
+        service.pair = { _, _, _ -> }
+        start(); reply("123456")
+        assertEquals(context.getString(R.string.notification_adb_pairing_succeed_title), title())
+        assertTrue(connectDiscoveries().isEmpty())
     }
 
     @Test fun timeoutAndKeyErrorsRemainRetryable() {
