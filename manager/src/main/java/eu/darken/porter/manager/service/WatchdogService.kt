@@ -194,5 +194,7 @@ internal interface WatchdogEnvironment {
 
 internal class DefaultWatchdogEnvironment(private val context: Context) : WatchdogEnvironment {
     override val replacementRunning get() = ServiceReplacement.get(context).state.value.running
-    override fun restartService(context: Context) = PorterReceiverStarter.start(context)
+    override fun restartService(context: Context) {
+        PorterReceiverStarter.start(context)
+    }
 }

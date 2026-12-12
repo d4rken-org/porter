@@ -21,10 +21,13 @@ import eu.darken.porter.manager.PorterApplication
 import eu.darken.porter.manager.PorterSettings
 import eu.darken.porter.manager.R
 import eu.darken.porter.manager.ServerBinder
+import eu.darken.porter.manager.adb.AdbPairingRequiredException
+import eu.darken.porter.manager.receiver.LastBootStart
 import eu.darken.porter.manager.receiver.PorterReceiverStarter
 import eu.darken.porter.manager.receiver.PorterReceiverStarter.WorkerState
 import eu.darken.porter.manager.utils.PorterStateMachine
 import java.util.UUID
+import javax.net.ssl.SSLProtocolException
 import java.util.concurrent.Executor
 import java.util.concurrent.TimeoutException
 import kotlin.coroutines.EmptyCoroutineContext
@@ -67,8 +70,9 @@ class AdbStartWorkerTest {
         PorterSettings.resetForTest()
         PorterSettings.initialize(application)
         PorterStateMachine.instance.set(PorterStateMachine.State.STOPPED)
+        LastBootStart.resetLaunchForTest()
         Settings.Global.putInt(application.contentResolver, Settings.Global.ADB_ENABLED, 0)
-        AdbStartWorker.startServer = { _, port, _ -> starts += port }
+        AdbStartWorker.startServer = { _, port, _, onLaunch -> onLaunch(); starts += port }
     }
 
     @After fun restore() {
@@ -168,7 +172,7 @@ class AdbStartWorkerTest {
     }
 
     @Test fun aCancelledAttemptAServerOvertookLeavesNoNotification() = runTest {
-        AdbStartWorker.startServer = { _, _, _ ->
+        AdbStartWorker.startServer = { _, _, _, _ ->
             serverArrives()
             throw CancellationException("cancelled")
         }
@@ -180,7 +184,7 @@ class AdbStartWorkerTest {
 
     /** Below Android 12 a cancellation cannot tell its reason, so it waits for the retry. */
     @Test fun aCancelledAttemptWithoutAServerWaitsForTheRetry() = runTest {
-        AdbStartWorker.startServer = { _, _, _ -> throw CancellationException("cancelled") }
+        AdbStartWorker.startServer = { _, _, _, _ -> throw CancellationException("cancelled") }
 
         worker().cancelled()
 
@@ -192,7 +196,7 @@ class AdbStartWorkerTest {
 
     @Test fun aHandedOffAttemptStillShowsItself() = runTest {
         val attempt = worker()
-        AdbStartWorker.startServer = { _, _, _ ->
+        AdbStartWorker.startServer = { _, _, _, _ ->
             serverArrives()
             attempt.handedOff = true
             throw CancellationException("handed off")
@@ -207,7 +211,7 @@ class AdbStartWorkerTest {
 
     /** As when the attempt's discovery runs out while a root start brings the server up. */
     @Test fun aTimedOutAttemptAServerOvertookLeavesNoNotification() = runTest {
-        AdbStartWorker.startServer = { _, _, _ ->
+        AdbStartWorker.startServer = { _, _, _, _ ->
             serverArrives()
             throw TimeoutException("Timed out during mDNS port discovery")
         }
@@ -218,7 +222,7 @@ class AdbStartWorkerTest {
     }
 
     @Test fun aFailedAttemptAServerOvertookKeepsItsError() = runTest {
-        AdbStartWorker.startServer = { _, _, _ ->
+        AdbStartWorker.startServer = { _, _, _, _ ->
             serverArrives()
             throw IllegalStateException("adbd went away")
         }
@@ -227,5 +231,66 @@ class AdbStartWorkerTest {
 
         assertNull(startNotification())
         assertNotNull(shadowOf(nm).getNotification(AdbStartWorker.NOTIFICATION_ID))
+    }
+
+    @Test fun aLostPairingEndsTheBootStart() = runTest {
+        Settings.Global.putInt(application.contentResolver, Settings.Global.BOOT_COUNT, 7)
+        LastBootStart.begin(application)
+        AdbStartWorker.startServer = { _, _, _, _ -> throw AdbPairingRequiredException(SSLProtocolException("certificate unknown")) }
+
+        assertEquals(ListenableWorker.Result.failure(), worker().doWork())
+
+        assertEquals(LastBootStart.Outcome.PAIRING_REQUIRED, LastBootStart.shown(application)?.outcome)
+    }
+
+    @Test fun aLaunchMarksTheServerToComeAsTheAttemptsOwn() = runTest {
+        worker().doWork()
+
+        assertTrue(LastBootStart.launching)
+    }
+
+    @Test fun aFailedLaunchTakesItsMarkBack() = runTest {
+        AdbStartWorker.startServer = { _, _, _, onLaunch ->
+            onLaunch()
+            throw IllegalStateException("adbd went away")
+        }
+
+        worker().doWork()
+
+        assertFalse(LastBootStart.launching)
+    }
+
+    /** As a connection that fails before the command, while another start's launch is under way. */
+    @Test fun aFailureBeforeTheCommandLeavesAnotherLaunchMarked() = runTest {
+        LastBootStart.launched()
+        AdbStartWorker.startServer = { _, _, _, _ -> throw IllegalStateException("adbd went away") }
+
+        worker().doWork()
+
+        assertTrue(LastBootStart.launching)
+    }
+
+    /** Its command went out, so its server may still arrive. */
+    @Test fun aLaunchCancelledAfterItsCommandKeepsItsMark() = runTest {
+        AdbStartWorker.startServer = { _, _, _, onLaunch ->
+            onLaunch()
+            throw CancellationException("cancelled")
+        }
+
+        worker().cancelled()
+
+        assertTrue(LastBootStart.launching)
+    }
+
+    @Test fun onlyAWaitingOrRunningAttemptIsOne() {
+        val original = AdbStartWorker.workStates
+        try {
+            AdbStartWorker.workStates = { listOf(WorkInfo.State.SUCCEEDED, WorkInfo.State.CANCELLED) }
+            assertFalse(AdbStartWorker.attempting(application))
+            AdbStartWorker.workStates = { listOf(WorkInfo.State.ENQUEUED) }
+            assertTrue(AdbStartWorker.attempting(application))
+        } finally {
+            AdbStartWorker.workStates = original
+        }
     }
 }

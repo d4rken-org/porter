@@ -49,6 +49,7 @@ class BootStartTest {
         PorterSettings.resetForTest()
         PorterSettings.initialize(application)
         AdbStartWorker.cancelWork = { workCancels++ }
+        LastBootStart.resetLaunchForTest()
     }
 
     @After fun restore() {
@@ -127,6 +128,37 @@ class BootStartTest {
 
         assertEquals(0, workCancels)
         assertNotNull(startNotification())
+    }
+
+    @Test fun aServerTheBootStartLaunchedEndsItAsStarted() = runTest {
+        boot(7)
+        queued(WorkInfo.State.RUNNING)
+        LastBootStart.begin(application)
+        LastBootStart.launched()
+
+        BootStart.follow(application, flowOf(Binder()))
+
+        assertEquals(LastBootStart.Outcome.STARTED, LastBootStart.shown(application)?.outcome)
+    }
+
+    /** As a start from the app while the boot start's attempt still waits for wireless debugging. */
+    @Test fun aServerArrivingBeforeAnyLaunchWasStartedElsewhere() = runTest {
+        boot(7)
+        queued(WorkInfo.State.RUNNING)
+        LastBootStart.begin(application)
+
+        BootStart.follow(application, flowOf(Binder()))
+
+        assertEquals(LastBootStart.Outcome.STARTED_ELSEWHERE, LastBootStart.shown(application)?.outcome)
+    }
+
+    @Test fun aServerGoingAwayLeavesTheBootStartTrying() = runTest {
+        boot(7)
+        LastBootStart.begin(application)
+
+        BootStart.follow(application, flowOf(null))
+
+        assertEquals(LastBootStart.Outcome.TRYING, LastBootStart.shown(application)?.outcome)
     }
 
     @Test fun aServerGoneEndsNothing() = runTest {

@@ -45,6 +45,9 @@ class RunStarterOverAdbTest {
     private val notified = mutableListOf<List<String>>()
     private var shizukuNotices = 0
 
+    /** The index in [events] the next event takes, at each launch. */
+    private val launches = mutableListOf<Int>()
+
     private var checkOutput = groupOutput()
     private var checkFailure: Exception? = null
     private var tcpipFailure: Exception? = null
@@ -118,6 +121,7 @@ class RunStarterOverAdbTest {
             shizukuNotices++
         },
         clearShizukuSkip = { events += CLEAR_NOTICE },
+        onLaunch = { launches += events.size },
     )
 
     @Before fun setUp() {
@@ -141,6 +145,18 @@ class RunStarterOverAdbTest {
         start()
         assertEquals(startOverTls, events)
         assertEquals(listOf("Connecting on port $TLS_PORT...", "Successfully connected on port $TLS_PORT...\n", "started"), logs)
+    }
+
+    @Test fun theLaunchIsMarkedRightBeforeTheStarterCommand() = runTest {
+        start()
+        assertEquals(listOf(events.indexOf("starter $TLS_PORT")), launches)
+    }
+
+    /** Not before the switch: a server from elsewhere can arrive while adbd restarts. */
+    @Test fun aSwitchedStartMarksTheLaunchOnlyForTheStarterCommand() = runTest {
+        tcpMode()
+        start()
+        assertEquals(listOf(events.indexOf("starter 5555")), launches)
     }
 
     @Test fun aPlainStartIgnoresThePreference() = runTest {

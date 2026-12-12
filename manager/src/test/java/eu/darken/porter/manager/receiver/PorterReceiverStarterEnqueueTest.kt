@@ -92,7 +92,7 @@ class PorterReceiverStarterEnqueueTest {
     }
 
     @Test fun withoutAServerTheStartKeepsWaiting() {
-        PorterReceiverStarter.start(application)
+        assertNull(PorterReceiverStarter.start(application))
         onEnqueued!!.invoke()
 
         assertEquals(0, workCancels)

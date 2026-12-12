@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.CheckCircle
 import androidx.compose.material.icons.twotone.Error
 import androidx.compose.material.icons.twotone.HourglassEmpty
+import androidx.compose.material.icons.twotone.Info
 import androidx.compose.material.icons.twotone.Wifi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.darken.porter.manager.R
+import eu.darken.porter.manager.receiver.LastBootStart.Outcome
 import eu.darken.porter.manager.settings.BootRequirements.StartedOnce
 import eu.darken.porter.manager.ui.PorterScaffold
 import eu.darken.porter.manager.ui.SettingsCategory
@@ -29,6 +31,8 @@ internal data class StartOnBootUiState(
     val switchEnabled: Boolean,
     val requirements: BootRequirements,
     val showNetworkNote: Boolean,
+    /** Null before the first start after boot. */
+    val lastBootStart: LastBootStartLine? = null,
 )
 
 internal data class StartOnBootActions(
@@ -77,6 +81,11 @@ internal fun StartOnBootContent(state: StartOnBootUiState, actions: StartOnBootA
                 stringResource(if (r.notificationsOk) R.string.start_on_boot_req_notifications_met else R.string.start_on_boot_req_notifications_missing),
                 action = if (r.notificationsOk) null else stringResource(R.string.start_on_boot_allow), onAction = actions.onAllowNotifications)
             if (r.waitsForWifi) RequirementRow(Check.INFO, stringResource(R.string.start_on_boot_wifi), stringResource(R.string.start_on_boot_wifi_summary))
+            // Without start on boot, no result is coming to fill the section.
+            if (state.lastBootStart != null || state.startOnBoot) {
+                SettingsCategory(stringResource(R.string.start_on_boot_last))
+                LastBootStartRow(state.lastBootStart)
+            }
             SettingsCategory(stringResource(R.string.settings_how_it_works))
             PageText(stringResource(R.string.start_on_boot_how), muted = true)
             if (state.showNetworkNote) PageText(stringResource(R.string.settings_start_on_boot_bug), muted = true)
@@ -84,23 +93,50 @@ internal fun StartOnBootContent(state: StartOnBootUiState, actions: StartOnBootA
     }
 }
 
+@Composable
+private fun LastBootStartRow(line: LastBootStartLine?) {
+    if (line == null) return RequirementRow(Check.NOTE, stringResource(R.string.start_on_boot_last_none))
+    val reason = failureReason(line.outcome)
+    val (check, text) = when {
+        reason != null -> Check.MISSING to stringResource(R.string.start_on_boot_last_failed, line.time, stringResource(reason))
+        line.outcome == Outcome.STARTED -> Check.MET to stringResource(R.string.start_on_boot_last_started, line.time, line.afterBoot)
+        line.outcome == Outcome.TRYING -> Check.CHECKING to stringResource(R.string.start_on_boot_last_trying, line.time)
+        else -> Check.NOTE to stringResource(R.string.start_on_boot_last_elsewhere, line.time)
+    }
+    RequirementRow(check, text)
+}
+
+private fun failureReason(outcome: Outcome): Int? = when (outcome) {
+    Outcome.TRYING, Outcome.STARTED, Outcome.STARTED_ELSEWHERE -> null
+    Outcome.ROOT_UNAVAILABLE -> R.string.start_on_boot_last_reason_root_unavailable
+    Outcome.ROOT_FAILED -> R.string.start_on_boot_last_reason_root_failed
+    Outcome.UNSUPPORTED -> R.string.start_on_boot_last_reason_unsupported
+    Outcome.PERMISSION_MISSING -> R.string.start_on_boot_last_reason_permission
+    Outcome.PAIRING_REQUIRED -> R.string.start_on_boot_last_reason_pairing
+    Outcome.CANCELLED -> R.string.start_on_boot_last_reason_cancelled
+    Outcome.STOPPED -> R.string.start_on_boot_last_reason_stopped
+    Outcome.SECONDARY_USER -> R.string.start_on_boot_req_user_missing
+    Outcome.INTERRUPTED -> R.string.start_on_boot_last_reason_interrupted
+}
+
 internal enum class Check(val icon: ImageVector) {
-    MET(Icons.TwoTone.CheckCircle), MISSING(Icons.TwoTone.Error), CHECKING(Icons.TwoTone.HourglassEmpty), INFO(Icons.TwoTone.Wifi)
+    MET(Icons.TwoTone.CheckCircle), MISSING(Icons.TwoTone.Error), CHECKING(Icons.TwoTone.HourglassEmpty), INFO(Icons.TwoTone.Wifi),
+    NOTE(Icons.TwoTone.Info),
 }
 
 @Composable
-private fun RequirementRow(check: Check, title: String, summary: String, action: String? = null, onAction: () -> Unit = {}) {
+private fun RequirementRow(check: Check, title: String, summary: String? = null, action: String? = null, onAction: () -> Unit = {}) {
     val tint = when (check) {
         Check.MET -> MaterialTheme.colorScheme.primary
         Check.MISSING -> MaterialTheme.colorScheme.error
-        Check.CHECKING, Check.INFO -> MaterialTheme.colorScheme.onSurfaceVariant
+        Check.CHECKING, Check.INFO, Check.NOTE -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Icon(check.icon, null, Modifier.size(24.dp), tint = tint)
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            summary?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         action?.let { FilledTonalButton(onClick = onAction) { Text(it) } }
     }

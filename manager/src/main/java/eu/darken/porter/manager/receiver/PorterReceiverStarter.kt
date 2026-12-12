@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import androidx.core.app.NotificationCompat
 import com.topjohnwu.superuser.Shell
 import eu.darken.porter.manager.Helps
@@ -20,6 +21,7 @@ import eu.darken.porter.manager.NotificationChannels
 import eu.darken.porter.manager.PorterSettings
 import eu.darken.porter.manager.PorterSettings.LaunchMethod
 import eu.darken.porter.manager.ServerBinder
+import eu.darken.porter.manager.receiver.LastBootStart.Outcome
 import eu.darken.porter.manager.starter.Starter
 import eu.darken.porter.manager.utils.EnvironmentUtils
 import eu.darken.porter.manager.utils.SettingsPage
@@ -45,11 +47,16 @@ object PorterReceiverStarter {
      */
     internal fun isServerRunning(): Boolean = PorterStateMachine.instance.isRunning() || ServerBinder.isAlive
 
-    fun start(context: Context, forceStart: Boolean = false) {
-        if (!forceStart && (UserHandleCompat.myUserId() > 0 || isServerRunning())) return
+    /**
+     * Returns how the start ended when it ended here, or null while an attempt goes on. A root
+     * start runs [onRootLaunch] right before its starter command.
+     */
+    fun start(context: Context, forceStart: Boolean = false, onRootLaunch: () -> Unit = {}): Outcome? {
+        if (!forceStart && UserHandleCompat.myUserId() > 0) return Outcome.SECONDARY_USER
+        if (!forceStart && isServerRunning()) return Outcome.STARTED_ELSEWHERE
 
-        if (PorterSettings.lastLaunchMode == LaunchMethod.ROOT) {
-            rootStart(context)
+        return if (PorterSettings.lastLaunchMode == LaunchMethod.ROOT) {
+            rootStart(onRootLaunch)
         } else if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || EnvironmentUtils.isTelevision() || EnvironmentUtils.getAdbTcpPort() > 0)
             && PorterSettings.lastLaunchMode == LaunchMethod.ADB) {
                 if (context.checkSelfPermission(WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED) {
@@ -59,11 +66,14 @@ object PorterReceiverStarter {
                     updateNotification(context, WorkerState.AWAITING_WIFI)
                     if (forceStart) AdbStartWorker.enqueue(context, force = true)
                     else AdbStartWorker.enqueue(context) { if (isServerRunning()) AdbStartWorker.cancel(context) }
+                    null
                 } else {
                     showPermissionErrorNotification(context)
+                    Outcome.PERMISSION_MISSING
                 }
         } else {
             Log.w(AppConstants.TAG, "Background start not supported")
+            Outcome.UNSUPPORTED
         }
     }
 
@@ -71,7 +81,7 @@ object PorterReceiverStarter {
         NotificationChannels.create(context, NotificationChannels.ADB_START,
             context.getString(R.string.wadb_notification_title), NotificationManager.IMPORTANCE_LOW)
 
-        val cancelIntent = Intent(context, NotifCancelReceiver::class.java)
+        val cancelIntent = Intent(context, NotifCancelReceiver::class.java).setAction(NotifCancelReceiver.ACTION_CANCEL_FROM_NOTIFICATION)
         val cancelPendingIntent = PendingIntent.getBroadcast(
             context, 0, cancelIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -119,20 +129,35 @@ object PorterReceiverStarter {
         nm.notify(NOTIFICATION_ID, buildNotification(context, msg))
     }
 
-    private fun rootStart(context: Context) {
-        if (!Shell.getShell().isRoot) {
-            Shell.getCachedShell()?.close()
-            return
+    private fun rootStart(onLaunch: () -> Unit): Outcome? {
+        val root = try {
+            hasRoot()
+        } catch (e: Exception) {
+            Log.e(AppConstants.TAG, "Failed to get a root shell", e)
+            false
         }
+        if (!root) return Outcome.ROOT_UNAVAILABLE
 
-        try {
-            PorterStateMachine.instance.set(PorterStateMachine.State.STARTING)
-            Shell.cmd(Starter.internalCommand).exec()
+        PorterStateMachine.instance.set(PorterStateMachine.State.STARTING)
+        onLaunch()
+        val started = try {
+            runRootStarter()
         } catch (e: Exception) {
             Log.e(AppConstants.TAG, "Failed to start Porter with root", e)
-            PorterStateMachine.instance.update()
+            false
         }
+        if (started) return null
+        PorterStateMachine.instance.update()
+        return Outcome.ROOT_FAILED
     }
+
+    @VisibleForTesting
+    internal var hasRoot: () -> Boolean = {
+        Shell.getShell().isRoot.also { if (!it) Shell.getCachedShell()?.close() }
+    }
+
+    @VisibleForTesting
+    internal var runRootStarter: () -> Boolean = { Shell.cmd(Starter.internalCommand).exec().isSuccess }
 
     private fun showPermissionErrorNotification(context: Context) {
 

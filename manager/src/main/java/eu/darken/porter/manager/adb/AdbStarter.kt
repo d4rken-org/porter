@@ -26,8 +26,11 @@ import eu.darken.porter.manager.utils.PorterStateMachine
 private const val TAG = "AdbStarter"
 
 object AdbStarter {
-    /** [requireTls] is for a [port] found through wireless debugging's TLS service rather than `adb tcpip`. */
-    suspend fun startAdb(context: Context, port: Int, requireTls: Boolean, log: ((String) -> Unit)? = null) {
+    /**
+     * [requireTls] is for a [port] found through wireless debugging's TLS service rather than `adb tcpip`.
+     * [onLaunch] runs right before the starter command is sent.
+     */
+    suspend fun startAdb(context: Context, port: Int, requireTls: Boolean, log: ((String) -> Unit)? = null, onLaunch: () -> Unit = {}) {
         PorterStateMachine.instance.set(PorterStateMachine.State.STARTING)
         log?.invoke("Starting with wireless adb...\n")
 
@@ -42,6 +45,7 @@ object AdbStarter {
                 context, port, requireTls, "shell:${Starter.internalCommand}", log,
                 connect = { p, tls -> connectWithRetry(p, key, tls) },
                 command = { client, cmd, listener -> client.command(cmd, listener) },
+                onLaunch = onLaunch,
             )
         }
     }
@@ -112,13 +116,17 @@ internal suspend fun <C : Closeable> runStarterOverAdb(
     notifyStopped: (names: List<String>) -> Unit = { showAdbTcpModeStoppedNotification(context, it) },
     notifyShizukuSkip: () -> Unit = { showAdbTcpModeShizukuSkipNotification(context) },
     clearShizukuSkip: () -> Unit = { cancelAdbTcpModeShizukuSkipNotification(context) },
+    onLaunch: () -> Unit = {},
 ) {
     suspend fun connectLogged(p: Int, tls: Boolean): C {
         log?.invoke("Connecting on port $p...")
         return connect(p, tls).also { log?.invoke("Successfully connected on port $p...\n") }
     }
 
-    fun runStarter(client: C) = client.use { command(it, starterCommand) { bytes -> log?.invoke(String(bytes)) } }
+    fun runStarter(client: C) = client.use {
+        onLaunch()
+        command(it, starterCommand) { bytes -> log?.invoke(String(bytes)) }
+    }
 
     fun note(message: String) {
         log?.invoke(message)
