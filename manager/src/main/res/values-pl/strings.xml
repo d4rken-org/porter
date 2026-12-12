@@ -205,6 +205,11 @@
     <string name="settings_adb_tcp_mode_close_title">Zamknąć teraz port %1$d?</string>
     <string name="settings_adb_tcp_mode_close_message">Spowoduje to ponowne uruchomienie ADB, co zatrzyma Porter i wszystko inne uruchomione przez ADB. Aby potem ponownie uruchomić Porter, potrzebne będzie debugowanie bezprzewodowe.</string>
     <string name="settings_adb_tcp_mode_close_keep">Pozostaw otwarty</string>
+    <string name="adb_tcp_stop_after_boot">Zatrzymuj Porter po uruchomieniu przy starcie</string>
+    <string name="adb_tcp_stop_after_boot_summary">Przy starcie systemu ADB przełącza się na TCP, a potem Porter się zatrzymuje. Aplikacje, które uruchamiają Porter przez automatyzację, mogą go wtedy uruchomić bez Wi-Fi aż do następnego ponownego uruchomienia.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">Wymaga ustawienia „Uruchamiaj przy starcie”.</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">Wymaga ustawienia „ADB przez TCP”.</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Potem Porter się zatrzymał, zgodnie z ustawieniem w sekcji „ADB przez TCP”.</string>
     <string name="settings_adb_tcp_mode_close_confirm">Zamknij teraz</string>
     <string name="settings_adb_tcp_mode_closed">Port %1$d zamknięty</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Port %1$d zamknięty, zatrzymano też: %2$s</string>

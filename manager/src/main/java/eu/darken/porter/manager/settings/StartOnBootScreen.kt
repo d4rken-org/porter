@@ -100,6 +100,8 @@ private fun LastBootStartRow(line: LastBootStartLine?) {
     val (check, text) = when {
         reason != null -> Check.MISSING to stringResource(R.string.start_on_boot_last_failed, line.time, stringResource(reason))
         line.outcome == Outcome.STARTED -> Check.MET to stringResource(R.string.start_on_boot_last_started, line.time, line.afterBoot)
+        line.outcome == Outcome.STARTED_THEN_STOPPED -> Check.MET to stringResource(R.string.start_on_boot_last_stopped_as_set,
+            stringResource(R.string.start_on_boot_last_started, line.time, line.afterBoot))
         line.outcome == Outcome.TRYING -> Check.CHECKING to stringResource(R.string.start_on_boot_last_trying, line.time)
         else -> Check.NOTE to stringResource(R.string.start_on_boot_last_elsewhere, line.time)
     }
@@ -107,7 +109,7 @@ private fun LastBootStartRow(line: LastBootStartLine?) {
 }
 
 private fun failureReason(outcome: Outcome): Int? = when (outcome) {
-    Outcome.TRYING, Outcome.STARTED, Outcome.STARTED_ELSEWHERE -> null
+    Outcome.TRYING, Outcome.STARTED, Outcome.STARTED_THEN_STOPPED, Outcome.STARTED_ELSEWHERE -> null
     Outcome.ROOT_UNAVAILABLE -> R.string.start_on_boot_last_reason_root_unavailable
     Outcome.ROOT_FAILED -> R.string.start_on_boot_last_reason_root_failed
     Outcome.UNSUPPORTED -> R.string.start_on_boot_last_reason_unsupported

@@ -190,6 +190,11 @@
     <string name="settings_adb_tcp_mode_close_title">Suljetaanko portti %1$d nyt?</string>
     <string name="settings_adb_tcp_mode_close_message">Tämä käynnistää ADB:n uudelleen, mikä pysäyttää Porterin ja kaiken muun ADB:n kautta käynnistetyn. Porterin käynnistäminen uudelleen vaatii sen jälkeen langattoman virheenkorjauksen.</string>
     <string name="settings_adb_tcp_mode_close_keep">Pidä auki</string>
+    <string name="adb_tcp_stop_after_boot">Pysäytä Porter, kun se on käynnistynyt laitteen käynnistyessä</string>
+    <string name="adb_tcp_stop_after_boot_summary">ADB vaihtaa TCP-tilaan laitteen käynnistyessä, ja sitten Porter pysähtyy. Automaatiosovellukset voivat sen jälkeen käynnistää Porterin ilman Wi-Fi-yhteyttä seuraavaan uudelleenkäynnistykseen asti.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">Vaatii asetuksen \"Käynnistä laitteen käynnistyessä\".</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">Vaatii asetuksen \"ADB TCP:n kautta\".</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Sitten Porter pysähtyi, kuten kohdassa \"ADB TCP:n kautta\" on asetettu.</string>
     <string name="settings_adb_tcp_mode_close_confirm">Sulje nyt</string>
     <string name="settings_adb_tcp_mode_closed">Portti %1$d suljettu</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Portti %1$d suljettu, pysäytettiin myös: %2$s</string>

@@ -207,6 +207,11 @@
     <string name="settings_adb_tcp_mode_close_title">Bezárja most a(z) %1$d portot?</string>
     <string name="settings_adb_tcp_mode_close_message">Ez újraindítja az ADB-t, ami leállítja a Portert és minden mást, amit ADB-n keresztül indítottak. A Porter újbóli indításához ezután vezeték nélküli hibakeresés szükséges.</string>
     <string name="settings_adb_tcp_mode_close_keep">Nyitva hagyás</string>
+    <string name="adb_tcp_stop_after_boot">A Porter leállítása rendszerindításkori indítás után</string>
+    <string name="adb_tcp_stop_after_boot_summary">Rendszerindításkor az ADB TCP-re vált, majd a Porter leáll. Az automatizálással a Portert indító alkalmazások ezután Wi-Fi nélkül is elindíthatják a következő újraindításig.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">Az „Indítás rendszerindításkor” beállítás szükséges.</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">Az „ADB TCP-n keresztül” beállítás szükséges.</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Ezután a Porter leállt, az „ADB TCP-n keresztül” beállításainak megfelelően.</string>
     <string name="settings_adb_tcp_mode_close_confirm">Bezárás most</string>
     <string name="settings_adb_tcp_mode_closed">A(z) %1$d port bezárva</string>
     <string name="settings_adb_tcp_mode_closed_stopped">A(z) %1$d port bezárva, leállt továbbá: %2$s</string>

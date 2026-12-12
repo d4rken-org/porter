@@ -207,6 +207,11 @@
     <string name="settings_adb_tcp_mode_close_title">Isara ngayon ang port %1$d?</string>
     <string name="settings_adb_tcp_mode_close_message">Nire-restart nito ang ADB, kaya humihinto ang Porter at anumang iba pang sinimulan sa pamamagitan ng ADB. Kakailanganin pagkatapos ang wireless na pag-debug para muling simulan ang Porter.</string>
     <string name="settings_adb_tcp_mode_close_keep">Panatilihing bukas</string>
+    <string name="adb_tcp_stop_after_boot">Ihinto ang Porter pagkatapos ng pagsisimula sa boot</string>
+    <string name="adb_tcp_stop_after_boot_summary">Lumilipat ang ADB sa TCP sa boot, saka humihinto ang Porter. Pagkatapos, masisimulan ito nang walang Wi-Fi ng mga app na nagsisimula sa Porter gamit ang automation hanggang sa susunod na restart.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">Kailangan ang “Magsimula sa boot”.</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">Kailangan ang “ADB sa TCP”.</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Pagkatapos ay huminto ang Porter, ayon sa itinakda sa ilalim ng “ADB sa TCP”.</string>
     <string name="settings_adb_tcp_mode_close_confirm">Isara ngayon</string>
     <string name="settings_adb_tcp_mode_closed">Naisara ang port %1$d</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Naisara ang port %1$d, huminto rin: %2$s</string>

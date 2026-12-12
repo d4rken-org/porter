@@ -199,6 +199,11 @@
     <string name="settings_adb_tcp_mode_close_title">%1$d portu indi bağlansın?</string>
     <string name="settings_adb_tcp_mode_close_message">Bu, ADB-ni yenidən başladır və Porter-i, eləcə də ADB üzərindən başladılmış bütün digər prosesləri dayandırır. Bundan sonra Porter-i yenidən başlatmaq üçün simsiz sazlama lazım olacaq.</string>
     <string name="settings_adb_tcp_mode_close_keep">Açıq saxla</string>
+    <string name="adb_tcp_stop_after_boot">Açılışda başladıqdan sonra Porter-i dayandır</string>
+    <string name="adb_tcp_stop_after_boot_summary">Açılışda ADB TCP-yə keçir, sonra Porter dayanır. Avtomatlaşdırma proqramları bundan sonra Porter-i növbəti yenidən başlatmaya qədər Wi-Fi olmadan başlada bilər.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">\"Açılışda başla\" tələb olunur.</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">\"TCP üzərindən ADB\" tələb olunur.</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Sonra Porter \"TCP üzərindən ADB\" bölməsindəki ayara uyğun olaraq dayandı.</string>
     <string name="settings_adb_tcp_mode_close_confirm">İndi bağla</string>
     <string name="settings_adb_tcp_mode_closed">%1$d portu bağlandı</string>
     <string name="settings_adb_tcp_mode_closed_stopped">%1$d portu bağlandı, həmçinin dayandırıldı: %2$s</string>

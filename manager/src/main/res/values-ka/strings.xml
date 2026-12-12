@@ -203,6 +203,11 @@
     <string name="settings_adb_tcp_mode_close_title">დავხუროთ პორტი %1$d ახლავე?</string>
     <string name="settings_adb_tcp_mode_close_message">ეს ADB-ს გადატვირთავს, რაც აჩერებს Porter-ს და ADB-ით გაშვებულ ყველაფერ სხვას. Porter-ის ხელახლა გასაშვებად შემდეგ უსადენო გამართვა დაგჭირდებათ.</string>
     <string name="settings_adb_tcp_mode_close_keep">ღიად დატოვება</string>
+    <string name="adb_tcp_stop_after_boot">Porter-ის შეჩერება ჩატვირთვისას დაწყების შემდეგ</string>
+    <string name="adb_tcp_stop_after_boot_summary">ჩატვირთვისას ADB TCP-ზე გადადის, შემდეგ კი Porter ჩერდება. ამის შემდეგ აპლიკაციებს, რომლებიც Porter-ს ავტომატიზაციით უშვებენ, შეუძლიათ მისი გაშვება Wi-Fi-ის გარეშე შემდეგ გადატვირთვამდე.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">საჭიროა „ჩატვირთვისას დაწყება“.</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">საჭიროა „ADB TCP-ით“.</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s შემდეგ Porter შეჩერდა „ADB TCP-ით“ განყოფილების პარამეტრის მიხედვით.</string>
     <string name="settings_adb_tcp_mode_close_confirm">ახლავე დახურვა</string>
     <string name="settings_adb_tcp_mode_closed">პორტი %1$d დაიხურა</string>
     <string name="settings_adb_tcp_mode_closed_stopped">პორტი %1$d დაიხურა, ასევე შეჩერდა: %2$s</string>

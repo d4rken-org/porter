@@ -168,6 +168,11 @@
     <string name="settings_adb_tcp_mode_close_title">立即關閉連接埠 %1$d？</string>
     <string name="settings_adb_tcp_mode_close_message">這會重新啟動 ADB，進而停止 Porter 以及其他所有透過 ADB 啟動的項目。之後再次啟動 Porter 需要使用無線偵錯。</string>
     <string name="settings_adb_tcp_mode_close_keep">保持開啟</string>
+    <string name="adb_tcp_stop_after_boot">開機時啟動後停止 Porter</string>
+    <string name="adb_tcp_stop_after_boot_summary">開機時 ADB 會切換到 TCP 模式，接著 Porter 會停止。之後，透過自動化啟動 Porter 的應用程式不需 Wi-Fi 即可啟動它，直到下次重新啟動。</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">需要開啟「開機時啟動」。</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">需要開啟「ADB TCP 模式」。</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s接著 Porter 已依「ADB TCP 模式」中的設定停止。</string>
     <string name="settings_adb_tcp_mode_close_confirm">立即關閉</string>
     <string name="settings_adb_tcp_mode_closed">連接埠 %1$d 已關閉</string>
     <string name="settings_adb_tcp_mode_closed_stopped">連接埠 %1$d 已關閉，同時已停止：%2$s</string>

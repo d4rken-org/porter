@@ -183,6 +183,11 @@
     <string name="settings_adb_tcp_mode_close_title">Fermer le port %1$d maintenant ?</string>
     <string name="settings_adb_tcp_mode_close_message">Cela redémarre ADB, ce qui arrête Porter et tout ce qui a été lancé d\'autre via ADB. Relancer Porter nécessitera ensuite le débogage sans fil.</string>
     <string name="settings_adb_tcp_mode_close_keep">Laisser ouvert</string>
+    <string name="adb_tcp_stop_after_boot">Arrêter Porter après un lancement au démarrage</string>
+    <string name="adb_tcp_stop_after_boot_summary">ADB passe en TCP au démarrage, puis Porter s\'arrête. Les applications qui lancent Porter par automatisation peuvent ensuite le lancer sans Wi-Fi jusqu\'au prochain redémarrage.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">Nécessite « Lancer au démarrage ».</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">Nécessite « ADB via TCP ».</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Porter s\'est ensuite arrêté, comme configuré dans « ADB via TCP ».</string>
     <string name="settings_adb_tcp_mode_close_confirm">Fermer maintenant</string>
     <string name="settings_adb_tcp_mode_closed">Port %1$d fermé</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Port %1$d fermé, également arrêté : %2$s</string>

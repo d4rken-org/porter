@@ -189,6 +189,11 @@
     <string name="settings_adb_tcp_mode_close_title">إغلاق المنفذ %1$d الآن؟</string>
     <string name="settings_adb_tcp_mode_close_message">يؤدي هذا إلى إعادة تشغيل ADB، ما يوقف Porter وأي شيء آخر تم تشغيله عبر ADB. بعد ذلك، يحتاج تشغيل Porter مجددًا إلى تصحيح الأخطاء اللاسلكي.</string>
     <string name="settings_adb_tcp_mode_close_keep">إبقاؤه مفتوحًا</string>
+    <string name="adb_tcp_stop_after_boot">إيقاف Porter بعد تشغيله عند الإقلاع</string>
+    <string name="adb_tcp_stop_after_boot_summary">يتحول ADB إلى TCP عند الإقلاع، ثم يتوقف Porter. بعد ذلك يمكن لتطبيقات الأتمتة تشغيل Porter دون Wi-Fi حتى إعادة التشغيل التالية.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">يتطلب \"البدء عند تشغيل الجهاز\".</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">يتطلب \"ADB عبر TCP\".</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s ثم توقف Porter، وفق الإعداد في \"ADB عبر TCP\".</string>
     <string name="settings_adb_tcp_mode_close_confirm">إغلاق الآن</string>
     <string name="settings_adb_tcp_mode_closed">تم إغلاق المنفذ %1$d</string>
     <string name="settings_adb_tcp_mode_closed_stopped">تم إغلاق المنفذ %1$d، وتم إيقاف أيضًا: %2$s</string>

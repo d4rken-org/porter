@@ -196,6 +196,11 @@
     <string name="settings_adb_tcp_mode_close_title">Փակե՞լ %1$d պորտը հիմա</string>
     <string name="settings_adb_tcp_mode_close_message">Սա վերագործարկում է ADB-ն, ինչը կանգնեցնում է Porter-ը և ADB-ով գործարկված ցանկացած այլ բան։ Porter-ը նորից գործարկելու համար այնուհետև անհրաժեշտ կլինի անլար վրիպազերծում։</string>
     <string name="settings_adb_tcp_mode_close_keep">Թողնել բաց</string>
+    <string name="adb_tcp_stop_after_boot">Կանգնեցնել Porter-ը սարքը միացնելիս գործարկումից հետո</string>
+    <string name="adb_tcp_stop_after_boot_summary">Սարքը միացնելիս ADB-ն անցնում է TCP-ի, ապա Porter-ը կանգ է առնում։ Այնուհետև ավտոմատացման միջոցով Porter-ը գործարկող հավելվածները կարող են այն գործարկել առանց Wi-Fi-ի մինչև հաջորդ վերագործարկումը։</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">Պահանջում է «Գործարկել սարքը միացնելիս»։</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">Պահանջում է «ADB TCP-ով»։</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Այնուհետև Porter-ը կանգ առավ, ինչպես կարգավորված է «ADB TCP-ով» բաժնում։</string>
     <string name="settings_adb_tcp_mode_close_confirm">Փակել հիմա</string>
     <string name="settings_adb_tcp_mode_closed">%1$d պորտը փակված է</string>
     <string name="settings_adb_tcp_mode_closed_stopped">%1$d պորտը փակված է, կանգնեցվել է նաև՝ %2$s</string>

@@ -45,11 +45,14 @@ class AdbTcpModeActivity : StartupToggleActivity() {
                 adbTcpMode = PorterSettings.preferences.getBoolean(PorterSettings.Keys.KEY_ADB_TCP_MODE, false),
                 port = port,
                 closing = closing,
+                startOnBoot = remember(revision, resumed) { PorterSettings.isStartOnBoot(this) },
+                stopAfterBootStart = PorterSettings.stopAfterBootStart,
             ),
             AdbTcpModeActions(
                 onBack = { finish() },
                 onAdbTcpModeChange = ::setAdbTcpMode,
                 onClose = ::offerAdbTcpClose,
+                onStopAfterBootStartChange = PorterSettings::setStopAfterBootStart,
             ),
         )
         ToggleDialogs(dialog)

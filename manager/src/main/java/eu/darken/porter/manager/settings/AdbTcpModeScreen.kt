@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.twotone.StopCircle
 import androidx.compose.material.icons.twotone.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +23,7 @@ import eu.darken.porter.manager.PorterSettings
 import eu.darken.porter.manager.R
 import eu.darken.porter.manager.ui.PorterScaffold
 import eu.darken.porter.manager.ui.SettingsCategory
+import eu.darken.porter.manager.ui.SettingsDetailSwitch
 import eu.darken.porter.manager.ui.SettingsMainSwitch
 
 internal data class AdbTcpModeUiState(
@@ -29,12 +31,15 @@ internal data class AdbTcpModeUiState(
     /** The port Android reports ADB on, `<= 0` when it is not on TCP. */
     val port: Int,
     val closing: Boolean,
+    val startOnBoot: Boolean = false,
+    val stopAfterBootStart: Boolean = false,
 )
 
 internal data class AdbTcpModeActions(
     val onBack: () -> Unit,
     val onAdbTcpModeChange: (Boolean) -> Unit,
     val onClose: () -> Unit,
+    val onStopAfterBootStartChange: (Boolean) -> Unit = {},
 )
 
 @Composable
@@ -51,12 +56,26 @@ internal fun AdbTcpModeContent(state: AdbTcpModeUiState, actions: AdbTcpModeActi
                 }
             }
             TcpStatus(state, actions.onClose)
+            BootStartSection(state, actions.onStopAfterBootStartChange)
             SettingsCategory(stringResource(R.string.settings_how_it_works))
             PageText(stringResource(R.string.adb_tcp_how_switch, PorterSettings.ADB_TCP_MODE_PORT), muted = true)
             PageText(stringResource(R.string.adb_tcp_how_approval), muted = true)
             PageText(stringResource(R.string.adb_tcp_how_restart), muted = true)
         }
     }
+}
+
+/** Only a start after boot with ADB on TCP has a switch to TCP to stop after. */
+@Composable
+private fun BootStartSection(state: AdbTcpModeUiState, onStopAfterBootStartChange: (Boolean) -> Unit) {
+    SettingsCategory(stringResource(R.string.settings_start_on_boot))
+    val needs = listOfNotNull(
+        if (state.startOnBoot) null else stringResource(R.string.adb_tcp_stop_after_boot_needs_boot),
+        if (state.adbTcpMode) null else stringResource(R.string.adb_tcp_stop_after_boot_needs_tcp),
+    )
+    SettingsDetailSwitch(stringResource(R.string.adb_tcp_stop_after_boot), Icons.TwoTone.StopCircle, state.stopAfterBootStart,
+        stringResource(R.string.adb_tcp_stop_after_boot_summary), onStopAfterBootStartChange,
+        enabled = needs.isEmpty(), note = needs.joinToString("\n").ifEmpty { null })
 }
 
 @Composable

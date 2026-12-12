@@ -205,6 +205,11 @@
     <string name="settings_adb_tcp_mode_close_title">Chiudere ora la porta %1$d?</string>
     <string name="settings_adb_tcp_mode_close_message">Questo riavvia ADB, arrestando Porter e qualsiasi altra cosa avviata tramite ADB. Per avviare di nuovo Porter servirà poi il debug wireless.</string>
     <string name="settings_adb_tcp_mode_close_keep">Lascia aperta</string>
+    <string name="adb_tcp_stop_after_boot">Arresta Porter dopo un avvio all\'accensione</string>
+    <string name="adb_tcp_stop_after_boot_summary">All\'accensione ADB passa a TCP, quindi Porter si arresta. Le app che avviano Porter tramite automazione potranno poi avviarlo senza Wi-Fi fino al prossimo riavvio.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">Richiede “Avvia all\'avvio”.</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">Richiede “ADB su TCP”.</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Poi Porter si è arrestato, come impostato in “ADB su TCP”.</string>
     <string name="settings_adb_tcp_mode_close_confirm">Chiudi ora</string>
     <string name="settings_adb_tcp_mode_closed">Porta %1$d chiusa</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Porta %1$d chiusa, arrestato anche: %2$s</string>

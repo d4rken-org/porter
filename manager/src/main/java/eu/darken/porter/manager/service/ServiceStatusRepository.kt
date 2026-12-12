@@ -126,9 +126,11 @@ internal class ServiceStatusRepository private constructor(private val appContex
 
         // Deliberately not an instance method: get() would build the process-wide singleton and
         // start its eager status polling against the server this call is about to kill.
-        fun stop() {
+        /** Stops [server], or whichever server is held. */
+        fun stop(server: IBinder? = null) {
             PorterStateMachine.instance.set(PorterStateMachine.State.STOPPING)
-            runCatching { ServerBinder.manager().exit() }.onFailure { PorterStateMachine.instance.update() }
+            runCatching { (if (server == null) ServerBinder.manager() else ServerBinder.managerOf(server)).exit() }
+                .onFailure { PorterStateMachine.instance.update() }
         }
     }
 }

@@ -198,6 +198,11 @@
     <string name="settings_adb_tcp_mode_close_title">Đóng cổng %1$d ngay?</string>
     <string name="settings_adb_tcp_mode_close_message">Thao tác này khởi động lại ADB, làm dừng Porter và mọi thứ khác đã được khởi động qua ADB. Sau đó, để khởi động lại Porter cần dùng gỡ lỗi không dây.</string>
     <string name="settings_adb_tcp_mode_close_keep">Giữ mở</string>
+    <string name="adb_tcp_stop_after_boot">Dừng Porter sau lần bắt đầu khi khởi động</string>
+    <string name="adb_tcp_stop_after_boot_summary">ADB chuyển sang TCP khi khởi động, sau đó Porter dừng. Các ứng dụng khởi động Porter qua tự động hóa sau đó có thể khởi động Porter mà không cần Wi-Fi cho đến lần khởi động lại tiếp theo.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">Cần bật “Bắt đầu khi khởi động”.</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">Cần bật “ADB qua TCP”.</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Sau đó Porter đã dừng, theo cài đặt trong “ADB qua TCP”.</string>
     <string name="settings_adb_tcp_mode_close_confirm">Đóng ngay</string>
     <string name="settings_adb_tcp_mode_closed">Đã đóng cổng %1$d</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Đã đóng cổng %1$d, cũng đã dừng: %2$s</string>

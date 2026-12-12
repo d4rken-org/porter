@@ -181,6 +181,11 @@
     <string name="settings_adb_tcp_mode_close_title">Port %1$d jetzt schließen?</string>
     <string name="settings_adb_tcp_mode_close_message">Dadurch wird ADB neu gestartet, was Porter und alles andere beendet, was über ADB gestartet wurde. Um Porter danach wieder zu starten, ist Debugging über WLAN nötig.</string>
     <string name="settings_adb_tcp_mode_close_keep">Offen lassen</string>
+    <string name="adb_tcp_stop_after_boot">Porter nach dem Start beim Hochfahren beenden</string>
+    <string name="adb_tcp_stop_after_boot_summary">ADB wird beim Hochfahren auf TCP umgestellt, danach beendet sich Porter. Automatisierungs-Apps können Porter dann bis zum nächsten Neustart ohne WLAN starten.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">Erfordert \"Beim Systemstart starten\".</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">Erfordert \"ADB über TCP\".</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Danach hat sich Porter beendet, wie unter \"ADB über TCP\" eingestellt.</string>
     <string name="settings_adb_tcp_mode_close_confirm">Jetzt schließen</string>
     <string name="settings_adb_tcp_mode_closed">Port %1$d geschlossen</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Port %1$d geschlossen, ebenfalls beendet: %2$s</string>

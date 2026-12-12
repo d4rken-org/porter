@@ -28,9 +28,9 @@ private const val TAG = "AdbStarter"
 object AdbStarter {
     /**
      * [requireTls] is for a [port] found through wireless debugging's TLS service rather than `adb tcpip`.
-     * [onLaunch] runs right before the starter command is sent.
+     * [onLaunch] runs right before the starter command is sent, with whether it goes over ADB on TCP.
      */
-    suspend fun startAdb(context: Context, port: Int, requireTls: Boolean, log: ((String) -> Unit)? = null, onLaunch: () -> Unit = {}) {
+    suspend fun startAdb(context: Context, port: Int, requireTls: Boolean, log: ((String) -> Unit)? = null, onLaunch: (overTcp: Boolean) -> Unit = {}) {
         PorterStateMachine.instance.set(PorterStateMachine.State.STARTING)
         log?.invoke("Starting with wireless adb...\n")
 
@@ -116,15 +116,15 @@ internal suspend fun <C : Closeable> runStarterOverAdb(
     notifyStopped: (names: List<String>) -> Unit = { showAdbTcpModeStoppedNotification(context, it) },
     notifyShizukuSkip: () -> Unit = { showAdbTcpModeShizukuSkipNotification(context) },
     clearShizukuSkip: () -> Unit = { cancelAdbTcpModeShizukuSkipNotification(context) },
-    onLaunch: () -> Unit = {},
+    onLaunch: (overTcp: Boolean) -> Unit = {},
 ) {
     suspend fun connectLogged(p: Int, tls: Boolean): C {
         log?.invoke("Connecting on port $p...")
         return connect(p, tls).also { log?.invoke("Successfully connected on port $p...\n") }
     }
 
-    fun runStarter(client: C) = client.use {
-        onLaunch()
+    fun runStarter(client: C, overTcp: Boolean = false) = client.use {
+        onLaunch(overTcp)
         command(it, starterCommand) { bytes -> log?.invoke(String(bytes)) }
     }
 
@@ -134,7 +134,7 @@ internal suspend fun <C : Closeable> runStarterOverAdb(
     }
 
     if (!requireTls || !PorterSettings.adbTcpMode) {
-        runStarter(connectLogged(port, requireTls))
+        runStarter(connectLogged(port, requireTls), overTcp = !requireTls)
         return
     }
 
@@ -200,7 +200,7 @@ internal suspend fun <C : Closeable> runStarterOverAdb(
         runStarter(client)
         return
     }
-    runStarter(tcpClient)
+    runStarter(tcpClient, overTcp = true)
 }
 
 /** Returns whether `tcpip:` went out; adbd restarts on it, so its reply may break off. */

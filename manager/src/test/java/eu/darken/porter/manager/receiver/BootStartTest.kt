@@ -119,6 +119,18 @@ class BootStartTest {
         assertNull(startNotification())
     }
 
+    /** As a server stopped after the boot start before its delivery was handled, with a start queued for after it. */
+    @Test fun aServerAlreadyGoneEndsNothingWaiting() = runTest {
+        queued(WorkInfo.State.ENQUEUED)
+        val gone = object : Binder() {
+            override fun isBinderAlive() = false
+        }
+
+        BootStart.follow(application, flowOf(gone))
+
+        assertEquals(0, workCancels)
+    }
+
     /** The running attempt's own start delivers a server too. */
     @Test fun aRunningStartIsLeftToFinish() = runTest {
         queued(WorkInfo.State.RUNNING)

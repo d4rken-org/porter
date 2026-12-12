@@ -167,6 +167,11 @@
     <string name="settings_adb_tcp_mode_close_title">포트 %1$d을(를) 지금 닫을까요?</string>
     <string name="settings_adb_tcp_mode_close_message">ADB가 다시 시작되어 Porter와 ADB를 통해 시작된 다른 모든 항목이 중지됩니다. 이후 Porter를 다시 시작하려면 무선 디버깅이 필요합니다.</string>
     <string name="settings_adb_tcp_mode_close_keep">열어 두기</string>
+    <string name="adb_tcp_stop_after_boot">부팅 시 시작 후 Porter 중지</string>
+    <string name="adb_tcp_stop_after_boot_summary">부팅 시 ADB가 TCP로 전환된 후 Porter가 중지됩니다. 그러면 자동화로 Porter를 시작하는 앱이 다음에 다시 시작할 때까지 Wi-Fi 없이 Porter를 시작할 수 있습니다.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">“부팅 시 시작”이 필요합니다.</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">“TCP를 통한 ADB”가 필요합니다.</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s 이후 “TCP를 통한 ADB” 설정에 따라 Porter가 중지되었습니다.</string>
     <string name="settings_adb_tcp_mode_close_confirm">지금 닫기</string>
     <string name="settings_adb_tcp_mode_closed">포트 %1$d 닫힘</string>
     <string name="settings_adb_tcp_mode_closed_stopped">포트 %1$d 닫힘, 함께 중지됨: %2$s</string>

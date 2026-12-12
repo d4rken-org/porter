@@ -12,6 +12,7 @@ class ManualStopReceiver : AuthenticatedReceiver() {
     override fun onAuthenticated(context: Context, intent: Intent) {
         val applicationId = BuildConfig.APPLICATION_ID
         if (intent.action != "${applicationId}.STOP") return
+        StopAfterBootStart.automationStop()
         if (!PorterStateMachine.instance.isRunning()) return
 
         ServiceStatusRepository.stop()

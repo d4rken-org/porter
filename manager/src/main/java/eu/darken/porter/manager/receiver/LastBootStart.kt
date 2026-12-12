@@ -1,10 +1,12 @@
 package eu.darken.porter.manager.receiver
 
 import android.content.Context
+import android.os.IBinder
 import android.os.SystemClock
 import androidx.annotation.VisibleForTesting
 import java.util.concurrent.atomic.AtomicReference
 import eu.darken.porter.manager.PorterSettings
+import eu.darken.porter.manager.ServerBinder
 import eu.darken.porter.manager.PorterSettings.Keys
 
 /**
@@ -19,6 +21,9 @@ object LastBootStart {
 
         /** The server arrived while a launch was marked: see [launched]. */
         STARTED("started"),
+
+        /** [STARTED], then stopped by [StopAfterBootStart]. */
+        STARTED_THEN_STOPPED("started_then_stopped"),
         STARTED_ELSEWHERE("started_elsewhere"),
         ROOT_UNAVAILABLE("root_unavailable"),
 
@@ -54,6 +59,10 @@ object LastBootStart {
 
     private val launch = AtomicReference<Any?>(null)
 
+    /** The mark of the launch whose server ended this boot's start as [Outcome.STARTED], and that server. */
+    private var endedBy: Any? = null
+    private var endedByServer: IBinder? = null
+
     /** How long a start from the app that ended this one has to bring its server. */
     private const val TAKEOVER_WINDOW = 5 * 60_000L
 
@@ -73,11 +82,77 @@ object LastBootStart {
     /** For a start the app ended, whether or not it had sent its command. */
     fun abandonLaunch() = launch.set(null)
 
-    /** Ends this boot's start for a server that just arrived. */
-    fun serverArrived(context: Context): Record? = resolve(context, if (launching) Outcome.STARTED else Outcome.STARTED_ELSEWHERE)
+    /** Ends this boot's start for [server], which just arrived. */
+    @Synchronized
+    fun serverArrived(context: Context, server: IBinder? = ServerBinder.binder.value): Record? {
+        val mark = launch.get()
+        return resolve(context, if (mark != null) Outcome.STARTED else Outcome.STARTED_ELSEWHERE)
+            ?.also {
+                if (it.outcome == Outcome.STARTED) {
+                    endedBy = mark
+                    endedByServer = server
+                }
+            }
+    }
+
+    /**
+     * Whether the server of the launch [mark] stands for ended this boot's start as
+     * [Outcome.STARTED]. For a launch whose server runs: it reports the arrival itself, in case it
+     * comes before the server's delivery does.
+     */
+    @Synchronized
+    fun startedBy(context: Context, mark: Any?): Boolean {
+        serverArrived(context)
+        return mark != null && endedBy === mark
+    }
+
+    /** The server delivered when this boot's start ended as [Outcome.STARTED] in this process. */
+    val startedServer: IBinder? @Synchronized get() = endedByServer
+
+    /**
+     * Notes that an automation start asked for the server during this boot, before or after this
+     * boot's start began. counterpart: StopAfterBootStart
+     */
+    fun startRequested(context: Context) = startRequested(BootStart.bootCount(context), SystemClock.elapsedRealtime())
 
     @VisibleForTesting
-    internal fun resetLaunchForTest() = launch.set(null)
+    @Synchronized
+    internal fun startRequested(boot: Int?, elapsed: Long) {
+        val editor = PorterSettings.bootPreferences.edit().putLong(Keys.KEY_START_REQUESTED_ELAPSED, elapsed)
+        if (boot != null) editor.putInt(Keys.KEY_START_REQUESTED_BOOT, boot) else editor.remove(Keys.KEY_START_REQUESTED_BOOT)
+        editor.commit()
+    }
+
+    /** Whether [startRequested] was called during this boot. */
+    fun requested(context: Context): Boolean = requested(BootStart.bootCount(context), SystemClock.elapsedRealtime())
+
+    @VisibleForTesting
+    @Synchronized
+    internal fun requested(boot: Int?, elapsed: Long): Boolean {
+        val prefs = PorterSettings.bootPreferences
+        if (!prefs.contains(Keys.KEY_START_REQUESTED_ELAPSED)) return false
+        val requestBoot = if (prefs.contains(Keys.KEY_START_REQUESTED_BOOT)) prefs.getInt(Keys.KEY_START_REQUESTED_BOOT, 0) else null
+        return sameBoot(requestBoot, prefs.getLong(Keys.KEY_START_REQUESTED_ELAPSED, 0), boot, elapsed)
+    }
+
+    /** Turns this boot's [Outcome.STARTED] into [Outcome.STARTED_THEN_STOPPED], keeping when it started. */
+    fun stoppedAfterStart(context: Context) = stoppedAfterStart(BootStart.bootCount(context), SystemClock.elapsedRealtime())
+
+    @VisibleForTesting
+    @Synchronized
+    internal fun stoppedAfterStart(boot: Int?, elapsed: Long) {
+        val current = read() ?: return
+        if (current.outcome != Outcome.STARTED || !sameBoot(current, boot, elapsed)) return
+        write(current.copy(outcome = Outcome.STARTED_THEN_STOPPED))
+    }
+
+    @VisibleForTesting
+    @Synchronized
+    internal fun resetLaunchForTest() {
+        launch.set(null)
+        endedBy = null
+        endedByServer = null
+    }
 
     /** Records that a start after boot begins now, replacing whatever an earlier boot left. */
     fun begin(context: Context) = begin(BootStart.bootCount(context), SystemClock.elapsedRealtime(), System.currentTimeMillis())
@@ -86,6 +161,8 @@ object LastBootStart {
     @Synchronized
     internal fun begin(boot: Int?, elapsed: Long, now: Long) {
         launch.set(null)
+        endedBy = null
+        endedByServer = null
         write(Record(Outcome.TRYING, now, elapsed, boot))
     }
 
@@ -122,8 +199,10 @@ object LastBootStart {
      * Without a boot count on both sides, a clock that has not gone back since the record is
      * taken to be the same boot; a reboot that reaches the same uptime again goes unnoticed.
      */
-    private fun sameBoot(record: Record, boot: Int?, elapsed: Long) =
-        if (record.boot != null && boot != null) record.boot == boot else elapsed >= record.elapsed
+    private fun sameBoot(record: Record, boot: Int?, elapsed: Long) = sameBoot(record.boot, record.elapsed, boot, elapsed)
+
+    private fun sameBoot(thenBoot: Int?, thenElapsed: Long, boot: Int?, elapsed: Long) =
+        if (thenBoot != null && boot != null) thenBoot == boot else elapsed >= thenElapsed
 
     private fun read(): Record? {
         val prefs = PorterSettings.bootPreferences

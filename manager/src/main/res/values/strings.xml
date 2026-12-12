@@ -182,6 +182,11 @@
     <string name="settings_adb_tcp_mode_close_title">Close port %1$d now?</string>
     <string name="settings_adb_tcp_mode_close_message">This restarts ADB, which stops Porter and anything else started over ADB. Starting Porter again then needs wireless debugging.</string>
     <string name="settings_adb_tcp_mode_close_keep">Keep open</string>
+    <string name="adb_tcp_stop_after_boot">Stop Porter after a boot start</string>
+    <string name="adb_tcp_stop_after_boot_summary">ADB switches to TCP at boot, then Porter stops. Apps that start Porter through automation can then start it without Wi-Fi until the next restart.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">Needs Start on boot.</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">Needs ADB over TCP.</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Then Porter stopped, as set under ADB over TCP.</string>
     <string name="settings_adb_tcp_mode_close_confirm">Close now</string>
     <string name="settings_adb_tcp_mode_closed">Port %1$d closed</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Port %1$d closed, also stopped: %2$s</string>

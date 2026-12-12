@@ -203,6 +203,11 @@
     <string name="settings_adb_tcp_mode_close_title">Poort %1$d nu sluiten?</string>
     <string name="settings_adb_tcp_mode_close_message">Dit herstart ADB, waardoor Porter en al het andere dat via ADB is gestart, stoppen. Om Porter daarna weer te starten, is draadloze foutopsporing nodig.</string>
     <string name="settings_adb_tcp_mode_close_keep">Open laten</string>
+    <string name="adb_tcp_stop_after_boot">Porter stoppen na de start bij het opstarten</string>
+    <string name="adb_tcp_stop_after_boot_summary">ADB schakelt bij het opstarten over naar TCP, daarna stopt Porter. Apps die Porter via automatisering starten, kunnen het dan zonder Wi-Fi starten tot de volgende herstart.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">Vereist “Starten bij het opstarten”.</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">Vereist “ADB via TCP”.</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Daarna is Porter gestopt, zoals ingesteld onder “ADB via TCP”.</string>
     <string name="settings_adb_tcp_mode_close_confirm">Nu sluiten</string>
     <string name="settings_adb_tcp_mode_closed">Poort %1$d gesloten</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Poort %1$d gesloten, ook gestopt: %2$s</string>

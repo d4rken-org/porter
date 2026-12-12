@@ -185,6 +185,11 @@
     <string name="settings_adb_tcp_mode_close_title">Закрыть порт %1$d сейчас?</string>
     <string name="settings_adb_tcp_mode_close_message">Это перезапустит ADB, что остановит Porter и всё остальное, запущенное через ADB. Чтобы затем снова запустить Porter, понадобится отладка по Wi-Fi.</string>
     <string name="settings_adb_tcp_mode_close_keep">Оставить открытым</string>
+    <string name="adb_tcp_stop_after_boot">Останавливать Porter после запуска при загрузке</string>
+    <string name="adb_tcp_stop_after_boot_summary">При загрузке ADB переключается на TCP, после чего Porter останавливается. Затем приложения, которые запускают Porter через автоматизацию, смогут запустить его без Wi-Fi до следующей перезагрузки.</string>
+    <string name="adb_tcp_stop_after_boot_needs_boot">Требуется «Запуск при загрузке».</string>
+    <string name="adb_tcp_stop_after_boot_needs_tcp">Требуется «ADB по TCP».</string>
+    <string name="start_on_boot_last_stopped_as_set">%1$s Затем Porter остановился, как задано в разделе «ADB по TCP».</string>
     <string name="settings_adb_tcp_mode_close_confirm">Закрыть сейчас</string>
     <string name="settings_adb_tcp_mode_closed">Порт %1$d закрыт</string>
     <string name="settings_adb_tcp_mode_closed_stopped">Порт %1$d закрыт, также остановлено: %2$s</string>
