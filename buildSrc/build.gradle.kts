@@ -15,4 +15,6 @@ dependencies {
     // the settings block resolves.
     implementation("com.android.tools.build:gradle:8.11.1")
     implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.20")
+    implementation("com.android.tools.build:apksig:8.11.1")
+    testImplementation("junit:junit:4.13.2")
 }

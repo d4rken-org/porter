@@ -1,17 +1,26 @@
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
+import eu.darken.porter.release.ReleaseSigning
 import java.util.Properties
 
 /*
  * Applied by the application modules that ship a signed APK. Fills the "sign" signing config from
  * CI environment variables, else from ~/.config/projects/eu.darken.porter/signing-foss.properties,
  * else from the debug key, and refuses a release build that would fall through to the debug key
- * unless it is declared development-only.
+ * unless it is declared development-only. With -Pporter.unsignedRelease=true, release builds are
+ * unsigned instead, for comparison with the signed downloads of the same release.
  */
 
 val signingFile = File(System.getProperty("user.home"), ".config/projects/eu.darken.porter/signing-foss.properties")
 val developmentSigning = providers.gradleProperty("porter.developmentSigning").orNull == "true"
 val signingEnv = listOf("STORE_PATH", "STORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD").associateWith { System.getenv(it) }
 val hasEnvSigning = signingEnv.values.all { !it.isNullOrEmpty() }
+val unsignedRelease = providers.gradleProperty(ReleaseSigning.UNSIGNED).orNull == "true"
+if (unsignedRelease && (developmentSigning || signingEnv.values.any { !it.isNullOrEmpty() })) {
+    throw GradleException("${ReleaseSigning.UNSIGNED} excludes porter.developmentSigning and the CI signing variables")
+}
+if (!unsignedRelease && providers.gradleProperty(ReleaseSigning.PUBLISHED_COMPAT).isPresent) {
+    throw GradleException("${ReleaseSigning.PUBLISHED_COMPAT} only applies to ${ReleaseSigning.UNSIGNED}=true builds")
+}
 if (signingEnv.values.any { !it.isNullOrEmpty() } && !hasEnvSigning) {
     throw GradleException("CI signing requires STORE_PATH, STORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD")
 }
@@ -19,6 +28,10 @@ if (signingEnv.values.any { !it.isNullOrEmpty() } && !hasEnvSigning) {
 plugins.withId("com.android.application") {
     // After the module's own android block, which is where the "sign" config is created.
     extensions.getByType<ApplicationAndroidComponentsExtension>().finalizeDsl { android ->
+        if (unsignedRelease) {
+            android.buildTypes.getByName("release").signingConfig = null
+            return@finalizeDsl
+        }
         val sign = android.signingConfigs.getByName("sign")
         if (hasEnvSigning) {
             sign.storeFile = file(signingEnv.getValue("STORE_PATH"))
@@ -46,7 +59,7 @@ plugins.withId("com.android.application") {
 
 val verifyReleaseSigning = tasks.register("verifyReleaseSigning") {
     doLast {
-        if (!hasEnvSigning && !signingFile.canRead() && !developmentSigning) {
+        if (!unsignedRelease && !hasEnvSigning && !signingFile.canRead() && !developmentSigning) {
             throw GradleException("Release signing requires CI signing variables or $signingFile. Local testing only: -Pporter.developmentSigning=true")
         }
     }
