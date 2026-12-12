@@ -153,6 +153,17 @@
     <string name="start_on_boot_how">裝置重新啟動後，Porter 會以上次的啟動方式自行啟動：透過無線偵錯或使用 root。</string>
     <string name="adb_tcp_page_title">ADB TCP 模式</string>
     <string name="adb_tcp_use">使用 ADB TCP 模式</string>
+    <string name="adb_tcp_port">連接埠</string>
+    <string name="adb_tcp_port_default">預設</string>
+    <string name="adb_tcp_port_default_summary">%1$d，ADB 通常使用的連接埠。</string>
+    <string name="adb_tcp_port_random">隨機</string>
+    <string name="adb_tcp_port_random_summary">較難被網路掃描工具發現。它們會先嘗試 %1$d。每次切換都會選擇新的連接埠。</string>
+    <string name="adb_tcp_port_custom">自訂</string>
+    <string name="adb_tcp_port_custom_summary">由您選擇的固定連接埠。</string>
+    <string name="adb_tcp_port_custom_hint">請輸入 %1$d 到 %2$d 之間的連接埠。</string>
+    <string name="adb_tcp_port_applies_next">變更將在 ADB 下次切換至 TCP 時生效。</string>
+    <string name="adb_tcp_how_switch_random">透過無線偵錯啟動後，ADB 會切換至隨機 TCP 連接埠。此連線未加密。</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">在裝置重新啟動之前，ADB 會在隨機連接埠上接受來自裝置所連上的任何網路的未加密連線。不明的電腦仍需要您核准。每次切換都會重新啟動 ADB，進而停止其他所有透過 ADB 啟動的項目。請僅在您信任的網路上啟用此功能。</string>
     <string name="adb_tcp_status_off">ADB TCP 模式已關閉。</string>
     <string name="adb_tcp_status_pending">Porter 會在下次透過無線偵錯啟動時嘗試將 ADB 切換至 TCP。</string>
     <string name="adb_tcp_status_open">ADB 已設定為使用 TCP 連接埠 %1$d。</string>

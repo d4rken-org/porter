@@ -56,6 +56,10 @@ class RunStarterOverAdbTest {
     private var tcpipFailure: Exception? = null
     private var switches = true
     private var switchPending = false
+    private var requestedPort = -1
+    /** Ports the free-port check reports as taken; a real bind would depend on the test host. */
+    private val takenPorts = mutableSetOf<Int>()
+    private val portChecks = mutableListOf<Int>()
     private var tcpPort = -1
     private var discovered: Int? = DISCOVERED_PORT
     private var discoveryFailure: Exception? = null
@@ -77,18 +81,19 @@ class RunStarterOverAdbTest {
         assertFalse("command on a closed connection", client.closed)
         assertFalse("second command on one connection", client.used)
         client.used = true
-        when (cmd) {
-            ADB_GROUP_CHECK_COMMAND -> {
+        when {
+            cmd == ADB_GROUP_CHECK_COMMAND -> {
                 events += "check ${client.port}"
                 checkFailure?.let { throw it }
                 if (checkOutput.isNotEmpty()) out(checkOutput.toByteArray())
             }
-            "tcpip:5555" -> {
-                events += "tcpip:5555 ${client.port}"
+            cmd.startsWith("tcpip:") -> {
+                events += "$cmd ${client.port}"
+                requestedPort = cmd.removePrefix("tcpip:").toInt()
                 if (switches) switchPending = true
                 tcpipFailure?.let { throw it }
             }
-            STARTER -> {
+            cmd == STARTER -> {
                 events += "starter ${client.port}"
                 out("started".toByteArray())
             }
@@ -100,11 +105,14 @@ class RunStarterOverAdbTest {
         requireTls: Boolean = true,
         port: Int = TLS_PORT,
         log: ((String) -> Unit)? = { logs += it },
+        switchPort: (() -> Int)? = null,
     ) = runStarterOverAdb(
         application, port, requireTls, STARTER, log,
         connect = connect,
         command = command,
         readTcpPort = { tcpPort },
+        switchPort = switchPort ?: { adbTcpSwitchPort(PorterSettings.adbTcpPortChoice, PorterSettings.adbTcpCustomPort) },
+        portFree = { portChecks += it; it !in takenPorts },
         discoverTlsPort = { exclude ->
             events += "discover excluding $exclude"
             discoveryFailure?.let { throw it }
@@ -113,7 +121,7 @@ class RunStarterOverAdbTest {
         pause = { ms ->
             events += "pause $ms"
             pauses += ms
-            if (switchPending) tcpPort = PorterSettings.ADB_TCP_MODE_PORT
+            if (switchPending) tcpPort = requestedPort
         },
         notifyStopped = { names ->
             events += "notify $names"
@@ -273,6 +281,81 @@ class RunStarterOverAdbTest {
         )
         assertTrue(logs.toString(), "Switching ADB to TCP port 5555..." in logs)
         assertEquals(emptyList<List<String>>(), notified)
+    }
+
+    @Test fun aCustomPortIsWhatTheSwitchAsksFor() = runTest {
+        tcpMode()
+        PorterSettings.setAdbTcpPortChoice(AdbTcpPortChoice.CUSTOM)
+        PorterSettings.setAdbTcpCustomPort(40123)
+        start()
+        assertEquals(
+            checkOverTls + listOf("connect $TLS_PORT tls", "tcpip:40123 $TLS_PORT", "pause $TCP_SWITCH_POLL_MS", CLEAR_NOTICE,
+                "connect 40123 plain", "starter 40123"),
+            events,
+        )
+        assertTrue(logs.toString(), "Switching ADB to TCP port 40123..." in logs)
+    }
+
+    @Test fun aRandomPortComesFromTheRandomRange() = runTest {
+        tcpMode()
+        PorterSettings.setAdbTcpPortChoice(AdbTcpPortChoice.RANDOM)
+        start()
+        assertTrue("$requestedPort", requestedPort in ADB_TCP_RANDOM_PORT_RANGE)
+        assertEquals(listOf("connect $requestedPort plain", "starter $requestedPort"), events.takeLast(2))
+        assertTrue(logs.toString(), "Switching ADB to TCP port $requestedPort..." in logs)
+    }
+
+    @Test fun aTakenPortIsNotSwitchedTo() = runTest {
+        tcpMode()
+        PorterSettings.setAdbTcpPortChoice(AdbTcpPortChoice.CUSTOM)
+        PorterSettings.setAdbTcpCustomPort(40123)
+        takenPorts += 40123
+        start()
+        assertEquals(checkOverTls + startOverTls, events)
+        assertEquals("a fixed port is checked once", listOf(40123), portChecks.toList())
+        assertTrue(logs.toString(), "Not switching ADB to TCP: port 40123 unavailable" in logs)
+    }
+
+    @Test fun theDefaultPortIsSwitchedToEvenWhenSomethingListensThere() = runTest {
+        tcpMode()
+        takenPorts += 5555
+        start()
+        assertEquals(5555, requestedPort)
+        assertEquals(emptyList<Int>(), portChecks.toList())
+    }
+
+    @Test fun aTakenRandomPortIsDrawnAgain() = runTest {
+        tcpMode()
+        val draws = ArrayDeque(listOf(20001, 20002))
+        takenPorts += 20001
+        start(switchPort = { draws.removeFirst() })
+        assertEquals(listOf(20001, 20002), portChecks.toList())
+        assertEquals(20002, requestedPort)
+        assertEquals(listOf("connect 20002 plain", "starter 20002"), events.takeLast(2))
+    }
+
+    @Test fun aFreeFirstPortIsTheOnlyOneDrawn() = runTest {
+        tcpMode()
+        var draws = 0
+        start(switchPort = { draws++; 20001 })
+        assertEquals(1, draws)
+        assertEquals(20001, requestedPort)
+    }
+
+    @Test fun whenEveryDrawIsTakenTheStartStaysOnWirelessDebugging() = runTest {
+        tcpMode()
+        val draws = ArrayDeque(listOf(20001, 20002, 20003))
+        takenPorts += listOf(20001, 20002, 20003)
+        start(switchPort = { draws.removeFirst() })
+        assertEquals(checkOverTls + startOverTls, events)
+        assertTrue(logs.toString(), "Not switching ADB to TCP: port 20001, 20002, 20003 unavailable" in logs)
+    }
+
+    @Test fun aCustomChoiceWithoutAPortSwitchesToTheDefault() = runTest {
+        tcpMode()
+        PorterSettings.setAdbTcpPortChoice(AdbTcpPortChoice.CUSTOM)
+        start()
+        assertEquals(5555, requestedPort)
     }
 
     @Test fun aShizukuStartedWithRootDoesNotBlockTheSwitch() = runTest {

@@ -187,6 +187,17 @@
     <string name="start_on_boot_how">După repornirea dispozitivului, Porter se pornește singur la fel ca ultima dată: prin remedierea erorilor wireless sau cu root.</string>
     <string name="adb_tcp_page_title">ADB prin TCP</string>
     <string name="adb_tcp_use">Folosește ADB prin TCP</string>
+    <string name="adb_tcp_port">Port</string>
+    <string name="adb_tcp_port_default">Implicit</string>
+    <string name="adb_tcp_port_default_summary">%1$d, portul pe care ADB îl folosește în mod normal.</string>
+    <string name="adb_tcp_port_random">Aleatoriu</string>
+    <string name="adb_tcp_port_random_summary">Mai greu de găsit pentru scanerele de rețea. Acestea încearcă mai întâi %1$d. Fiecare comutare alege un port nou.</string>
+    <string name="adb_tcp_port_custom">Personalizat</string>
+    <string name="adb_tcp_port_custom_summary">Un port fix ales de tine.</string>
+    <string name="adb_tcp_port_custom_hint">Introdu un port de la %1$d la %2$d.</string>
+    <string name="adb_tcp_port_applies_next">Modificările se aplică data viitoare când ADB comută pe TCP.</string>
+    <string name="adb_tcp_how_switch_random">După o pornire prin remedierea erorilor wireless, ADB comută pe un port TCP aleatoriu. Conexiunea nu este criptată.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">Până la repornirea dispozitivului, ADB acceptă conexiuni pe un port aleatoriu din orice rețea la care se conectează dispozitivul, fără criptare. Computerele necunoscute au în continuare nevoie de aprobarea ta. Fiecare comutare repornește ADB, ceea ce oprește orice altceva pornit prin ADB. Activează această opțiune doar în rețele în care ai încredere.</string>
     <string name="adb_tcp_status_off">ADB prin TCP este dezactivat.</string>
     <string name="adb_tcp_status_pending">Porter va încerca să comute ADB pe TCP la următoarea pornire prin remedierea erorilor wireless.</string>
     <string name="adb_tcp_status_open">ADB este configurat să folosească portul TCP %1$d.</string>

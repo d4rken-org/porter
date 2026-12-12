@@ -187,6 +187,17 @@
     <string name="start_on_boot_how">Nadat die toestel herbegin, begin Porter homself op dieselfde manier as wat dit laas begin is: via draadlose ontfouting of met root.</string>
     <string name="adb_tcp_page_title">ADB oor TCP</string>
     <string name="adb_tcp_use">Gebruik ADB oor TCP</string>
+    <string name="adb_tcp_port">Poort</string>
+    <string name="adb_tcp_port_default">Standaard</string>
+    <string name="adb_tcp_port_default_summary">%1$d, die poort wat ADB gewoonlik gebruik.</string>
+    <string name="adb_tcp_port_random">Willekeurig</string>
+    <string name="adb_tcp_port_random_summary">Moeiliker vir netwerkskandeerders om te vind. Hulle probeer eers %1$d. Elke oorskakeling kies \'n nuwe poort.</string>
+    <string name="adb_tcp_port_custom">Pasgemaak</string>
+    <string name="adb_tcp_port_custom_summary">\'n Vaste poort wat jy kies.</string>
+    <string name="adb_tcp_port_custom_hint">Voer \'n poort van %1$d tot %2$d in.</string>
+    <string name="adb_tcp_port_applies_next">Veranderinge geld die volgende keer wanneer ADB na TCP oorskakel.</string>
+    <string name="adb_tcp_how_switch_random">Ná \'n begin via draadlose ontfouting skakel ADB oor na \'n willekeurige TCP-poort. Die verbinding is nie geënkripteer nie.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">Tot die toestel herbegin, aanvaar ADB verbindings op \'n willekeurige poort vanaf elke netwerk waarby die toestel aansluit, sonder enkripsie. Onbekende rekenaars moet steeds deur jou toegelaat word. Elke oorskakeling herbegin ADB, wat enigiets anders stop wat oor ADB begin is. Skakel dit net aan op netwerke wat jy vertrou.</string>
     <string name="adb_tcp_status_off">ADB oor TCP is af.</string>
     <string name="adb_tcp_status_pending">Porter sal by die volgende begin via draadlose ontfouting probeer om ADB na TCP oor te skakel.</string>
     <string name="adb_tcp_status_open">ADB is gekonfigureer om TCP-poort %1$d te gebruik.</string>

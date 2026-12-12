@@ -138,7 +138,8 @@ class ShizukuSkipNoticeRedTest {
                 }
             },
             readTcpPort = { tcpPort },
-            pause = { if (switchPending) tcpPort = PorterSettings.ADB_TCP_MODE_PORT },
+            portFree = { true },
+            pause = { if (switchPending) tcpPort = PorterSettings.ADB_TCP_MODE_DEFAULT_PORT },
             notifyStopped = {},
             notifyShizukuSkip = {},
         )

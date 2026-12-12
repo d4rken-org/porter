@@ -188,6 +188,17 @@
     <string name="start_on_boot_how">მოწყობილობის გადატვირთვის შემდეგ Porter თავს ისე უშვებს, როგორც ბოლოს გაეშვა: უსადენო გამართვით ან root-ით.</string>
     <string name="adb_tcp_page_title">ADB TCP-ით</string>
     <string name="adb_tcp_use">ADB TCP-ით გამოყენება</string>
+    <string name="adb_tcp_port">პორტი</string>
+    <string name="adb_tcp_port_default">ნაგულისხმევი</string>
+    <string name="adb_tcp_port_default_summary">%1$d, პორტი, რომელსაც ADB ჩვეულებრივ იყენებს.</string>
+    <string name="adb_tcp_port_random">შემთხვევითი</string>
+    <string name="adb_tcp_port_random_summary">ქსელის სკანერებისთვის უფრო ძნელი მოსაძებნია. ისინი ჯერ %1$d-ს ცდიან. ყოველი გადართვა ახალ პორტს ირჩევს.</string>
+    <string name="adb_tcp_port_custom">მორგებული</string>
+    <string name="adb_tcp_port_custom_summary">თქვენ მიერ არჩეული ფიქსირებული პორტი.</string>
+    <string name="adb_tcp_port_custom_hint">შეიყვანეთ პორტი %1$d-დან %2$d-მდე.</string>
+    <string name="adb_tcp_port_applies_next">ცვლილებები ამოქმედდება, როცა ADB შემდეგ ჯერზე TCP-ზე გადავა.</string>
+    <string name="adb_tcp_how_switch_random">უსადენო გამართვით გაშვების შემდეგ ADB გადადის შემთხვევით TCP პორტზე. კავშირი დაუშიფრავია.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">მოწყობილობის გადატვირთვამდე ADB დაშიფვრის გარეშე იღებს კავშირებს შემთხვევით პორტზე ყველა ქსელიდან, რომელსაც მოწყობილობა უერთდება. უცნობ კომპიუტერებს კვლავ სჭირდებათ თქვენი ნებართვა. ყოველი გადართვა ADB-ს გადატვირთავს, რაც აჩერებს ADB-ით გაშვებულ ყველაფერ სხვას. ჩართეთ ეს მხოლოდ სანდო ქსელებში.</string>
     <string name="adb_tcp_status_off">ADB TCP-ით გამორთულია.</string>
     <string name="adb_tcp_status_pending">Porter შეეცდება ADB-ის TCP-ზე გადართვას უსადენო გამართვით შემდეგი გაშვებისას.</string>
     <string name="adb_tcp_status_open">ADB დაყენებულია TCP პორტის %1$d გამოსაყენებლად.</string>

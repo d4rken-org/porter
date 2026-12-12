@@ -9,6 +9,8 @@ import android.content.res.Resources
 import android.os.Build
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AppCompatDelegate
+import eu.darken.porter.manager.adb.AdbTcpPortChoice
+import eu.darken.porter.manager.adb.isValidAdbTcpPort
 import eu.darken.porter.manager.receiver.BootCompleteReceiver
 import eu.darken.porter.manager.service.WatchdogService
 import eu.darken.porter.manager.updater.UpdateChannel
@@ -37,8 +39,8 @@ object PorterSettings {
 
     const val SCHEMA_VERSION = 1
 
-    /** The port [adbTcpMode] switches adbd to; fixed, unlike [tcpPort]. */
-    const val ADB_TCP_MODE_PORT = 5555
+    /** The port [adbTcpMode] switches adbd to unless the user picks another; unrelated to [tcpPort]. */
+    const val ADB_TCP_MODE_DEFAULT_PORT = 5555
 
     object Keys {
         const val KEY_SCHEMA_VERSION = "schema_version"
@@ -47,6 +49,8 @@ object PorterSettings {
         const val KEY_AUTO_UPDATE_SERVICE = "auto_update_service"
         const val KEY_WIRELESS_DEBUGGING_OFF = "wireless_debugging_off"
         const val KEY_ADB_TCP_MODE = "adb_tcp_mode"
+        const val KEY_ADB_TCP_PORT_CHOICE = "adb_tcp_port_choice"
+        const val KEY_ADB_TCP_CUSTOM_PORT = "adb_tcp_custom_port"
         const val KEY_TCP_PORT = "tcp_port"
         const val KEY_THEME_STYLE = "theme_style"
         const val KEY_THEME_COLOR = "theme_color"
@@ -254,6 +258,22 @@ object PorterSettings {
 
     fun setStopAfterBootStart(enable: Boolean) {
         preferences.edit().putBoolean(Keys.KEY_STOP_AFTER_BOOT_START, enable).apply()
+    }
+
+    val adbTcpPortChoice: AdbTcpPortChoice
+        get() = AdbTcpPortChoice.fromKey(preferences.getString(Keys.KEY_ADB_TCP_PORT_CHOICE, null))
+
+    fun setAdbTcpPortChoice(choice: AdbTcpPortChoice) {
+        preferences.edit().putString(Keys.KEY_ADB_TCP_PORT_CHOICE, choice.key).apply()
+    }
+
+    /** The last valid port entered for [AdbTcpPortChoice.CUSTOM], null before there is one. */
+    val adbTcpCustomPort: Int?
+        get() = preferences.getInt(Keys.KEY_ADB_TCP_CUSTOM_PORT, 0).takeIf { isValidAdbTcpPort(it) }
+
+    fun setAdbTcpCustomPort(port: Int) {
+        require(isValidAdbTcpPort(port)) { "Invalid ADB TCP port $port" }
+        preferences.edit().putInt(Keys.KEY_ADB_TCP_CUSTOM_PORT, port).apply()
     }
 
     val isWatchdogRunning: Boolean

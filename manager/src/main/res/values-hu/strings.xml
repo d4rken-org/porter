@@ -192,6 +192,17 @@
     <string name="start_on_boot_how">Az eszköz újraindítása után a Porter ugyanúgy indítja el magát, ahogyan legutóbb elindult: vezeték nélküli hibakeresésen keresztül vagy roottal.</string>
     <string name="adb_tcp_page_title">ADB TCP-n keresztül</string>
     <string name="adb_tcp_use">ADB használata TCP-n keresztül</string>
+    <string name="adb_tcp_port">Port</string>
+    <string name="adb_tcp_port_default">Alapértelmezett</string>
+    <string name="adb_tcp_port_default_summary">%1$d, az ADB által általában használt port.</string>
+    <string name="adb_tcp_port_random">Véletlenszerű</string>
+    <string name="adb_tcp_port_random_summary">A hálózati szkennerek nehezebben találják meg. Ezek először a(z) %1$d portot próbálják. Minden váltás új portot választ.</string>
+    <string name="adb_tcp_port_custom">Egyéni</string>
+    <string name="adb_tcp_port_custom_summary">Egy Ön által választott rögzített port.</string>
+    <string name="adb_tcp_port_custom_hint">Adjon meg egy portot %1$d és %2$d között.</string>
+    <string name="adb_tcp_port_applies_next">A módosítások akkor lépnek életbe, amikor az ADB legközelebb TCP-re vált.</string>
+    <string name="adb_tcp_how_switch_random">Vezeték nélküli hibakeresésen keresztüli indítás után az ADB egy véletlenszerű TCP-portra vált. A kapcsolat titkosítatlan.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">Az eszköz újraindításáig az ADB titkosítás nélkül fogad kapcsolatokat egy véletlenszerű porton minden hálózatról, amelyhez az eszköz csatlakozik. Az ismeretlen számítógépekhez továbbra is az Ön engedélye szükséges. Minden váltás újraindítja az ADB-t, ami leállít minden mást, amit ADB-n keresztül indítottak. Csak megbízható hálózatokon kapcsolja be.</string>
     <string name="adb_tcp_status_off">A TCP-n keresztüli ADB ki van kapcsolva.</string>
     <string name="adb_tcp_status_pending">A Porter a következő, vezeték nélküli hibakeresésen keresztüli indításkor megpróbálja TCP-re váltani az ADB-t.</string>
     <string name="adb_tcp_status_open">Az ADB a következő TCP-port használatára van beállítva: %1$d.</string>

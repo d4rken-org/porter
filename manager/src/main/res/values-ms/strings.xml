@@ -190,6 +190,17 @@
     <string name="start_on_boot_how">Selepas peranti dimulakan semula, Porter memulakan dirinya dengan cara yang sama seperti kali terakhir: melalui penyahpepijatan wayarles, atau dengan root.</string>
     <string name="adb_tcp_page_title">ADB melalui TCP</string>
     <string name="adb_tcp_use">Gunakan ADB melalui TCP</string>
+    <string name="adb_tcp_port">Port</string>
+    <string name="adb_tcp_port_default">Lalai</string>
+    <string name="adb_tcp_port_default_summary">%1$d, port yang biasa digunakan oleh ADB.</string>
+    <string name="adb_tcp_port_random">Rawak</string>
+    <string name="adb_tcp_port_random_summary">Lebih sukar ditemui oleh pengimbas rangkaian. Pengimbas mencuba %1$d dahulu. Setiap pertukaran memilih port baharu.</string>
+    <string name="adb_tcp_port_custom">Tersuai</string>
+    <string name="adb_tcp_port_custom_summary">Port tetap yang anda pilih.</string>
+    <string name="adb_tcp_port_custom_hint">Masukkan port dari %1$d hingga %2$d.</string>
+    <string name="adb_tcp_port_applies_next">Perubahan berkuat kuasa apabila ADB bertukar kepada TCP pada kali seterusnya.</string>
+    <string name="adb_tcp_how_switch_random">Selepas permulaan melalui penyahpepijatan wayarles, ADB bertukar kepada port TCP rawak. Sambungan tidak disulitkan.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">Sehingga peranti dibut semula, ADB menerima sambungan pada port rawak daripada setiap rangkaian yang disertai peranti, tanpa penyulitan. Komputer yang tidak dikenali masih memerlukan kelulusan anda. Setiap pertukaran memulakan semula ADB, yang menghentikan apa-apa lagi yang dimulakan melalui ADB. Hanya dayakan ini pada rangkaian yang anda percayai.</string>
     <string name="adb_tcp_status_off">ADB melalui TCP dimatikan.</string>
     <string name="adb_tcp_status_pending">Porter akan cuba menukar ADB kepada TCP pada permulaan penyahpepijatan wayarles yang seterusnya.</string>
     <string name="adb_tcp_status_open">ADB ditetapkan untuk menggunakan port TCP %1$d.</string>

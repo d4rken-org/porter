@@ -16,6 +16,8 @@ import eu.darken.porter.manager.BuildConfig
 import eu.darken.porter.manager.PorterSettings
 import eu.darken.porter.manager.R
 import eu.darken.porter.manager.adb.AdbTcpMode
+import eu.darken.porter.manager.adb.AdbTcpPortChoice
+import eu.darken.porter.manager.adb.adbTcpSwitchPort
 import eu.darken.porter.manager.ui.ComposeActivity
 import eu.darken.porter.manager.ui.MessageDialog
 import eu.darken.porter.manager.utils.EnvironmentUtils
@@ -71,8 +73,7 @@ abstract class StartupToggleActivity : ComposeActivity() {
     protected fun ToggleDialogs(dialog: String?) {
         val dismiss = { model.show(null) }
         when (dialog) {
-            DIALOG_ADB_TCP_MODE -> MessageDialog(stringResource(R.string.settings_adb_tcp_mode_enable_title),
-                stringResource(R.string.settings_adb_tcp_mode_enable_message, PorterSettings.ADB_TCP_MODE_PORT), dismiss,
+            DIALOG_ADB_TCP_MODE -> MessageDialog(stringResource(R.string.settings_adb_tcp_mode_enable_title), adbTcpEnableMessage(), dismiss,
                 stringResource(R.string.settings_adb_tcp_mode_enable_confirm), onConfirm = { PorterSettings.setAdbTcpMode(true); dismiss() })
             DIALOG_ADB_TCP_CLOSE -> {
                 val port = remember { EnvironmentUtils.getAdbTcpPort() }
@@ -126,6 +127,13 @@ abstract class StartupToggleActivity : ComposeActivity() {
 private const val DIALOG_ADB_TCP_MODE = "adb_tcp_mode"
 private const val DIALOG_ADB_TCP_CLOSE = "adb_tcp_close"
 private val TOGGLE_DIALOGS = setOf(DIALOG_ADB_TCP_MODE, DIALOG_ADB_TCP_CLOSE, "boot_warning", "battery", "alerts")
+
+@Composable
+private fun adbTcpEnableMessage(): String {
+    val choice = PorterSettings.adbTcpPortChoice
+    return if (choice == AdbTcpPortChoice.RANDOM) stringResource(R.string.settings_adb_tcp_mode_enable_message_random)
+    else stringResource(R.string.settings_adb_tcp_mode_enable_message, adbTcpSwitchPort(choice, PorterSettings.adbTcpCustomPort))
+}
 
 /** The Play build opens Android's list rather than a prompt for Porter alone. */
 @Composable

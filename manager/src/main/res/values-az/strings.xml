@@ -184,6 +184,17 @@
     <string name="start_on_boot_how">Cihaz yenidən başladıqdan sonra Porter özünü sonuncu dəfə necə başladılıbsa, elə başladır: simsiz sazlama ilə və ya root ilə.</string>
     <string name="adb_tcp_page_title">TCP üzərindən ADB</string>
     <string name="adb_tcp_use">TCP üzərindən ADB istifadə et</string>
+    <string name="adb_tcp_port">Port</string>
+    <string name="adb_tcp_port_default">Defolt</string>
+    <string name="adb_tcp_port_default_summary">%1$d, ADB-nin adətən istifadə etdiyi port.</string>
+    <string name="adb_tcp_port_random">Təsadüfi</string>
+    <string name="adb_tcp_port_random_summary">Şəbəkə skanerlərinin tapması daha çətindir. Onlar əvvəlcə %1$d portunu yoxlayır. Hər keçid yeni port seçir.</string>
+    <string name="adb_tcp_port_custom">Fərdi</string>
+    <string name="adb_tcp_port_custom_summary">Seçdiyiniz sabit port.</string>
+    <string name="adb_tcp_port_custom_hint">%1$d ilə %2$d arasında port daxil edin.</string>
+    <string name="adb_tcp_port_applies_next">Dəyişikliklər ADB növbəti dəfə TCP-yə keçəndə tətbiq olunur.</string>
+    <string name="adb_tcp_how_switch_random">Simsiz sazlama ilə başladıqdan sonra ADB təsadüfi TCP portuna keçir. Bağlantı şifrələnmir.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">Cihaz yenidən başladılana qədər ADB təsadüfi portda cihazın qoşulduğu hər şəbəkədən şifrələmə olmadan bağlantıları qəbul edir. Naməlum kompüterlər üçün yenə də icazəniz lazımdır. Hər keçid ADB-ni yenidən başladır və bu, ADB üzərindən başladılmış bütün digər prosesləri dayandırır. Bunu yalnız etibar etdiyiniz şəbəkələrdə aktiv edin.</string>
     <string name="adb_tcp_status_off">TCP üzərindən ADB söndürülüb.</string>
     <string name="adb_tcp_status_pending">Porter növbəti simsiz sazlama başlanğıcında ADB-ni TCP-yə keçirməyə çalışacaq.</string>
     <string name="adb_tcp_status_open">ADB %1$d TCP portundan istifadə etmək üçün konfiqurasiya olunub.</string>

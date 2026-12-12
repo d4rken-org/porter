@@ -164,6 +164,17 @@
     <string name="start_on_boot_how">デバイスの再起動後、Porterは前回起動したときと同じ方法（ワイヤレスデバッグ経由またはroot）で自動的に起動します。</string>
     <string name="adb_tcp_page_title">TCP経由のADB</string>
     <string name="adb_tcp_use">TCP経由のADBを使用</string>
+    <string name="adb_tcp_port">ポート</string>
+    <string name="adb_tcp_port_default">デフォルト</string>
+    <string name="adb_tcp_port_default_summary">%1$d、ADBが通常使用するポートです。</string>
+    <string name="adb_tcp_port_random">ランダム</string>
+    <string name="adb_tcp_port_random_summary">ネットワークスキャナーに見つかりにくくなります。スキャナーはまず%1$dを試します。切り替えのたびに新しいポートが選ばれます。</string>
+    <string name="adb_tcp_port_custom">カスタム</string>
+    <string name="adb_tcp_port_custom_summary">自分で選ぶ固定ポートです。</string>
+    <string name="adb_tcp_port_custom_hint">%1$d～%2$dのポートを入力してください。</string>
+    <string name="adb_tcp_port_applies_next">変更は、次回ADBがTCPに切り替わるときに適用されます。</string>
+    <string name="adb_tcp_how_switch_random">ワイヤレスデバッグ経由で起動した後、ADBはランダムなTCPポートに切り替わります。この接続は暗号化されません。</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">デバイスが再起動するまで、ADBはデバイスが接続するすべてのネットワークからランダムなポートへの接続を暗号化なしで受け付けます。不明なコンピュータには引き続きあなたの許可が必要です。切り替えのたびにADBが再起動し、ADB経由で起動した他のものはすべて停止します。信頼できるネットワークでのみ有効にしてください。</string>
     <string name="adb_tcp_status_off">TCP経由のADBはオフです。</string>
     <string name="adb_tcp_status_pending">次回ワイヤレスデバッグ経由で起動するときに、PorterはADBをTCPに切り替えようとします。</string>
     <string name="adb_tcp_status_open">ADBはTCPポート%1$dを使用するように設定されています。</string>

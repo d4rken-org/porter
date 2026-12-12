@@ -168,6 +168,17 @@
     <string name="start_on_boot_how">Después de reiniciar el dispositivo, Porter se inicia de la misma forma que la última vez: mediante la depuración inalámbrica o con root.</string>
     <string name="adb_tcp_page_title">ADB por TCP</string>
     <string name="adb_tcp_use">Usar ADB por TCP</string>
+    <string name="adb_tcp_port">Puerto</string>
+    <string name="adb_tcp_port_default">Predeterminado</string>
+    <string name="adb_tcp_port_default_summary">%1$d, el puerto que ADB usa normalmente.</string>
+    <string name="adb_tcp_port_random">Aleatorio</string>
+    <string name="adb_tcp_port_random_summary">Más difícil de encontrar para los escáneres de red. Prueban primero el %1$d. Cada cambio elige un puerto nuevo.</string>
+    <string name="adb_tcp_port_custom">Personalizado</string>
+    <string name="adb_tcp_port_custom_summary">Un puerto fijo que tú eliges.</string>
+    <string name="adb_tcp_port_custom_hint">Introduce un puerto del %1$d al %2$d.</string>
+    <string name="adb_tcp_port_applies_next">Los cambios se aplican la próxima vez que ADB cambie a TCP.</string>
+    <string name="adb_tcp_how_switch_random">Después de un inicio mediante la depuración inalámbrica, ADB cambia a un puerto TCP aleatorio. La conexión no está cifrada.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">Hasta que el dispositivo se reinicie, ADB acepta conexiones en un puerto aleatorio desde todas las redes a las que se conecte el dispositivo, sin cifrado. Las computadoras desconocidas siguen necesitando tu permiso. Cada cambio reinicia ADB, lo que detiene todo lo demás que se haya iniciado por ADB. Actívalo solo en redes de confianza.</string>
     <string name="adb_tcp_status_off">ADB por TCP está desactivado.</string>
     <string name="adb_tcp_status_pending">Porter intentará cambiar ADB a TCP en el siguiente inicio mediante la depuración inalámbrica.</string>
     <string name="adb_tcp_status_open">ADB está configurado para usar el puerto TCP %1$d.</string>

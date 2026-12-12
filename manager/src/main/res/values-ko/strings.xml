@@ -152,6 +152,17 @@
     <string name="start_on_boot_how">기기가 다시 시작되면 Porter는 마지막으로 시작된 것과 같은 방식, 즉 무선 디버깅 또는 root로 스스로 시작합니다.</string>
     <string name="adb_tcp_page_title">TCP를 통한 ADB</string>
     <string name="adb_tcp_use">TCP를 통한 ADB 사용</string>
+    <string name="adb_tcp_port">포트</string>
+    <string name="adb_tcp_port_default">기본값</string>
+    <string name="adb_tcp_port_default_summary">%1$d, ADB가 일반적으로 사용하는 포트입니다.</string>
+    <string name="adb_tcp_port_random">무작위</string>
+    <string name="adb_tcp_port_random_summary">네트워크 스캐너가 찾기 더 어렵습니다. 스캐너는 %1$d을(를) 먼저 시도합니다. 전환할 때마다 새 포트를 선택합니다.</string>
+    <string name="adb_tcp_port_custom">사용자 지정</string>
+    <string name="adb_tcp_port_custom_summary">직접 선택하는 고정 포트입니다.</string>
+    <string name="adb_tcp_port_custom_hint">%1$d~%2$d 사이의 포트를 입력하세요.</string>
+    <string name="adb_tcp_port_applies_next">변경 사항은 다음에 ADB가 TCP로 전환될 때 적용됩니다.</string>
+    <string name="adb_tcp_how_switch_random">무선 디버깅으로 시작한 후 ADB가 무작위 TCP 포트로 전환됩니다. 연결은 암호화되지 않습니다.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">기기가 재부팅될 때까지 ADB는 기기가 연결하는 모든 네트워크에서 무작위 포트의 연결을 암호화 없이 허용합니다. 알 수 없는 컴퓨터는 여전히 사용자의 허용이 필요합니다. 전환할 때마다 ADB가 다시 시작되어, ADB를 통해 시작된 다른 모든 항목이 중지됩니다. 신뢰할 수 있는 네트워크에서만 켜세요.</string>
     <string name="adb_tcp_status_off">TCP를 통한 ADB가 꺼져 있습니다.</string>
     <string name="adb_tcp_status_pending">Porter는 다음에 무선 디버깅으로 시작할 때 ADB를 TCP로 전환하려고 시도합니다.</string>
     <string name="adb_tcp_status_open">ADB가 TCP 포트 %1$d을(를) 사용하도록 설정되어 있습니다.</string>

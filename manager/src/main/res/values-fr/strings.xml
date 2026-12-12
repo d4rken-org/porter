@@ -168,6 +168,17 @@
     <string name="start_on_boot_how">Après le redémarrage de l\'appareil, Porter se lance de la même façon que la dernière fois : via le débogage sans fil, ou avec root.</string>
     <string name="adb_tcp_page_title">ADB via TCP</string>
     <string name="adb_tcp_use">Utiliser ADB via TCP</string>
+    <string name="adb_tcp_port">Port</string>
+    <string name="adb_tcp_port_default">Par défaut</string>
+    <string name="adb_tcp_port_default_summary">%1$d, le port qu\'ADB utilise habituellement.</string>
+    <string name="adb_tcp_port_random">Aléatoire</string>
+    <string name="adb_tcp_port_random_summary">Plus difficile à trouver pour les scanners réseau. Ils essaient d\'abord le %1$d. Chaque basculement choisit un nouveau port.</string>
+    <string name="adb_tcp_port_custom">Personnalisé</string>
+    <string name="adb_tcp_port_custom_summary">Un port fixe de votre choix.</string>
+    <string name="adb_tcp_port_custom_hint">Saisissez un port entre %1$d et %2$d.</string>
+    <string name="adb_tcp_port_applies_next">Les modifications s\'appliquent au prochain basculement d\'ADB sur TCP.</string>
+    <string name="adb_tcp_how_switch_random">Après un lancement via le débogage sans fil, ADB passe sur un port TCP aléatoire. La connexion n\'est pas chiffrée.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">Jusqu\'au redémarrage de l\'appareil, ADB accepte les connexions sur un port aléatoire depuis tous les réseaux que l\'appareil rejoint, sans chiffrement. Les ordinateurs inconnus nécessitent toujours votre autorisation. Chaque basculement redémarre ADB, ce qui arrête tout ce qui a été lancé d\'autre via ADB. N\'activez cette option que sur des réseaux de confiance.</string>
     <string name="adb_tcp_status_off">ADB via TCP est désactivé.</string>
     <string name="adb_tcp_status_pending">Porter tentera de passer ADB en TCP au prochain lancement via le débogage sans fil.</string>
     <string name="adb_tcp_status_open">ADB est configuré pour utiliser le port TCP %1$d.</string>

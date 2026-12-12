@@ -184,6 +184,17 @@
     <string name="start_on_boot_how">När enheten startar om startar Porter sig själv på samma sätt som den senast startades: via trådlös felsökning eller med root.</string>
     <string name="adb_tcp_page_title">ADB via TCP</string>
     <string name="adb_tcp_use">Använd ADB via TCP</string>
+    <string name="adb_tcp_port">Port</string>
+    <string name="adb_tcp_port_default">Standard</string>
+    <string name="adb_tcp_port_default_summary">%1$d, porten som ADB normalt använder.</string>
+    <string name="adb_tcp_port_random">Slumpmässig</string>
+    <string name="adb_tcp_port_random_summary">Svårare för nätverksskannrar att hitta. De provar %1$d först. Varje växling väljer en ny port.</string>
+    <string name="adb_tcp_port_custom">Anpassad</string>
+    <string name="adb_tcp_port_custom_summary">En fast port som du väljer.</string>
+    <string name="adb_tcp_port_custom_hint">Ange en port från %1$d till %2$d.</string>
+    <string name="adb_tcp_port_applies_next">Ändringar gäller nästa gång ADB växlar till TCP.</string>
+    <string name="adb_tcp_how_switch_random">Efter en start via trådlös felsökning växlar ADB till en slumpmässig TCP-port. Anslutningen är okrypterad.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">Fram till att enheten startas om tar ADB emot anslutningar på en slumpmässig port från alla nätverk som enheten ansluter till, utan kryptering. Okända datorer behöver fortfarande ditt godkännande. Varje växling startar om ADB, vilket stoppar allt annat som startats via ADB. Aktivera bara detta på nätverk du litar på.</string>
     <string name="adb_tcp_status_off">ADB via TCP är avstängt.</string>
     <string name="adb_tcp_status_pending">Porter försöker växla ADB till TCP vid nästa start via trådlös felsökning.</string>
     <string name="adb_tcp_status_open">ADB är inställt på att använda TCP-port %1$d.</string>

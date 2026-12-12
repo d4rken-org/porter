@@ -183,6 +183,17 @@
     <string name="start_on_boot_how">Sau khi thiết bị khởi động lại, Porter tự khởi động theo cùng cách đã được khởi động lần gần nhất: qua gỡ lỗi không dây hoặc bằng root.</string>
     <string name="adb_tcp_page_title">ADB qua TCP</string>
     <string name="adb_tcp_use">Dùng ADB qua TCP</string>
+    <string name="adb_tcp_port">Cổng</string>
+    <string name="adb_tcp_port_default">Mặc định</string>
+    <string name="adb_tcp_port_default_summary">%1$d, cổng ADB thường dùng.</string>
+    <string name="adb_tcp_port_random">Ngẫu nhiên</string>
+    <string name="adb_tcp_port_random_summary">Khó bị các trình quét mạng tìm thấy hơn. Chúng thử %1$d trước. Mỗi lần chuyển sẽ chọn một cổng mới.</string>
+    <string name="adb_tcp_port_custom">Tùy chỉnh</string>
+    <string name="adb_tcp_port_custom_summary">Một cổng cố định do bạn chọn.</string>
+    <string name="adb_tcp_port_custom_hint">Nhập cổng từ %1$d đến %2$d.</string>
+    <string name="adb_tcp_port_applies_next">Thay đổi sẽ áp dụng vào lần tiếp theo ADB chuyển sang TCP.</string>
+    <string name="adb_tcp_how_switch_random">Sau khi khởi động qua gỡ lỗi không dây, ADB chuyển sang một cổng TCP ngẫu nhiên. Kết nối không được mã hóa.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">Cho đến khi thiết bị khởi động lại, ADB chấp nhận kết nối trên một cổng ngẫu nhiên từ mọi mạng mà thiết bị kết nối, không có mã hóa. Máy tính lạ vẫn cần bạn phê duyệt. Mỗi lần chuyển sẽ khởi động lại ADB, làm dừng mọi thứ khác đã được khởi động qua ADB. Chỉ bật tính năng này trên mạng bạn tin cậy.</string>
     <string name="adb_tcp_status_off">ADB qua TCP đang tắt.</string>
     <string name="adb_tcp_status_pending">Porter sẽ thử chuyển ADB sang TCP ở lần khởi động tiếp theo qua gỡ lỗi không dây.</string>
     <string name="adb_tcp_status_open">ADB được cấu hình để dùng cổng TCP %1$d.</string>

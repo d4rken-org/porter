@@ -181,6 +181,17 @@
     <string name="start_on_boot_how">หลังจากรีสตาร์ทอุปกรณ์ Porter จะเริ่มทำงานเองด้วยวิธีเดียวกับครั้งล่าสุด ได้แก่ ผ่านการแก้ไขข้อบกพร่องผ่าน Wi-Fi หรือด้วยรูท</string>
     <string name="adb_tcp_page_title">ADB ผ่าน TCP</string>
     <string name="adb_tcp_use">ใช้ ADB ผ่าน TCP</string>
+    <string name="adb_tcp_port">พอร์ต</string>
+    <string name="adb_tcp_port_default">ค่าเริ่มต้น</string>
+    <string name="adb_tcp_port_default_summary">%1$d ซึ่งเป็นพอร์ตที่ ADB ใช้ตามปกติ</string>
+    <string name="adb_tcp_port_random">สุ่ม</string>
+    <string name="adb_tcp_port_random_summary">เครื่องสแกนเครือข่ายจะค้นหาได้ยากขึ้น เพราะเครื่องสแกนจะลอง %1$d ก่อน การเปลี่ยนแต่ละครั้งจะเลือกพอร์ตใหม่</string>
+    <string name="adb_tcp_port_custom">กำหนดเอง</string>
+    <string name="adb_tcp_port_custom_summary">พอร์ตคงที่ที่คุณเลือกเอง</string>
+    <string name="adb_tcp_port_custom_hint">ป้อนพอร์ตตั้งแต่ %1$d ถึง %2$d</string>
+    <string name="adb_tcp_port_applies_next">การเปลี่ยนแปลงจะมีผลในครั้งถัดไปที่ ADB เปลี่ยนไปใช้ TCP</string>
+    <string name="adb_tcp_how_switch_random">หลังจากเริ่มทำงานผ่านการแก้ไขข้อบกพร่องผ่าน Wi-Fi แล้ว ADB จะเปลี่ยนไปใช้พอร์ต TCP แบบสุ่ม การเชื่อมต่อนี้ไม่ได้เข้ารหัส</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">จนกว่าอุปกรณ์จะรีบูต ADB จะรับการเชื่อมต่อที่พอร์ตแบบสุ่ม จากทุกเครือข่ายที่อุปกรณ์เชื่อมต่อ โดยไม่มีการเข้ารหัส คอมพิวเตอร์ที่ไม่รู้จักยังคงต้องได้รับการอนุมัติจากคุณ การเปลี่ยนแต่ละครั้งจะรีสตาร์ท ADB ซึ่งจะหยุดทุกอย่างอื่นที่เริ่มทำงานผ่าน ADB เปิดใช้เฉพาะในเครือข่ายที่คุณเชื่อถือเท่านั้น</string>
     <string name="adb_tcp_status_off">ADB ผ่าน TCP ปิดอยู่</string>
     <string name="adb_tcp_status_pending">Porter จะพยายามเปลี่ยน ADB เป็น TCP ในการเริ่มทำงานผ่านการแก้ไขข้อบกพร่องผ่าน Wi-Fi ครั้งถัดไป</string>
     <string name="adb_tcp_status_open">ADB ตั้งค่าให้ใช้พอร์ต TCP %1$d</string>

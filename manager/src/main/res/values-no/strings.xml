@@ -181,6 +181,17 @@
     <string name="start_on_boot_how">Etter at enheten har startet på nytt, starter Porter seg selv på samme måte som sist: via trådløs feilsøking eller med root.</string>
     <string name="adb_tcp_page_title">ADB over TCP</string>
     <string name="adb_tcp_use">Bruk ADB over TCP</string>
+    <string name="adb_tcp_port">Port</string>
+    <string name="adb_tcp_port_default">Standard</string>
+    <string name="adb_tcp_port_default_summary">%1$d, porten ADB vanligvis bruker.</string>
+    <string name="adb_tcp_port_random">Tilfeldig</string>
+    <string name="adb_tcp_port_random_summary">Vanskeligere for nettverksskannere å finne. De prøver %1$d først. Hvert bytte velger en ny port.</string>
+    <string name="adb_tcp_port_custom">Egendefinert</string>
+    <string name="adb_tcp_port_custom_summary">En fast port du velger selv.</string>
+    <string name="adb_tcp_port_custom_hint">Skriv inn en port fra %1$d til %2$d.</string>
+    <string name="adb_tcp_port_applies_next">Endringer gjelder neste gang ADB bytter til TCP.</string>
+    <string name="adb_tcp_how_switch_random">Etter en start via trådløs feilsøking bytter ADB til en tilfeldig TCP-port. Tilkoblingen er ukryptert.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">Frem til enheten starter på nytt, godtar ADB tilkoblinger på en tilfeldig port fra alle nettverk enheten kobler seg til, uten kryptering. Ukjente datamaskiner må fortsatt godkjennes av deg. Hvert bytte starter ADB på nytt, noe som stopper alt annet som er startet via ADB. Slå bare på dette på nettverk du stoler på.</string>
     <string name="adb_tcp_status_off">ADB over TCP er av.</string>
     <string name="adb_tcp_status_pending">Porter prøver å bytte ADB til TCP ved neste start via trådløs feilsøking.</string>
     <string name="adb_tcp_status_open">ADB er satt til å bruke TCP-port %1$d.</string>
