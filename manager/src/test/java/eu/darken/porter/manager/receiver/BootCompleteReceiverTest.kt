@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -60,7 +61,7 @@ class BootCompleteReceiverTest {
     @Test fun aStartThatEndsAtOnceRecordsItsOutcome() = runTest {
         PorterSettings.lastLaunchMode = LaunchMethod.UNKNOWN
 
-        BootCompleteReceiver.startAfterBoot(application, 0, noServer, now = { 1_000 })
+        BootCompleteReceiver.startAfterBoot(application, noServer, this)?.join()
 
         assertEquals(Outcome.UNSUPPORTED, shown())
     }
@@ -68,7 +69,7 @@ class BootCompleteReceiverTest {
     @Test fun withoutRootTheStartFailsAndMarksNoLaunch() = runTest {
         root(available = false)
 
-        BootCompleteReceiver.startAfterBoot(application, 0, noServer, now = { 1_000 })
+        BootCompleteReceiver.startAfterBoot(application, noServer, this)?.join()
 
         assertEquals(Outcome.ROOT_UNAVAILABLE, shown())
         assertFalse(LastBootStart.launching)
@@ -77,7 +78,7 @@ class BootCompleteReceiverTest {
     @Test fun aFailedRootCommandFailsTheStart() = runTest {
         root(starts = false)
 
-        BootCompleteReceiver.startAfterBoot(application, 0, noServer, now = { 1_000 })
+        BootCompleteReceiver.startAfterBoot(application, noServer, this)?.join()
 
         assertEquals(Outcome.ROOT_FAILED, shown())
         assertFalse(LastBootStart.launching)
@@ -90,7 +91,7 @@ class BootCompleteReceiverTest {
         var markedAtCheck = true
         PorterReceiverStarter.hasRoot = { markedAtCheck = LastBootStart.launching; true }
 
-        BootCompleteReceiver.startAfterBoot(application, 0, noServer, now = { 1_000 })
+        BootCompleteReceiver.startAfterBoot(application, noServer, this)?.join()
 
         assertFalse(markedAtCheck)
     }
@@ -99,7 +100,7 @@ class BootCompleteReceiverTest {
         root()
         PorterReceiverStarter.runRootStarter = { throw IllegalStateException("shell died") }
 
-        BootCompleteReceiver.startAfterBoot(application, 0, noServer, now = { 1_000 })
+        BootCompleteReceiver.startAfterBoot(application, noServer, this)?.join()
 
         assertEquals(Outcome.ROOT_FAILED, shown())
     }
@@ -108,7 +109,7 @@ class BootCompleteReceiverTest {
         root()
         PorterReceiverStarter.hasRoot = { throw IllegalStateException("no shell") }
 
-        BootCompleteReceiver.startAfterBoot(application, 0, noServer, now = { 1_000 })
+        BootCompleteReceiver.startAfterBoot(application, noServer, this)?.join()
 
         assertEquals(Outcome.ROOT_UNAVAILABLE, shown())
     }
@@ -116,7 +117,7 @@ class BootCompleteReceiverTest {
     @Test fun aRootStartWhoseServerArrivesEndsAsStarted() = runTest {
         root()
 
-        BootCompleteReceiver.startAfterBoot(application, 0, MutableStateFlow(Binder()), now = { 1_000 })
+        BootCompleteReceiver.startAfterBoot(application, MutableStateFlow(Binder()), this)?.join()
 
         assertEquals(Outcome.STARTED, shown())
     }
@@ -124,29 +125,27 @@ class BootCompleteReceiverTest {
     @Test fun aRootStartWhoseServerNeverArrivesFails() = runTest {
         root()
 
-        BootCompleteReceiver.startAfterBoot(application, 0, noServer, now = { 1_000 })
+        BootCompleteReceiver.startAfterBoot(application, noServer, this)?.join()
 
         assertEquals(Outcome.ROOT_FAILED, shown())
         assertFalse(LastBootStart.launching)
         assertEquals(PorterStateMachine.State.STOPPED, PorterStateMachine.instance.get())
     }
 
-    /** As after a long wait for su: the server can still report itself. */
-    @Test fun pastTheDeadlineTheStartIsLeftToTheServer() = runTest {
+    /** The receiver must not wait: later apps' boot receivers queue behind it before Android 14. */
+    @Test fun theStartReturnsBeforeTheServerArrives() = runTest {
         root()
 
-        BootCompleteReceiver.startAfterBoot(application, 0, noServer, now = { 45_000 })
+        val wait = BootCompleteReceiver.startAfterBoot(application, noServer, backgroundScope)
 
+        assertTrue(wait != null && wait.isActive)
         assertEquals(Outcome.TRYING, shown())
         assertTrue(LastBootStart.launching)
     }
 
-    /** A few seconds would fail a server that is merely slow. */
-    @Test fun tooLittleTimeLeftIsNoFailure() = runTest {
-        root()
+    @Test fun aStartWithoutARootLaunchLeavesNothingToWaitFor() = runTest {
+        PorterSettings.lastLaunchMode = LaunchMethod.UNKNOWN
 
-        BootCompleteReceiver.startAfterBoot(application, 0, noServer, now = { 35_000 })
-
-        assertEquals(Outcome.TRYING, shown())
+        assertNull(BootCompleteReceiver.startAfterBoot(application, noServer, this))
     }
 }
