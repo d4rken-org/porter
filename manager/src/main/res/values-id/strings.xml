@@ -164,6 +164,17 @@
     <string name="start_on_boot_how">Setelah perangkat dimulai ulang, Porter memulai dirinya dengan cara yang sama seperti terakhir kali dimulai: melalui proses debug nirkabel, atau dengan root.</string>
     <string name="adb_tcp_page_title">ADB melalui TCP</string>
     <string name="adb_tcp_use">Gunakan ADB melalui TCP</string>
+    <string name="adb_tcp_port">Port</string>
+    <string name="adb_tcp_port_default">Default</string>
+    <string name="adb_tcp_port_default_summary">%1$d, port yang biasanya digunakan ADB.</string>
+    <string name="adb_tcp_port_random">Acak</string>
+    <string name="adb_tcp_port_random_summary">Lebih sulit ditemukan oleh pemindai jaringan. Pemindai mencoba %1$d terlebih dahulu. Setiap peralihan memilih port baru.</string>
+    <string name="adb_tcp_port_custom">Kustom</string>
+    <string name="adb_tcp_port_custom_summary">Port tetap yang Anda pilih.</string>
+    <string name="adb_tcp_port_custom_hint">Masukkan port dari %1$d hingga %2$d.</string>
+    <string name="adb_tcp_port_applies_next">Perubahan berlaku saat berikutnya ADB beralih ke TCP.</string>
+    <string name="adb_tcp_how_switch_random">Setelah dimulai melalui proses debug nirkabel, ADB beralih ke port TCP acak. Koneksi tidak dienkripsi.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">Hingga perangkat dimulai ulang, ADB menerima koneksi di port acak dari setiap jaringan yang disambungkan perangkat, tanpa enkripsi. Komputer yang tidak dikenal tetap memerlukan izin Anda. Setiap peralihan memulai ulang ADB, yang menghentikan apa pun yang dimulai melalui ADB. Aktifkan hanya di jaringan yang Anda percayai.</string>
     <string name="adb_tcp_status_off">ADB melalui TCP nonaktif.</string>
     <string name="adb_tcp_status_pending">Porter akan mencoba mengalihkan ADB ke TCP saat dimulai berikutnya melalui proses debug nirkabel.</string>
     <string name="adb_tcp_status_open">ADB disetel untuk menggunakan port TCP %1$d.</string>

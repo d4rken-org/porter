@@ -173,6 +173,17 @@
     <string name="start_on_boot_how">پس از راه‌اندازی مجدد دستگاه، Porter خودش را به همان روشی شروع می‌کند که آخرین بار شروع شده بود: از طریق اشکال‌زدایی بی‌سیم یا با root.</string>
     <string name="adb_tcp_page_title">ADB از طریق TCP</string>
     <string name="adb_tcp_use">استفاده از ADB از طریق TCP</string>
+    <string name="adb_tcp_port">پورت</string>
+    <string name="adb_tcp_port_default">پیش‌فرض</string>
+    <string name="adb_tcp_port_default_summary">%1$d، پورتی که ADB معمولاً استفاده می‌کند.</string>
+    <string name="adb_tcp_port_random">تصادفی</string>
+    <string name="adb_tcp_port_random_summary">پیدا کردن آن برای اسکنرهای شبکه سخت‌تر است. آن‌ها اول %1$d را امتحان می‌کنند. هر تغییر یک پورت جدید انتخاب می‌کند.</string>
+    <string name="adb_tcp_port_custom">سفارشی</string>
+    <string name="adb_tcp_port_custom_summary">یک پورت ثابت که خودتان انتخاب می‌کنید.</string>
+    <string name="adb_tcp_port_custom_hint">پورتی از %1$d تا %2$d وارد کنید.</string>
+    <string name="adb_tcp_port_applies_next">تغییرات دفعه بعد که ADB به TCP می‌رود اعمال می‌شوند.</string>
+    <string name="adb_tcp_how_switch_random">پس از شروع از طریق اشکال‌زدایی بی‌سیم، ADB به یک پورت TCP تصادفی می‌رود. این اتصال رمزگذاری نشده است.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">تا راه‌اندازی مجدد دستگاه، ADB بدون رمزگذاری از هر شبکه‌ای که دستگاه به آن وصل شود، اتصال‌ها را روی یک پورت تصادفی می‌پذیرد. رایانه‌های ناشناس همچنان به اجازه شما نیاز دارند. هر تغییر، ADB را دوباره راه‌اندازی می‌کند و هر چیز دیگری را که از طریق ADB شروع شده متوقف می‌کند. این را فقط در شبکه‌هایی که به آن‌ها اعتماد دارید روشن کنید.</string>
     <string name="adb_tcp_status_off">ADB از طریق TCP خاموش است.</string>
     <string name="adb_tcp_status_pending">Porter در شروع بعدی از طریق اشکال‌زدایی بی‌سیم تلاش می‌کند ADB را به TCP ببرد.</string>
     <string name="adb_tcp_status_open">ADB برای استفاده از پورت TCP %1$d پیکربندی شده است.</string>

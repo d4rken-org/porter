@@ -170,6 +170,17 @@
     <string name="start_on_boot_how">После перезагрузки устройства Porter запускается тем же способом, что и в последний раз: через отладку по Wi-Fi или с root.</string>
     <string name="adb_tcp_page_title">ADB по TCP</string>
     <string name="adb_tcp_use">Использовать ADB по TCP</string>
+    <string name="adb_tcp_port">Порт</string>
+    <string name="adb_tcp_port_default">По умолчанию</string>
+    <string name="adb_tcp_port_default_summary">%1$d, порт, который ADB использует обычно.</string>
+    <string name="adb_tcp_port_random">Случайный</string>
+    <string name="adb_tcp_port_random_summary">Сетевым сканерам сложнее его найти. Они сначала проверяют %1$d. При каждом переключении выбирается новый порт.</string>
+    <string name="adb_tcp_port_custom">Свой</string>
+    <string name="adb_tcp_port_custom_summary">Фиксированный порт по вашему выбору.</string>
+    <string name="adb_tcp_port_custom_hint">Введите порт от %1$d до %2$d.</string>
+    <string name="adb_tcp_port_applies_next">Изменения вступят в силу при следующем переключении ADB на TCP.</string>
+    <string name="adb_tcp_how_switch_random">После запуска через отладку по Wi-Fi ADB переключается на случайный TCP-порт. Соединение не шифруется.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">До перезагрузки устройства ADB принимает подключения на случайный порт из любой сети, к которой подключается устройство, без шифрования. Неизвестным компьютерам по-прежнему нужно ваше подтверждение. Каждое переключение перезапускает ADB, что останавливает всё остальное, запущенное через ADB. Включайте это только в сетях, которым доверяете.</string>
     <string name="adb_tcp_status_off">ADB по TCP выключен.</string>
     <string name="adb_tcp_status_pending">Porter попытается переключить ADB на TCP при следующем запуске через отладку по Wi-Fi.</string>
     <string name="adb_tcp_status_open">ADB настроен на использование TCP-порта %1$d.</string>

@@ -168,6 +168,17 @@
     <string name="start_on_boot_how">சாதனம் மறுதொடக்கம் ஆன பிறகு, Porter கடைசியாகத் தொடங்கப்பட்ட அதே வழியில் தானாகத் தொடங்கும்: வயர்லெஸ் பிழைத்திருத்தம் மூலம் அல்லது ரூட் மூலம்.</string>
     <string name="adb_tcp_page_title">TCP வழியாக ADB</string>
     <string name="adb_tcp_use">TCP வழியாக ADB ஐப் பயன்படுத்து</string>
+    <string name="adb_tcp_port">போர்ட்</string>
+    <string name="adb_tcp_port_default">இயல்புநிலை</string>
+    <string name="adb_tcp_port_default_summary">%1$d, ADB வழக்கமாகப் பயன்படுத்தும் போர்ட்.</string>
+    <string name="adb_tcp_port_random">சீரற்றது</string>
+    <string name="adb_tcp_port_random_summary">நெட்வொர்க் ஸ்கேனர்கள் இதைக் கண்டறிவது கடினம். அவை முதலில் %1$d ஐ முயற்சிக்கும். ஒவ்வொரு மாற்றமும் புதிய போர்ட்டைத் தேர்ந்தெடுக்கும்.</string>
+    <string name="adb_tcp_port_custom">தனிப்பயன்</string>
+    <string name="adb_tcp_port_custom_summary">நீங்கள் தேர்ந்தெடுக்கும் நிலையான போர்ட்.</string>
+    <string name="adb_tcp_port_custom_hint">%1$d முதல் %2$d வரையிலான போர்ட்டை உள்ளிடவும்.</string>
+    <string name="adb_tcp_port_applies_next">அடுத்த முறை ADB TCP க்கு மாறும்போது மாற்றங்கள் பொருந்தும்.</string>
+    <string name="adb_tcp_how_switch_random">வயர்லெஸ் பிழைத்திருத்தத் தொடக்கத்திற்குப் பிறகு, ADB ஒரு சீரற்ற TCP போர்ட்டுக்கு மாறும். இணைப்பு மறையாக்கம் செய்யப்படவில்லை.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">சாதனம் மறுதொடக்கம் ஆகும் வரை, சாதனம் இணையும் ஒவ்வொரு நெட்வொர்க்கிலிருந்தும் ஒரு சீரற்ற போர்ட்டில் ADB மறையாக்கம் இல்லாமல் இணைப்புகளை ஏற்கும். அறியப்படாத கணினிகளுக்கு இன்னும் உங்கள் ஒப்புதல் தேவை. ஒவ்வொரு மாற்றமும் ADB ஐ மறுதொடக்கம் செய்யும், இது ADB மூலம் தொடங்கப்பட்ட மற்ற அனைத்தையும் நிறுத்தும். நீங்கள் நம்பும் நெட்வொர்க்குகளில் மட்டுமே இதை இயக்கவும்.</string>
     <string name="adb_tcp_status_off">TCP வழியாக ADB முடக்கப்பட்டுள்ளது.</string>
     <string name="adb_tcp_status_pending">அடுத்த வயர்லெஸ் பிழைத்திருத்தத் தொடக்கத்தில் ADB ஐ TCP க்கு மாற்ற Porter முயலும்.</string>
     <string name="adb_tcp_status_open">ADB, TCP போர்ட் %1$d ஐப் பயன்படுத்த அமைக்கப்பட்டுள்ளது.</string>

@@ -176,6 +176,17 @@
     <string name="start_on_boot_how">Након поновног покретања уређаја, Porter се сам покреће на исти начин на који је последњи пут покренут: преко бежичног отклањања грешака или помоћу root-а.</string>
     <string name="adb_tcp_page_title">ADB преко TCP-а</string>
     <string name="adb_tcp_use">Користи ADB преко TCP-а</string>
+    <string name="adb_tcp_port">Порт</string>
+    <string name="adb_tcp_port_default">Подразумевани</string>
+    <string name="adb_tcp_port_default_summary">%1$d, порт који ADB иначе користи.</string>
+    <string name="adb_tcp_port_random">Насумични</string>
+    <string name="adb_tcp_port_random_summary">Мрежним скенерима га је теже пронаћи. Они прво покушавају %1$d. Свако пребацивање бира нови порт.</string>
+    <string name="adb_tcp_port_custom">Прилагођени</string>
+    <string name="adb_tcp_port_custom_summary">Фиксни порт који сами бирате.</string>
+    <string name="adb_tcp_port_custom_hint">Унесите порт од %1$d до %2$d.</string>
+    <string name="adb_tcp_port_applies_next">Измене се примењују следећи пут када ADB пређе на TCP.</string>
+    <string name="adb_tcp_how_switch_random">Након покретања преко бежичног отклањања грешака, ADB прелази на насумични TCP порт. Веза није шифрована.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">До поновног покретања уређаја, ADB прихвата везе на насумичном порту са сваке мреже на коју се уређај повеже, без шифровања. Непознати рачунари и даље захтевају ваше одобрење. Свако пребацивање поново покреће ADB, што зауставља све остало што је покренуто преко ADB-а. Укључите ово само на мрежама којима верујете.</string>
     <string name="adb_tcp_status_off">ADB преко TCP-а је искључен.</string>
     <string name="adb_tcp_status_pending">Porter ће покушати да пребаци ADB на TCP при следећем покретању преко бежичног отклањања грешака.</string>
     <string name="adb_tcp_status_open">ADB је подешен да користи TCP порт %1$d.</string>

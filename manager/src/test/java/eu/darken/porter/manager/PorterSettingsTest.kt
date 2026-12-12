@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.test.core.app.ApplicationProvider
+import eu.darken.porter.manager.adb.AdbTcpPortChoice
 import eu.darken.porter.manager.updater.UpdateChannel
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -111,6 +112,25 @@ class PorterSettingsTest {
         PorterSettings.setAdbTcpMode(false)
         assertFalse(PorterSettings.adbTcpMode)
         assertFalse(store(PorterSettings.NAME).getBoolean(PorterSettings.Keys.KEY_ADB_TCP_MODE, true))
+    }
+
+    @Test fun adbTcpPortChoiceIsTheDefaultUntilChosen() {
+        PorterSettings.initialize(application)
+        assertEquals(AdbTcpPortChoice.DEFAULT, PorterSettings.adbTcpPortChoice)
+        assertNull(PorterSettings.adbTcpCustomPort)
+
+        PorterSettings.setAdbTcpPortChoice(AdbTcpPortChoice.RANDOM)
+        assertEquals("random", store(PorterSettings.NAME).getString(PorterSettings.Keys.KEY_ADB_TCP_PORT_CHOICE, null))
+        assertEquals(AdbTcpPortChoice.RANDOM, PorterSettings.adbTcpPortChoice)
+
+        PorterSettings.setAdbTcpCustomPort(40123)
+        assertEquals(40123, PorterSettings.adbTcpCustomPort)
+    }
+
+    @Test fun aStoredCustomPortAdbdCannotUseIsIgnored() {
+        PorterSettings.initialize(application)
+        store(PorterSettings.NAME).edit().putInt(PorterSettings.Keys.KEY_ADB_TCP_CUSTOM_PORT, 80).commit()
+        assertNull(PorterSettings.adbTcpCustomPort)
     }
 
     @Test fun updaterStateLivesOutsideTheBackedUpSettings() {

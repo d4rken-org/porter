@@ -190,6 +190,17 @@
     <string name="start_on_boot_how">Dopo il riavvio del dispositivo, Porter si avvia nello stesso modo dell\'ultima volta: tramite il debug wireless o con root.</string>
     <string name="adb_tcp_page_title">ADB su TCP</string>
     <string name="adb_tcp_use">Usa ADB su TCP</string>
+    <string name="adb_tcp_port">Porta</string>
+    <string name="adb_tcp_port_default">Predefinita</string>
+    <string name="adb_tcp_port_default_summary">%1$d, la porta usata normalmente da ADB.</string>
+    <string name="adb_tcp_port_random">Casuale</string>
+    <string name="adb_tcp_port_random_summary">Più difficile da trovare per gli scanner di rete. Provano prima la %1$d. Ogni passaggio sceglie una nuova porta.</string>
+    <string name="adb_tcp_port_custom">Personalizzata</string>
+    <string name="adb_tcp_port_custom_summary">Una porta fissa scelta da te.</string>
+    <string name="adb_tcp_port_custom_hint">Inserisci una porta da %1$d a %2$d.</string>
+    <string name="adb_tcp_port_applies_next">Le modifiche si applicano al prossimo passaggio di ADB a TCP.</string>
+    <string name="adb_tcp_how_switch_random">Dopo un avvio tramite debug wireless, ADB passa a una porta TCP casuale. La connessione non è crittografata.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">Fino al riavvio del dispositivo, ADB accetta connessioni su una porta casuale da ogni rete a cui il dispositivo si connette, senza crittografia. I computer sconosciuti richiedono comunque la tua autorizzazione. Ogni passaggio riavvia ADB, arrestando qualsiasi altra cosa avviata tramite ADB. Attivala solo su reti di cui ti fidi.</string>
     <string name="adb_tcp_status_off">ADB su TCP è disattivato.</string>
     <string name="adb_tcp_status_pending">Porter proverà a passare ADB su TCP al prossimo avvio tramite debug wireless.</string>
     <string name="adb_tcp_status_open">ADB è configurato per usare la porta TCP %1$d.</string>

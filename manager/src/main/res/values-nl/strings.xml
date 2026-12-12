@@ -188,6 +188,17 @@
     <string name="start_on_boot_how">Nadat het apparaat opnieuw is opgestart, start Porter zichzelf op dezelfde manier als de laatste keer: via draadloze foutopsporing of met root.</string>
     <string name="adb_tcp_page_title">ADB via TCP</string>
     <string name="adb_tcp_use">ADB via TCP gebruiken</string>
+    <string name="adb_tcp_port">Poort</string>
+    <string name="adb_tcp_port_default">Standaard</string>
+    <string name="adb_tcp_port_default_summary">%1$d, de poort die ADB normaal gebruikt.</string>
+    <string name="adb_tcp_port_random">Willekeurig</string>
+    <string name="adb_tcp_port_random_summary">Moeilijker te vinden voor netwerkscanners. Die proberen eerst %1$d. Elke overschakeling kiest een nieuwe poort.</string>
+    <string name="adb_tcp_port_custom">Aangepast</string>
+    <string name="adb_tcp_port_custom_summary">Een vaste poort die je zelf kiest.</string>
+    <string name="adb_tcp_port_custom_hint">Voer een poort in van %1$d tot %2$d.</string>
+    <string name="adb_tcp_port_applies_next">Wijzigingen gelden vanaf de volgende keer dat ADB naar TCP overschakelt.</string>
+    <string name="adb_tcp_how_switch_random">Na een start via draadloze foutopsporing schakelt ADB over naar een willekeurige TCP-poort. De verbinding is niet versleuteld.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">Tot het apparaat opnieuw opstart, accepteert ADB zonder versleuteling verbindingen op een willekeurige poort vanaf elk netwerk waarmee het apparaat verbinding maakt. Onbekende computers hebben nog steeds je goedkeuring nodig. Elke overschakeling herstart ADB, waardoor al het andere dat via ADB is gestart, stopt. Schakel dit alleen in op netwerken die je vertrouwt.</string>
     <string name="adb_tcp_status_off">ADB via TCP staat uit.</string>
     <string name="adb_tcp_status_pending">Porter probeert ADB bij de volgende start via draadloze foutopsporing naar TCP over te schakelen.</string>
     <string name="adb_tcp_status_open">ADB is ingesteld om TCP-poort %1$d te gebruiken.</string>

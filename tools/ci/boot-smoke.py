@@ -43,7 +43,8 @@ WIRELESS_OFF_KEY = "wireless_debugging_off"
 WIRELESS_OFF_TITLE = "Turn off wireless debugging"
 ADB_TCP_MODE_KEY = "adb_tcp_mode"
 ADB_TCP_MODE_TITLE = "Keep ADB on TCP until reboot"
-# The port the switch puts adbd on, fixed in the app. Counterpart: PorterSettings.ADB_TCP_MODE_PORT.
+# The port the switch puts adbd on with the app's default port choice, which the suite keeps.
+# Counterpart: PorterSettings.ADB_TCP_MODE_DEFAULT_PORT.
 ADB_TCP_MODE_PORT = "5555"
 # The titles of what the switch asks before it turns on, and before it closes a port left open.
 ADB_TCP_MODE_ASK = "Keep ADB on TCP?"

@@ -175,6 +175,17 @@
     <string name="start_on_boot_how">Kun laite on käynnistynyt uudelleen, Porter käynnistää itsensä samalla tavalla kuin viimeksi: langattoman virheenkorjauksen kautta tai root-oikeuksilla.</string>
     <string name="adb_tcp_page_title">ADB TCP:n kautta</string>
     <string name="adb_tcp_use">Käytä ADB:tä TCP:n kautta</string>
+    <string name="adb_tcp_port">Portti</string>
+    <string name="adb_tcp_port_default">Oletus</string>
+    <string name="adb_tcp_port_default_summary">%1$d, portti, jota ADB yleensä käyttää.</string>
+    <string name="adb_tcp_port_random">Satunnainen</string>
+    <string name="adb_tcp_port_random_summary">Verkkoskannereiden on vaikeampi löytää se. Ne kokeilevat ensin porttia %1$d. Jokainen vaihto valitsee uuden portin.</string>
+    <string name="adb_tcp_port_custom">Mukautettu</string>
+    <string name="adb_tcp_port_custom_summary">Itse valitsemasi kiinteä portti.</string>
+    <string name="adb_tcp_port_custom_hint">Anna portti väliltä %1$d–%2$d.</string>
+    <string name="adb_tcp_port_applies_next">Muutokset tulevat voimaan, kun ADB seuraavan kerran vaihtaa TCP-tilaan.</string>
+    <string name="adb_tcp_how_switch_random">Langattoman virheenkorjauksen kautta tehdyn käynnistyksen jälkeen ADB vaihtaa satunnaiseen TCP-porttiin. Yhteys on salaamaton.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">Laitteen uudelleenkäynnistykseen asti ADB hyväksyy yhteyksiä satunnaisessa portissa jokaisesta verkosta, johon laite liittyy, ilman salausta. Tuntemattomat tietokoneet tarvitsevat edelleen lupasi. Jokainen vaihto käynnistää ADB:n uudelleen, mikä pysäyttää kaiken muun ADB:n kautta käynnistetyn. Ota tämä käyttöön vain luotetuissa verkoissa.</string>
     <string name="adb_tcp_status_off">ADB TCP:n kautta on pois päältä.</string>
     <string name="adb_tcp_status_pending">Porter yrittää vaihtaa ADB:n TCP-tilaan seuraavalla langattoman virheenkorjauksen kautta tehtävällä käynnistyksellä.</string>
     <string name="adb_tcp_status_open">ADB on määritetty käyttämään TCP-porttia %1$d.</string>

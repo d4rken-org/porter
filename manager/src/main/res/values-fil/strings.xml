@@ -192,6 +192,17 @@
     <string name="start_on_boot_how">Pagkatapos mag-restart ng device, sinisimulan ng Porter ang sarili nito sa parehong paraan kung paano ito huling sinimulan: sa pamamagitan ng wireless na pag-debug, o gamit ang root.</string>
     <string name="adb_tcp_page_title">ADB sa TCP</string>
     <string name="adb_tcp_use">Gamitin ang ADB sa TCP</string>
+    <string name="adb_tcp_port">Port</string>
+    <string name="adb_tcp_port_default">Default</string>
+    <string name="adb_tcp_port_default_summary">%1$d, ang port na karaniwang ginagamit ng ADB.</string>
+    <string name="adb_tcp_port_random">Random</string>
+    <string name="adb_tcp_port_random_summary">Mas mahirap mahanap ng mga network scanner. Sinusubukan muna nila ang %1$d. Pumipili ng bagong port ang bawat paglipat.</string>
+    <string name="adb_tcp_port_custom">Custom</string>
+    <string name="adb_tcp_port_custom_summary">Isang nakapirming port na ikaw ang pipili.</string>
+    <string name="adb_tcp_port_custom_hint">Maglagay ng port mula %1$d hanggang %2$d.</string>
+    <string name="adb_tcp_port_applies_next">Malalapat ang mga pagbabago sa susunod na paglipat ng ADB sa TCP.</string>
+    <string name="adb_tcp_how_switch_random">Pagkatapos ng pagsisimula sa pamamagitan ng wireless na pag-debug, lilipat ang ADB sa isang random na TCP port. Hindi naka-encrypt ang koneksyon.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">Hanggang sa mag-reboot ang device, tatanggap ang ADB ng mga koneksyon sa isang random na port mula sa bawat network na sinasalihan ng device, nang walang encryption. Kailangan mo pa ring payagan ang mga hindi kilalang computer. Nire-restart ng bawat paglipat ang ADB, kaya humihinto ang anumang iba pang sinimulan sa pamamagitan ng ADB. I-on lang ito sa mga network na pinagkakatiwalaan mo.</string>
     <string name="adb_tcp_status_off">Naka-off ang ADB sa TCP.</string>
     <string name="adb_tcp_status_pending">Susubukan ng Porter na ilipat ang ADB sa TCP sa susunod na pagsisimula sa pamamagitan ng wireless na pag-debug.</string>
     <string name="adb_tcp_status_open">Nakatakda ang ADB na gumamit ng TCP port %1$d.</string>

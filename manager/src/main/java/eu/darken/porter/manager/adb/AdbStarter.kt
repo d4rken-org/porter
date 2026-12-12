@@ -87,15 +87,19 @@ internal suspend fun startOverAdb(
 
 internal const val TCP_SWITCH_WAIT_MS = 10_000L
 internal const val TCP_SWITCH_POLL_MS = 250L
+private const val SWITCH_PORT_TRIES = 3
 private const val TLS_REDISCOVERY_TIMEOUT_MS = 15_000L
 
 /**
  * Runs [starterCommand] over ADB on [port], each command on its own connection from [connect].
  *
  * With [PorterSettings.adbTcpMode] on, a start over wireless debugging first switches adbd to TCP
- * on [PorterSettings.ADB_TCP_MODE_PORT] and starts over that. The switch restarts adbd, and init
- * kills adbd's process group, so it has to come before the start. It is skipped unless the group
- * could be read and holds no original Shizuku server, and what else it stops is noted, for a
+ * on a port from [switchPort] and starts over that. The switch restarts adbd, and init kills
+ * adbd's process group, so it has to come before the start. It is skipped unless the group could
+ * be read and holds no original Shizuku server, and unless [portFree] finds a port nothing else
+ * listens on: adbd would never bind a taken one while Android keeps reporting it, and later starts
+ * go straight to the reported port. 5555 is not checked, see below; something other than adbd
+ * holding it still leaves that dead port. What else the switch stops is noted, for a
  * background start ([log] null) through [notifyStopped]. A background start skipped for such a
  * Shizuku server says so through [notifyShizukuSkip], and a switch that took withdraws that
  * through [clearShizukuSkip]. A switch that does not take falls back to wireless debugging.
@@ -109,6 +113,8 @@ internal suspend fun <C : Closeable> runStarterOverAdb(
     connect: suspend (port: Int, requireTls: Boolean) -> C,
     command: (C, String, (ByteArray) -> Unit) -> Unit,
     readTcpPort: () -> Int = EnvironmentUtils::getAdbTcpPort,
+    switchPort: () -> Int = { adbTcpSwitchPort(PorterSettings.adbTcpPortChoice, PorterSettings.adbTcpCustomPort) },
+    portFree: (Int) -> Boolean = ::isAdbTcpPortFree,
     discoverTlsPort: suspend (exclude: Int) -> Int? = {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) discoverTlsConnectPort(context, it) else null
     },
@@ -148,7 +154,17 @@ internal suspend fun <C : Closeable> runStarterOverAdb(
         return
     }
 
-    val tcpPort = PorterSettings.ADB_TCP_MODE_PORT
+    // Random draws again for a taken port; a fixed choice returns the same port, which is tried once.
+    // 5555 is not checked: adbd itself listens there without reporting a port where there is no USB,
+    // as on the API 36 emulator, and the switch only moves it.
+    val tried = linkedSetOf<Int>()
+    val tcpPort = generateSequence { switchPort() }.take(SWITCH_PORT_TRIES).filter { tried.add(it) }
+        .firstOrNull { it == PorterSettings.ADB_TCP_MODE_DEFAULT_PORT || portFree(it) }
+    if (tcpPort == null) {
+        note("Not switching ADB to TCP: port ${tried.joinToString(", ")} unavailable")
+        runStarter(connectLogged(port, true))
+        return
+    }
     val others = group.others
     if (others.isEmpty()) note("Switching ADB to TCP port $tcpPort...")
     else note("Switching ADB to TCP port $tcpPort stops: ${others.joinToString(", ") { "${it.name} (pid ${it.pid})" }}")

@@ -166,6 +166,17 @@
     <string name="start_on_boot_how">Nach einem Neustart des Geräts startet sich Porter auf dieselbe Weise wie beim letzten Mal: über Debugging über WLAN oder mit Root.</string>
     <string name="adb_tcp_page_title">ADB über TCP</string>
     <string name="adb_tcp_use">ADB über TCP verwenden</string>
+    <string name="adb_tcp_port">Port</string>
+    <string name="adb_tcp_port_default">Standard</string>
+    <string name="adb_tcp_port_default_summary">%1$d, der Port, den ADB normalerweise nutzt.</string>
+    <string name="adb_tcp_port_random">Zufällig</string>
+    <string name="adb_tcp_port_random_summary">Für Netzwerkscanner schwerer zu finden. Sie probieren zuerst %1$d. Jeder Wechsel wählt einen neuen Port.</string>
+    <string name="adb_tcp_port_custom">Eigener</string>
+    <string name="adb_tcp_port_custom_summary">Ein fester Port deiner Wahl.</string>
+    <string name="adb_tcp_port_custom_hint">Gib einen Port von %1$d bis %2$d ein.</string>
+    <string name="adb_tcp_port_applies_next">Änderungen gelten beim nächsten Wechsel von ADB auf TCP.</string>
+    <string name="adb_tcp_how_switch_random">Nach einem Start über Debugging über WLAN wechselt ADB auf einen zufälligen TCP-Port. Die Verbindung ist unverschlüsselt.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">Bis zum Neustart des Geräts nimmt ADB auf einem zufälligen Port unverschlüsselt Verbindungen aus jedem Netzwerk an, mit dem sich das Gerät verbindet. Unbekannte Computer musst du weiterhin zulassen. Jeder Wechsel startet ADB neu, wodurch alles andere beendet wird, was über ADB gestartet wurde. Schalte das nur in Netzwerken ein, denen du vertraust.</string>
     <string name="adb_tcp_status_off">ADB über TCP ist aus.</string>
     <string name="adb_tcp_status_pending">Porter versucht beim nächsten Start über Debugging über WLAN, ADB auf TCP umzustellen.</string>
     <string name="adb_tcp_status_open">ADB ist für TCP-Port %1$d konfiguriert.</string>

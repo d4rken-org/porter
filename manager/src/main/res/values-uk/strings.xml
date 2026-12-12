@@ -187,6 +187,17 @@
     <string name="start_on_boot_how">Після перезапуску пристрою Porter запускається тим самим способом, що й минулого разу: за допомогою налагодження через Wi-Fi або з root-доступом.</string>
     <string name="adb_tcp_page_title">ADB через TCP</string>
     <string name="adb_tcp_use">Використовувати ADB через TCP</string>
+    <string name="adb_tcp_port">Порт</string>
+    <string name="adb_tcp_port_default">За замовчуванням</string>
+    <string name="adb_tcp_port_default_summary">%1$d, порт, який ADB зазвичай використовує.</string>
+    <string name="adb_tcp_port_random">Випадковий</string>
+    <string name="adb_tcp_port_random_summary">Мережевим сканерам важче його знайти. Вони спершу пробують %1$d. Під час кожного перемикання вибирається новий порт.</string>
+    <string name="adb_tcp_port_custom">Власний</string>
+    <string name="adb_tcp_port_custom_summary">Фіксований порт на ваш вибір.</string>
+    <string name="adb_tcp_port_custom_hint">Введіть порт від %1$d до %2$d.</string>
+    <string name="adb_tcp_port_applies_next">Зміни набудуть чинності під час наступного перемикання ADB на TCP.</string>
+    <string name="adb_tcp_how_switch_random">Після запуску за допомогою налагодження через Wi-Fi ADB перемикається на випадковий TCP-порт. З’єднання не зашифроване.</string>
+    <string name="settings_adb_tcp_mode_enable_message_random">До перезавантаження пристрою ADB приймає з’єднання на випадковому порту з кожної мережі, до якої підключається пристрій, без шифрування. Невідомі комп’ютери все одно потребують вашого схвалення. Кожне перемикання перезапускає ADB, що зупиняє все інше, запущене через ADB. Вмикайте це лише в мережах, яким довіряєте.</string>
     <string name="adb_tcp_status_off">ADB через TCP вимкнено.</string>
     <string name="adb_tcp_status_pending">Porter спробує перемкнути ADB на TCP під час наступного запуску за допомогою налагодження через Wi-Fi.</string>
     <string name="adb_tcp_status_open">ADB налаштовано на використання TCP-порту %1$d.</string>
