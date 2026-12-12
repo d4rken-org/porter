@@ -1,11 +1,16 @@
 package eu.darken.porter.manager.settings
 
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.test.core.app.ApplicationProvider
 import eu.darken.porter.manager.ComposeTest
 import eu.darken.porter.manager.PorterSettings.LaunchMethod
 import eu.darken.porter.manager.R
+import eu.darken.porter.manager.receiver.LastBootStart.Outcome
 import eu.darken.porter.manager.ui.PorterTheme
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -41,10 +46,10 @@ class StartOnBootContentTest : ComposeTest() {
     )
 
     private fun render(requirements: BootRequirements = requirements(), startOnBoot: Boolean = false,
-                       switchEnabled: Boolean = true, showNetworkNote: Boolean = false) {
+                       switchEnabled: Boolean = true, showNetworkNote: Boolean = false, lastBootStart: LastBootStartLine? = null) {
         composeTestRule.setContent {
             PorterTheme(dark = false) {
-                StartOnBootContent(StartOnBootUiState(startOnBoot, switchEnabled, requirements, showNetworkNote), actions)
+                StartOnBootContent(StartOnBootUiState(startOnBoot, switchEnabled, requirements, showNetworkNote, lastBootStart), actions)
             }
         }
     }
@@ -129,5 +134,50 @@ class StartOnBootContentTest : ComposeTest() {
         render(requirements(lastLaunchMode = LaunchMethod.ROOT, notifications = false))
         composeTestRule.onAllNodesWithText(string(R.string.start_on_boot_req_notifications)).assertCountEquals(0)
         composeTestRule.onAllNodesWithText(string(R.string.start_on_boot_recommended)).assertCountEquals(0)
+    }
+
+    private fun lastBootStart(outcome: Outcome) = LastBootStartLine(outcome, "Today, 08:12", "14 seconds")
+
+    @Test fun beforeTheFirstBootStartThePageSaysWhenItShows() {
+        render(startOnBoot = true)
+        composeTestRule.onNodeWithText(string(R.string.start_on_boot_last_none)).assertExists()
+    }
+
+    /** Nothing would fill it. */
+    @Test fun withoutStartOnBootOrARecordTheSectionIsHidden() {
+        render(startOnBoot = false)
+        composeTestRule.onAllNodesWithText(string(R.string.start_on_boot_last)).assertCountEquals(0)
+    }
+
+    @Test fun aRecordStaysVisibleAfterStartOnBootIsTurnedOff() {
+        render(startOnBoot = false, lastBootStart = lastBootStart(Outcome.STARTED))
+        composeTestRule.onNodeWithText(string(R.string.start_on_boot_last)).assertExists()
+    }
+
+    @Test fun aStartedBootStartSaysWhenAndHowLongAfterBoot() {
+        render(lastBootStart = lastBootStart(Outcome.STARTED))
+        composeTestRule.onNodeWithText(context.getString(R.string.start_on_boot_last_started, "Today, 08:12", "14 seconds")).assertExists()
+        composeTestRule.onAllNodesWithText(string(R.string.start_on_boot_last_none)).assertCountEquals(0)
+    }
+
+    @Test fun aFailedBootStartSaysWhy() {
+        render(lastBootStart = lastBootStart(Outcome.ROOT_UNAVAILABLE))
+        composeTestRule.onNodeWithText(context.getString(R.string.start_on_boot_last_failed, "Today, 08:12",
+            string(R.string.start_on_boot_last_reason_root_unavailable))).assertExists()
+    }
+
+    @Test fun everyOutcomeHasItsOwnLine() {
+        var outcome by mutableStateOf(Outcome.TRYING)
+        composeTestRule.setContent {
+            PorterTheme(dark = false) {
+                StartOnBootContent(StartOnBootUiState(false, true, requirements(), false, lastBootStart(outcome)), actions)
+            }
+        }
+        val lines = Outcome.entries.map {
+            outcome = it
+            composeTestRule.onNode(hasText("Today, 08:12", substring = true)).fetchSemanticsNode()
+                .config[SemanticsProperties.Text].joinToString()
+        }
+        assertEquals(lines.size, lines.toSet().size)
     }
 }

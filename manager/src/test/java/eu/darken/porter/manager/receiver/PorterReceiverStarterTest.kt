@@ -7,8 +7,10 @@ import androidx.test.core.app.ApplicationProvider
 import eu.darken.porter.manager.PorterSettings
 import eu.darken.porter.manager.ServerBinder
 import eu.darken.porter.manager.TestApplication
+import eu.darken.porter.manager.receiver.LastBootStart.Outcome
 import eu.darken.porter.manager.utils.PorterStateMachine
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -41,12 +43,17 @@ class PorterReceiverStarterTest {
 
     @Test fun aDeliveredServerIsNotReplacedBeforeTheStateMachineHearsOfIt() {
         ServerBinder.deliver(Binder())
-        PorterReceiverStarter.start(application)
+        assertEquals(Outcome.STARTED_ELSEWHERE, PorterReceiverStarter.start(application))
         assertFalse(startWentAhead())
     }
 
     @Test fun withoutAServerTheStartGoesAhead() {
-        PorterReceiverStarter.start(application)
+        assertEquals(Outcome.PERMISSION_MISSING, PorterReceiverStarter.start(application))
         assertTrue(startWentAhead())
+    }
+
+    @Test fun withoutAnEarlierStartThereIsNothingToRepeat() {
+        PorterSettings.lastLaunchMode = PorterSettings.LaunchMethod.UNKNOWN
+        assertEquals(Outcome.UNSUPPORTED, PorterReceiverStarter.start(application))
     }
 }

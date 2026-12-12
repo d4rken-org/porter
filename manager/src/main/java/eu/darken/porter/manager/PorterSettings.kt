@@ -29,7 +29,7 @@ object PorterSettings {
     /** Refusals from the permission prompt, by uid; device-specific, so outside [NAME] too. */
     const val REFUSALS_NAME = "refusals"
 
-    /** The boot that needs no start-on-boot any more; device-specific, so outside [NAME] too. */
+    /** The boot that needs no start-on-boot any more, and how the last one went; device-specific, so outside [NAME] too. */
     const val BOOT_NAME = "boot"
 
     /** Update check timestamps and the cached release; device-specific, so outside [NAME] too. */
@@ -55,6 +55,10 @@ object PorterSettings {
         const val KEY_LAUNCH_MODE = "mode"
         const val KEY_AUTH_TOKEN = "auth_token"
         const val KEY_STARTED_BOOT = "started_boot"
+        const val KEY_LAST_BOOT_START = "last_boot_start"
+        const val KEY_LAST_BOOT_START_AT = "last_boot_start_at"
+        const val KEY_LAST_BOOT_START_ELAPSED = "last_boot_start_elapsed"
+        const val KEY_LAST_BOOT_START_BOOT = "last_boot_start_boot"
         const val KEY_SHIZUKU_NOTICE_BOOT = "shizuku_notice_boot"
         const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
         const val KEY_UPDATE_CHECK = "update_check"
@@ -72,6 +76,10 @@ object PorterSettings {
 
     val updaterPreferences: SharedPreferences
         get() = checkNotNull(updaterStorage) { "PorterSettings.initialize was not called" }
+
+    /** The [BOOT_NAME] file. */
+    val bootPreferences: SharedPreferences
+        get() = checkNotNull(bootStorage) { "PorterSettings.initialize was not called" }
 
     private val secrets: SharedPreferences
         get() = checkNotNull(secretStorage) { "PorterSettings.initialize was not called" }

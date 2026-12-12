@@ -11,11 +11,11 @@ import androidx.core.view.WindowCompat
 import eu.darken.porter.manager.PorterSettings
 import eu.darken.porter.manager.app.AppActivity
 
+/** Bumped on every change to [preferences]. */
 @Composable
-fun preferencesRevision(): Int {
+fun preferencesRevision(preferences: SharedPreferences = PorterSettings.preferences): Int {
     var revision by remember { mutableIntStateOf(0) }
-    DisposableEffect(Unit) {
-        val preferences = PorterSettings.preferences
+    DisposableEffect(preferences) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> revision++ }
         preferences.registerOnSharedPreferenceChangeListener(listener)
         onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }

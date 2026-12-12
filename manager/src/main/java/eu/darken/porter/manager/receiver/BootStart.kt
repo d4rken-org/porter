@@ -30,8 +30,8 @@ object BootStart {
     private val attached = AtomicBoolean(false)
 
     /**
-     * Marks every boot in which a server is delivered as needing no start, and ends a start that
-     * is still waiting for its turn. Once-only.
+     * Marks every boot in which a server is delivered as needing no start, ends a start that is
+     * still waiting for its turn, and reports the server to [LastBootStart]. Once-only.
      */
     fun attachToPorter(context: Context) {
         if (!attached.compareAndSet(false, true)) return
@@ -43,6 +43,8 @@ object BootStart {
     internal suspend fun follow(context: Context, binders: Flow<IBinder?>) {
         binders.collect { binder ->
             if (binder != null) {
+                // First: the arrival time is what it records, and the lookups below block.
+                LastBootStart.serverArrived(context)
                 serverSeen(context)
                 AdbStartWorker.supersede(context)
             }
@@ -65,7 +67,7 @@ object BootStart {
         return false
     }
 
-    private fun bootCount(context: Context): Int? = try {
+    internal fun bootCount(context: Context): Int? = try {
         Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT)
     } catch (e: Settings.SettingNotFoundException) {
         null

@@ -33,8 +33,10 @@ import eu.darken.porter.manager.R
 import eu.darken.porter.manager.NotificationChannels
 import eu.darken.porter.manager.adb.AdbMdns
 import eu.darken.porter.manager.adb.AdbPairingRequiredException
+import eu.darken.porter.manager.adb.AdbStarter
 import eu.darken.porter.manager.adb.startOverAdb
 import eu.darken.porter.manager.home.HomeActivity
+import eu.darken.porter.manager.receiver.LastBootStart
 import eu.darken.porter.manager.receiver.PorterReceiverStarter
 import eu.darken.porter.manager.receiver.PorterReceiverStarter.WorkerState
 import eu.darken.porter.manager.receiver.PorterReceiverStarter.updateNotification
@@ -180,7 +182,14 @@ class AdbStartWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 }
             }.first()
             
-            startServer(applicationContext, port, tcpPort == null)
+            var launch: Any? = null
+            try {
+                startServer(applicationContext, port, tcpPort == null) { launch = LastBootStart.launched() }
+            } catch (e: Throwable) {
+                // A launch cancelled after its command may still bring its server.
+                if (e !is CancellationException) LastBootStart.launchFailed(launch)
+                throw e
+            }
 
             val nm = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.cancel(PorterReceiverStarter.NOTIFICATION_ID)
@@ -217,6 +226,7 @@ class AdbStartWorker(context: Context, params: WorkerParameters) : CoroutineWork
             throw e
         } catch (e: AdbPairingRequiredException) {
             // No retry can succeed until the user pairs again.
+            LastBootStart.resolve(applicationContext, LastBootStart.Outcome.PAIRING_REQUIRED)
             PorterStateMachine.instance.update()
             val nm = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.cancel(PorterReceiverStarter.NOTIFICATION_ID)
@@ -334,6 +344,14 @@ class AdbStartWorker(context: Context, params: WorkerParameters) : CoroutineWork
             }
         }
 
+        /** Whether an attempt is waiting or running. */
+        fun attempting(context: Context): Boolean = try {
+            workStates(context).any { it == WorkInfo.State.ENQUEUED || it == WorkInfo.State.RUNNING || it == WorkInfo.State.BLOCKED }
+        } catch (e: Exception) {
+            LOGGER.w(e, "Look up the ADB start")
+            false
+        }
+
         @VisibleForTesting
         internal fun supersedes(states: List<WorkInfo.State>): Boolean =
             WorkInfo.State.ENQUEUED in states && WorkInfo.State.RUNNING !in states
@@ -349,9 +367,10 @@ class AdbStartWorker(context: Context, params: WorkerParameters) : CoroutineWork
             nm.cancel(PorterReceiverStarter.NOTIFICATION_ID)
         }
 
+        /** The last argument runs right before the starter command is sent. */
         @VisibleForTesting
-        internal var startServer: suspend (Context, Int, Boolean) -> Unit = { context, port, requireTls ->
-            startOverAdb(context, port, requireTls = requireTls)
+        internal var startServer: suspend (Context, Int, Boolean, () -> Unit) -> Unit = { context, port, requireTls, onLaunch ->
+            startOverAdb(context, port, requireTls = requireTls, start = { c, p, tls, log -> AdbStarter.startAdb(c, p, tls, log, onLaunch) })
         }
 
         @VisibleForTesting
