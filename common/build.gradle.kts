@@ -39,6 +39,8 @@ abstract class GeneratePorterBuildIdentity : DefaultTask() {
 val identity = tasks.register<GeneratePorterBuildIdentity>("generatePorterBuildIdentity") {
     sourceInputs.from(rootProject.fileTree(rootProject.rootDir) {
         include("*.gradle.kts", "buildSrc/build.gradle.kts", "buildSrc/src/**", "gradle/**", "gradle.properties", "version.properties")
+        // F-Droid's scanner deletes it before building (fdroidserver 2.4).
+        exclude("gradle/wrapper/gradle-wrapper.jar")
     })
     val sdkModules = listOf("aidl", "shared", "server-shared", "porsh") +
         listOf("protocol", "manager-protocol", "sdk", "shizuku-compat").filter { rootProject.findProject(":$it") != null }

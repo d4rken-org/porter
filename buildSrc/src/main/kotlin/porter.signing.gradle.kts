@@ -3,11 +3,17 @@ import eu.darken.porter.release.ReleaseSigning
 import java.util.Properties
 
 /*
- * Applied by the application modules that ship a signed APK. Fills the "sign" signing config from
- * CI environment variables, else from ~/.config/projects/eu.darken.porter/signing-foss.properties,
- * else from the debug key, and refuses a release build that would fall through to the debug key
- * unless it is declared development-only. With -Pporter.unsignedRelease=true, release builds are
- * unsigned instead, for comparison with the signed downloads of the same release.
+ * Applied by the application modules that ship a signed APK. Creates their release "sign" signing
+ * config and fills it from CI environment variables, else from
+ * ~/.config/projects/eu.darken.porter/signing-foss.properties, else from the debug key, and refuses a
+ * release build that would fall through to the debug key unless it is declared development-only.
+ * With -Pporter.unsignedRelease=true, release builds are unsigned instead, for comparison with the
+ * signed downloads of the same release.
+ *
+ * Module build scripts must not configure signing: F-Droid deletes signing lines from every
+ * build.gradle(.kts) before building (fdroidserver 2.4, common.remove_signing_keys).
+ * Counterparts: generatePorterBuildIdentity in common/build.gradle.kts, and the
+ * "Keep signing out of module build scripts" step in .github/workflows/app.yml.
  */
 
 val signingFile = File(System.getProperty("user.home"), ".config/projects/eu.darken.porter/signing-foss.properties")
@@ -26,13 +32,13 @@ if (signingEnv.values.any { !it.isNullOrEmpty() } && !hasEnvSigning) {
 }
 
 plugins.withId("com.android.application") {
-    // After the module's own android block, which is where the "sign" config is created.
     extensions.getByType<ApplicationAndroidComponentsExtension>().finalizeDsl { android ->
         if (unsignedRelease) {
             android.buildTypes.getByName("release").signingConfig = null
             return@finalizeDsl
         }
-        val sign = android.signingConfigs.getByName("sign")
+        val sign = android.signingConfigs.create("sign")
+        android.buildTypes.getByName("release").signingConfig = sign
         if (hasEnvSigning) {
             sign.storeFile = file(signingEnv.getValue("STORE_PATH"))
             sign.storePassword = signingEnv["STORE_PASSWORD"]

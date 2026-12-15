@@ -105,6 +105,19 @@ jobs:
           submodules: recursive
           persist-credentials: false
       - uses: ./.github/actions/sdk-branch
+      # Rationale: header of buildSrc/src/main/kotlin/porter.signing.gradle.kts.
+      - name: Keep signing out of module build scripts
+        run: |
+          set -euo pipefail
+          git ls-files -z --recurse-submodules -- '*build.gradle' '*build.gradle.kts' | grep -zvE '^(probe|api/tests)/' > "$RUNNER_TEMP/build-scripts"
+          mapfile -d '' -t scripts < "$RUNNER_TEMP/build-scripts"
+          status=0
+          grep -n 'signingConfig' -- "${scripts[@]}" || status=$?
+          if [ "$status" -eq 0 ]; then
+            echo "::error::Configure signing in buildSrc/src/main/kotlin/porter.signing.gradle.kts, not in build scripts"
+            exit 1
+          fi
+          [ "$status" -eq 1 ]
       - uses: ./.github/actions/android-setup
       - name: Copy the sources for an independent rebuild
         run: cp -a "$GITHUB_WORKSPACE/." "$RUNNER_TEMP/rebuild"
@@ -118,7 +131,10 @@ jobs:
           cp manager/build/outputs/apk/foss/release/*.apk compat/build/outputs/apk/release/*.apk "$RUNNER_TEMP/signed/"
       - name: Build the same release unsigned from the copy
         working-directory: ${{ runner.temp }}/rebuild
-        run: ./gradlew --no-build-cache :manager:assembleFossRelease -Pporter.unsignedRelease=true -Pporter.compatSignatureFrom="$(echo "$RUNNER_TEMP"/signed/porter-compat-*.apk)"
+        run: |
+          # Counterpart: generatePorterBuildIdentity in common/build.gradle.kts.
+          rm gradle/wrapper/gradle-wrapper.jar
+          "$GITHUB_WORKSPACE/gradlew" --no-build-cache :manager:assembleFossRelease -Pporter.unsignedRelease=true -Pporter.compatSignatureFrom="$(echo "$RUNNER_TEMP"/signed/porter-compat-*.apk)"
       - name: Compare with the signed release
         run: python3 tools/ci/compare-unsigned.py "$(echo "$RUNNER_TEMP"/signed/porter-v*-release.apk)" "$(echo "$RUNNER_TEMP"/rebuild/manager/build/outputs/apk/foss/release/porter-v*-release.apk)"
 
