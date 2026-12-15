@@ -105,19 +105,6 @@ jobs:
           submodules: recursive
           persist-credentials: false
       - uses: ./.github/actions/sdk-branch
-      # Rationale: header of buildSrc/src/main/kotlin/porter.signing.gradle.kts.
-      - name: Keep signing out of module build scripts
-        run: |
-          set -euo pipefail
-          git ls-files -z --recurse-submodules -- '*build.gradle' '*build.gradle.kts' | grep -zvE '^(probe|api/tests)/' > "$RUNNER_TEMP/build-scripts"
-          mapfile -d '' -t scripts < "$RUNNER_TEMP/build-scripts"
-          status=0
-          grep -n 'signingConfig' -- "${scripts[@]}" || status=$?
-          if [ "$status" -eq 0 ]; then
-            echo "::error::Configure signing in buildSrc/src/main/kotlin/porter.signing.gradle.kts, not in build scripts"
-            exit 1
-          fi
-          [ "$status" -eq 1 ]
       - uses: ./.github/actions/android-setup
       - name: Copy the sources for an independent rebuild
         run: cp -a "$GITHUB_WORKSPACE/." "$RUNNER_TEMP/rebuild"

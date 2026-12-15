@@ -10,10 +10,7 @@ import java.util.Properties
  * With -Pporter.unsignedRelease=true, release builds are unsigned instead, for comparison with the
  * signed downloads of the same release.
  *
- * Module build scripts must not configure signing: F-Droid deletes signing lines from every
- * build.gradle(.kts) before building (fdroidserver 2.4, common.remove_signing_keys).
- * Counterparts: generatePorterBuildIdentity in common/build.gradle.kts, and the
- * "Keep signing out of module build scripts" step in .github/workflows/app.yml.
+ * Counterpart: generatePorterBuildIdentity in common/build.gradle.kts.
  */
 
 val signingFile = File(System.getProperty("user.home"), ".config/projects/eu.darken.porter/signing-foss.properties")
