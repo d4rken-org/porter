@@ -38,7 +38,7 @@
   <div class="page">
     <nav class="guide-nav" aria-label="{{ ui.guide }}" data-i18n-label="guide">
       <h2 data-i18n="users">{{ ui.users }}</h2>
-      {% assign guides = 'index,setup,compatibility,troubleshooting' | split: ',' %}
+      {% assign guides = 'index,setup,common-setups,compatibility,troubleshooting' | split: ',' %}
       {% for name in guides %}
         {% assign guide = site.pages | where: 'translation_key', name | first %}
         <a href="{{ guide.url | remove: '.html' | relative_url }}" data-i18n="{{ name }}"{% if page.translation_key == name %} aria-current="page"{% endif %}>{{ ui[name] }}</a>
