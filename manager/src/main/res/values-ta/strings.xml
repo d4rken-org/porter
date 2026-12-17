@@ -7,7 +7,7 @@
     <string name="home_adb_title"><![CDATA[முதலில், திறன்பேசியை கணினியுடன் இணைக்கவும்]]></string>
     <string name="home_adb_description"><![CDATA[Root அணுகல் இல்லாத பட்சத்தில், adb பயன்படுத்தி Porter வை தொடங்க வேண்டும் (கணினி இணைப்பு தேவை). ஒவ்வொரு முறை திறன்பேசி மறுதொடக்கம் ஆகும்போதும் இச்செயலை செய்ய வேண்டும். <b><a href=\"%1$s\">உதவி பக்கத்தை படிக்கவும்</a></b>]]></string>
     <string name="home_adb_button_view_command">கட்டளையைக் காட்டு</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face="monospace">%1$s</font><br><br>* வேறு சில பரிசீலனைகள் உள்ளன, முதலில் நீங்கள் உதவியைப் படித்திருப்பதை உறுதிப்படுத்தவும்.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>பல சாதனங்கள் இணைக்கப்பட்டிருந்தால், adb-க்குப் பிறகு -s SERIAL சேர்க்கவும். Porter-ஐப் புதுப்பித்த பிறகு புதிய கட்டளையைப் பெறவும். <b><a href=\"%2$s\">அமைவு உதவி</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">அனுப்பவும்</string>
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[வயர்லெஸ் பிழைத்திருத்தம் மூலம் தொடங்கவும்]]></string>

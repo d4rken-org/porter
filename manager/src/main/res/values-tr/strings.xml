@@ -7,7 +7,7 @@
     <string name="home_adb_title"><![CDATA[Bilgisayara bağlanarak başlatın]]></string>
     <string name="home_adb_description"><![CDATA[Rootsuz cihazlar için Porter’ı başlatmak için adb kullanmanız gerekir (bilgisayar bağlantısı gerektirir). Bu işlemin cihaz her yeniden başlatıldığında tekrarlanması gerekir. Lütfen <b><a href=\"%1$s\">yardımı okuyun</a></b>.]]></string>
     <string name="home_adb_button_view_command">Komutu görüntüle</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face=\"monospace\">%1$s</font><br><br>* Başka hususlar da var, lütfen önce yardımı okuduğunuzu onaylayın.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>Birden fazla cihaz bağlıysa adb sonrasına -s SERIAL ekleyin. Porter güncellendikten sonra yeni bir komut alın. <b><a href=\"%2$s\">Kurulum yardımı</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">Gönder</string>
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[Kablosuz hata ayıklama ile başlat]]></string>

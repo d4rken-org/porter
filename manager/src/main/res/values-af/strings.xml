@@ -7,7 +7,7 @@
     <string name="home_adb_title"><![CDATA[Begin deur aan \'n rekenaar te koppel]]></string>
     <string name="home_adb_description"><![CDATA[Vir toestelle sonder root, moet jy adb gebruik om Porter te begin (vereis rekenaarverbinding). Hierdie proses moet elke keer herhaal word wanneer die toestel herbegin word. Lees asseblief <b><a href=\"%1$s\">die hulp</a></b>.]]></string>
     <string name="home_adb_button_view_command">Bekyk opdrag</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face="monospace">%1$s</font><br><br>* Daar is nog \'n paar oorwegings, bevestig asseblief dat u eers die hulp gelees het.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>Met verskeie toestelle gekoppel, voeg -s SERIAL na adb by. Kry ’n nuwe opdrag nadat jy Porter opgedateer het. <b><a href=\"%2$s\">Opstelhulp</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">Stuur</string>
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[Begin via draadlose ontfouting]]></string>

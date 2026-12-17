@@ -7,7 +7,7 @@
     <string name="home_adb_title"><![CDATA[Avvia collegandoti ad un computer]]></string>
     <string name="home_adb_description"><![CDATA[Per i dispositivi non rootati occorre usare adb per avviare Porter (serve una connessione ad un computer). Questo processo deve essere ripetuto ogni volta che il dispositivo viene riavviato. Per favore <b><a href=\"%1$s\">leggi la guida</a></b>.]]></string>
     <string name="home_adb_button_view_command">Visualizza comando</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face=\"monospace\">%1$s</font><br><br>* Ci sono altre considerazioni, conferma di aver letto prima la guida.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>Con più dispositivi collegati, aggiungi -s SERIAL dopo adb. Dopo aver aggiornato Porter, ottieni un nuovo comando. <b><a href=\"%2$s\">Guida alla configurazione</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">Invia</string>
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[Avvia tramite Debug Wireless]]></string>

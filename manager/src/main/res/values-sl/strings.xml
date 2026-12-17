@@ -7,7 +7,7 @@
     <string name="home_adb_title"><![CDATA[Začni z povezovanjem na računalnik]]></string>
     <string name="home_adb_description"><![CDATA[Za naprave brez root-a, potrebujete adb, da zaženete Porter (potrebna je računalniška povezava). Ta proces je potrebno ponoviti vsakič, ko se naprava ponovno zažene. Prosimo <b><a href=\"%1$s\">preberite pomoč</a></b>.]]></string>
     <string name="home_adb_button_view_command">Pokaži ukaz</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face=monospace>%1$s</font><br><br>* Obstaja nekaj premislekov. Prosimo, potrdite, da ste najprej prebrali pomoč.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>Če je povezanih več naprav, za adb dodajte -s SERIAL. Po posodobitvi Porterja pridobite nov ukaz. <b><a href=\"%2$s\">Pomoč pri nastavitvi</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">Pošlji</string>
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[Začni prek brezžičnega odpravljanja napak]]></string>

@@ -7,7 +7,7 @@
     <string name="home_adb_title"><![CDATA[Start med å koble til en datamaskin]]></string>
     <string name="home_adb_description"><![CDATA[For enheter uten root må du bruke adb for å starte Porter (krever datamaskintilkobling). Denne prosessen må gjentas hver gang enheten startes på nytt. Vennligst <b><a href=\"%1$s\">les hjelpen</a></b>.]]></string>
     <string name="home_adb_button_view_command">Vis kommando</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face="monospace">%1$s</font><br><br>* Det er noen andre hensyn å ta. Vennligst bekreft at du har lest hjelpen først.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>Med flere enheter tilkoblet legger du til -s SERIAL etter adb. Hent en ny kommando etter at du har oppdatert Porter. <b><a href=\"%2$s\">Hjelp til oppsett</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">Send</string>
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[Start via trådløs feilsøking]]></string>

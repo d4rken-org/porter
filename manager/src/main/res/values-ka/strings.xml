@@ -7,7 +7,7 @@
     <string name="home_adb_title"><![CDATA[დაიწყე კომპიუტერთან დაკავშირებით]]></string>
     <string name="home_adb_description"><![CDATA[არა დარუთული მოწყობილობებისთვის, Porter რომ ჩართო შენ გჭირდება ადბ-ს გამოყენება(საჭიროებს კომპიუტერთან კავშირს). ეს პროცესი უნდა გაიმეოროთ თქვენი მოწყობილობის ყოველ გადატვირთვაზე. გთხოვთ <b><a href=\"%1$s\">წაიკითხოთ დახმარება</a></b>.]]></string>
     <string name="home_adb_button_view_command">ბრძანების ნახვა</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face="monospace">%1$s</font><br><br>* არსებობს სხვა მოსაზრებები, გთხოვთ, დაადასტუროთ, რომ ჯერ წაიკითხეთ დახმარება.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>თუ რამდენიმე მოწყობილობაა დაკავშირებული, adb-ის შემდეგ დაამატეთ -s SERIAL. Porter-ის განახლების შემდეგ აიღეთ ახალი ბრძანება. <b><a href=\"%2$s\">დაყენების დახმარება</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">გაგზავნა</string>
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[დაიწყეთ უსადენო გამართვის საშუალებით]]></string>

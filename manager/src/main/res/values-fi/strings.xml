@@ -7,7 +7,7 @@
     <string name="home_adb_title"><![CDATA[Käynnistä yhdistämällä tietokoneeseen]]></string>
     <string name="home_adb_description"><![CDATA[Laitteilla, joilla ei ole rootia, Porter on käynnistettävä adb:llä (vaatii tietokoneyhteyden). Tämä on toistettava aina, kun laite käynnistetään uudelleen. <b><a href=\"%1$s\">Lue ohje</a></b>.]]></string>
     <string name="home_adb_button_view_command">Näytä komento</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face="monospace">%1$s</font><br><br>* On muitakin huomioita, vahvista ensin, että olet lukenut ohjeen.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>Jos useita laitteita on liitetty, lisää -s SERIAL adb:n perään. Hae uusi komento Porterin päivityksen jälkeen. <b><a href=\"%2$s\">Käyttöönoton ohje</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">Lähetä</string>
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[Käynnistä langattomalla virheenkorjauksella]]></string>

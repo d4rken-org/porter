@@ -7,7 +7,7 @@
     <string name="home_adb_title"><![CDATA[Magsimula sa pamamagitan ng pagkonekta sa kompyuter]]></string>
     <string name="home_adb_description"><![CDATA[Kailangan mong gumamit ng adb para masimulan ang Porter kung walang root ang device mo (kailangang kumonekta sa kompyuter). Dapat ulitin ito tuwing nare-restart ang device mo. Mangyaring <b><a href=\"%1$s\">sumangguni sa gabay</a></b>.]]></string>
     <string name="home_adb_button_view_command">Tingnan ang command</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face=\"monospace\">%1$s</font><br><br>* May iba pang mga dapat ikonsidera, siguraduhin munang nabasa mo na ang gabay.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>Kung maraming device ang nakakonekta, idagdag ang -s SERIAL pagkatapos ng adb. Kumuha ng bagong command pagkatapos i-update ang Porter. <b><a href=\"%2$s\">Tulong sa setup</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">Ipadala</string>
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[Simulan gamit ang Wireless na pag-debug]]></string>

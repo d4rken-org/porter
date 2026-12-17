@@ -7,7 +7,7 @@
     <string name="home_adb_title"><![CDATA[Kompüterə qoşularaq başlayın]]></string>
     <string name="home_adb_description"><![CDATA[Root olmayan cihazlarda Porter-i işə salmaq üçün adb-dən istifadə etməlisiniz (kompüter bağlantısı tələb olunur). Cihaz hər dəfə yenidən işə salındıqda bu proses təkrarlanmalıdır. Lütfən, <b><a href=\"%1$s\">yardımı oxuyun</a></b>.]]></string>
     <string name="home_adb_button_view_command">Əmrə baxın</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face=\"monospace\">%1$s</font><br><br>* Bəzi başqa mülahizələr də var, lütfən, əvvəlcə yardımı oxuduğunuzu təsdiqləyin.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>Bir neçə cihaz qoşulubsa, adb-dən sonra -s SERIAL əlavə edin. Porter-i yenilədikdən sonra yeni əmr alın. <b><a href=\"%2$s\">Quraşdırma yardımı</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">Göndər</string>
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[Simsiz sazlama ilə başladın]]></string>

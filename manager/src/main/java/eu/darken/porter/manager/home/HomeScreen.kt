@@ -13,6 +13,7 @@ import androidx.compose.material.icons.twotone.Tag
 import androidx.compose.material.icons.twotone.Wifi
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -57,7 +58,8 @@ internal data class HomeActions(
 
 @Composable
 internal fun HomeScreenContent(state: HomeUiState, actions: HomeActions, modifier: Modifier = Modifier,
-                               listState: LazyListState = rememberLazyListState()) {
+                               listState: LazyListState = rememberLazyListState(),
+                               snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }) {
     val resources = LocalContext.current.resources
     val apps = state.appsState
     val compat = state.compatState
@@ -65,7 +67,8 @@ internal fun HomeScreenContent(state: HomeUiState, actions: HomeActions, modifie
     val countsAvailable = running && !apps.loading && apps.error == null
     val discoveryAvailable = countsAvailable && !apps.legacy && apps.failedUsers.isEmpty()
     PorterScaffold(stringResource(R.string.app_name), subtitle = stringResource(R.string.porter_home_subtitle),
-        titleIcon = homeTitleIcon(running, state.statusUi.restricted), titleBadge = state.buildBadge, actions = {
+        titleIcon = homeTitleIcon(running, state.statusUi.restricted), titleBadge = state.buildBadge,
+        snackbarHost = { SnackbarHost(snackbarHostState) }, actions = {
             IconButton(onClick = actions.onOpenSettings) {
                 Icon(Icons.TwoTone.Settings, stringResource(R.string.settings_title))
             }

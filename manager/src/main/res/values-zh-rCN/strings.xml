@@ -8,7 +8,7 @@
     <string name="home_adb_title"><![CDATA[通过连接电脑启动]]></string>
     <string name="home_adb_description"><![CDATA[对于没有 root 的设备，需要借助 adb 来启动 Porter（需要连接电脑）。设备每次重启后都需要重新进行此过程。请<b><a href=\"%1$s\">阅读帮助</a></b>。]]></string>
     <string name="home_adb_button_view_command">查看命令</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face="monospace">%1$s</font><br><br>* 还有一些其他注意事项，请确认您已先阅读帮助。]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>连接了多台设备时，请在 adb 后添加 -s SERIAL。更新 Porter 后请获取新命令。<b><a href=\"%2$s\">设置帮助</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">发送</string>
 
     <!-- Home - Wireless Adb -->
