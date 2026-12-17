@@ -7,7 +7,7 @@
     <string name="home_adb_title"><![CDATA[Începe prin a te conecta la un computer]]></string>
     <string name="home_adb_description"><![CDATA[Pentru dispozitivele fără root, trebuie să utilizezi adb pentru a porni Porter (necesită conexiune la computer). Acest proces trebuie repetat de fiecare dată când dispozitivul este repornit. <b><a href=\"%1$s\">Citește ajutorul</a></b>.]]></string>
     <string name="home_adb_button_view_command">Vizualizare comandă</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face=\"monospace\">%1$s</font><br><br>* Există și alte considerații, mai întâi confirmă că ai citit ajutorul.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>Cu mai multe dispozitive conectate, adaugă -s SERIAL după adb. Obține o comandă nouă după actualizarea Porter. <b><a href=\"%2$s\">Ajutor pentru configurare</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">Trimitere</string>
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[Pornește prin remedierea erorilor wireless]]></string>

@@ -7,7 +7,7 @@
     <string name="home_adb_title"><![CDATA[Spustit připojením k počítači]]></string>
     <string name="home_adb_description"><![CDATA[U zařízení bez root musíte ke spuštění Porter použít adb (vyžaduje připojení k počítači). Tento proces je třeba opakovat při každém restartu zařízení. Přečtěte si prosím <b> <a href=\"%1$s\"> nápovědu </a> </b>.]]></string>
     <string name="home_adb_button_view_command">Zobrazit příkaz</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face=\"monospace\">%1$s</font><br><br>* Existuje několik dalších úvah, nejprve prosím potvrďte přečtení nápovědy.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>Je-li připojeno více zařízení, přidejte za adb -s SERIAL. Po aktualizaci Porteru si zobrazte nový příkaz. <b><a href=\"%2$s\">Nápověda k nastavení</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">Odeslat</string>
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[Spustit pomocí bezdrátového ladění]]></string>

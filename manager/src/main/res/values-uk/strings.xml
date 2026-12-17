@@ -7,7 +7,7 @@
     <string name="home_adb_title"><![CDATA[Почніть з підключення до ПК]]></string>
     <string name="home_adb_description"><![CDATA[Для пристроїв без root потрібно використовувати ADB для запуску Porter (потрібне підключення до комп’ютера). Цей процес потрібно повторювати кожного разу, коли пристрій перезавантажується. Будь ласка, <b><a href="%1$s">прочитайте довідку</a></b>.]]></string>
     <string name="home_adb_button_view_command">Переглянути adb команду</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face="monospace">%1$s</font><br><br>* Є деякі інші міркування, будь ласка, підтвердьте, що ви прочитали довідку спочатку.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>Якщо підключено кілька пристроїв, додайте -s SERIAL після adb. Після оновлення Porter отримайте нову команду. <b><a href=\"%2$s\">Довідка з налаштування</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">Відправити</string>
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[Запуск за допомогою налагоджування через Wi-Fi]]></string>

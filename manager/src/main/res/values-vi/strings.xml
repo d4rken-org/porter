@@ -7,7 +7,7 @@
     <string name="home_adb_title"><![CDATA[Bắt đầu bằng cách kết nối với máy tính]]></string>
     <string name="home_adb_description"><![CDATA[Đối với thiết bị không có root, bạn cần sử dụng adb để khởi động Porter (yêu cầu kết nối máy tính). Quá trình này cần được lặp lại mỗi khi thiết bị được khởi động lại. Vui lòng <b><a href="%1$s">đọc phần trợ giúp</a></b>.]]></string>
     <string name="home_adb_button_view_command">Xem lệnh</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face=monospace>%1$s</font><br><br>* Có một số cân nhắc khác, vui lòng xác nhận rằng bạn đã đọc phần trợ giúp trước.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>Nếu kết nối nhiều thiết bị, hãy thêm -s SERIAL sau adb. Hãy lấy lệnh mới sau khi cập nhật Porter. <b><a href=\"%2$s\">Trợ giúp thiết lập</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">Gửi</string>
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[Bắt đầu thông qua Gỡ lỗi không dây]]></string>

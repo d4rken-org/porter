@@ -8,7 +8,7 @@
     <string name="home_adb_title"><![CDATA[コンピュータに接続して開始]]></string>
     <string name="home_adb_description"><![CDATA[root権限のないデバイスでは、adbを使ってPorterを起動する必要があります（コンピュータへの接続が必要です）。この操作はデバイスを再起動するたびに繰り返す必要があります。<b><a href=\"%1$s\">ヘルプをお読みください</a></b>。]]></string>
     <string name="home_adb_button_view_command">コマンドを表示</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face="monospace">%1$s</font><br><br>* その他にも注意点がありますので、まずヘルプをお読みになったことをご確認ください。]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>複数のデバイスを接続している場合は、adb の後に -s SERIAL を追加してください。Porter を更新したら、新しいコマンドを取得してください。<b><a href=\"%2$s\">セットアップのヘルプ</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">送信</string>
 
     <!-- Home - Wireless Adb -->

@@ -29,9 +29,11 @@ import eu.darken.porter.manager.R
 fun PorterScaffold(title: String, onBack: (() -> Unit)? = null, subtitle: String? = null,
                    @DrawableRes titleIcon: Int? = null,
                    titleBadge: String? = null,
+                   snackbarHost: @Composable () -> Unit = {},
                    actions: @Composable RowScope.() -> Unit = {}, content: @Composable (PaddingValues) -> Unit) {
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
+        snackbarHost = snackbarHost,
         topBar = {
             TopAppBar(title = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

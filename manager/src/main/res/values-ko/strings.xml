@@ -7,7 +7,7 @@
     <string name="home_adb_title"><![CDATA[컴퓨터에 연결하여 시작]]></string>
     <string name="home_adb_description"><![CDATA[루팅되지 않은 기기에서는 adb를 사용하여 Porter를 시작해야 합니다(컴퓨터 연결 필요). 기기를 다시 시작할 때마다 이 과정을 반복해야 합니다. <b><a href=\"%1$s\">도움말</a></b>을 읽어 주세요.]]></string>
     <string name="home_adb_button_view_command">명령어 보기</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face="monospace">%1$s</font><br><br>* 몇 가지 다른 참고 사항이 있으므로, 도움말을 먼저 확인하세요.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>여러 기기가 연결된 경우 adb 뒤에 -s SERIAL을 추가하세요. Porter를 업데이트한 후에는 새 명령어를 받으세요. <b><a href=\"%2$s\">설정 도움말</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">보내기</string>
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[무선 디버깅으로 시작]]></string>
