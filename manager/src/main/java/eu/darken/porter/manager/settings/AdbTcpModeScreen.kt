@@ -104,7 +104,7 @@ internal fun AdbTcpModeContent(state: AdbTcpModeUiState, actions: AdbTcpModeActi
             PageText(stringResource(R.string.settings_adb_tcp_mode_plain))
             if (state.adbTcpMode) {
                 val color = MaterialTheme.colorScheme.error
-                Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.padding(horizontal = 24.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(Icons.TwoTone.Warning, null, Modifier.padding(top = 1.dp).size(18.dp), tint = color)
                     Text(stringResource(R.string.settings_adb_tcp_mode_caveat), style = MaterialTheme.typography.bodyMedium, color = color)
                 }
@@ -202,7 +202,7 @@ private fun PortChoice(
         OutlinedTextField(
             value = customText,
             onValueChange = onCustomTextChange,
-            modifier = Modifier.padding(start = 56.dp, end = 16.dp, bottom = 4.dp).fillMaxWidth()
+            modifier = Modifier.padding(start = 64.dp, end = 24.dp, bottom = 4.dp).fillMaxWidth()
                 .onFocusChanged {
                     if (focused && !it.isFocused) commitCustom()
                     focused = it.isFocused
@@ -223,7 +223,7 @@ private fun PortChoice(
 @Composable
 private fun PortOption(selected: Boolean, title: String, summary: String, onSelect: () -> Unit) {
     Row(Modifier.fillMaxWidth().selectable(selected, role = Role.RadioButton, onClick = onSelect)
-        .padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.Top) {
+        .padding(horizontal = 24.dp, vertical = 8.dp), verticalAlignment = Alignment.Top) {
         RadioButton(selected = selected, onClick = null)
         Column(Modifier.padding(start = 16.dp).weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)

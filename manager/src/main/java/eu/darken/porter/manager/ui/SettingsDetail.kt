@@ -28,7 +28,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.darken.porter.manager.R
 
-private val RowShape = RoundedCornerShape(14.dp)
+internal val SettingsRowShape = RoundedCornerShape(14.dp)
 
 /**
  * A switch drawn at about 40×24 dp. It takes no input: the row around it toggles, which keeps
@@ -65,7 +65,7 @@ fun SettingsDetailSwitch(
     val spoken = listOfNotNull(summary.takeIf { onDetails == null }, note, caveat, attention)
     Column(Modifier.fillMaxWidth()) {
         Row(
-            Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp).fillMaxWidth().clip(RowShape)
+            Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp).fillMaxWidth().clip(SettingsRowShape)
                 .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
                 .then(if (spoken.isEmpty()) Modifier else Modifier.semantics { contentDescription = (listOf(title) + spoken).joinToString("\n") })
                 .heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp),
@@ -87,7 +87,7 @@ fun SettingsDetailSwitch(
                 verticalArrangement = Arrangement.spacedBy(4.dp), content = body)
         } else {
             Column(
-                Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp).fillMaxWidth().clip(RowShape)
+                Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp).fillMaxWidth().clip(SettingsRowShape)
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .clickable(onClickLabel = stringResource(R.string.settings_details_for, title), role = Role.Button, onClick = onDetails)
                     .padding(horizontal = 12.dp, vertical = 10.dp),

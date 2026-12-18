@@ -6,6 +6,8 @@ import androidx.test.core.app.ApplicationProvider
 import eu.darken.porter.manager.ComposeTest
 import eu.darken.porter.manager.R
 import eu.darken.porter.manager.ui.PorterTheme
+import eu.darken.porter.manager.ui.settingsItemArrow
+import eu.darken.porter.manager.ui.settingsItemValue
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.robolectric.annotation.Config
@@ -53,7 +55,10 @@ class GeneralSettingsContentTest : ComposeTest() {
 
     @Test fun aSelectableThemeColorRowIsEnabled() {
         render()
-        composeTestRule.onNodeWithText(string(R.string.porter_theme_color)).assertIsEnabled()
+        val title = string(R.string.porter_theme_color)
+        composeTestRule.onNodeWithText(title).assertIsEnabled()
+        composeTestRule.onNode(settingsItemValue(title), useUnmergedTree = true).assert(hasText("Blue"))
+        composeTestRule.onAllNodes(settingsItemArrow(title), useUnmergedTree = true).assertCountEquals(1)
     }
 
     @Test fun unsupportedUpdateCheckHidesItsRows() {
@@ -75,6 +80,23 @@ class GeneralSettingsContentTest : ComposeTest() {
         render(state().copy(updateCheckSupported = true, updateCheck = false, updateChannelLabel = "Production"))
         composeTestRule.onNodeWithText(string(R.string.updater_check)).assertIsOff().performClick()
         assertEquals(listOf("updateCheck=true"), clicks.toList())
+    }
+
+    /** One switch node per row, which also speaks the summary the row draws below it. */
+    @Test fun updateCheckIsASingleSwitch() {
+        render(state().copy(updateCheckSupported = true, updateCheck = true, updateChannelLabel = "Production"))
+        composeTestRule.onAllNodes(isToggleable()).assertCountEquals(1)
+        composeTestRule.onNode(isToggleable())
+            .assert(hasText(string(R.string.updater_check)))
+            .assert(hasContentDescription(string(R.string.updater_check_summary), substring = true))
+    }
+
+    @Test fun materialYouExplainsTheThemeColorInsteadOfShowingAValue() {
+        render(state(themeColorEnabled = false))
+        val title = string(R.string.porter_theme_color)
+        composeTestRule.onNodeWithText(title).assert(hasText(string(R.string.porter_theme_color_system)))
+        composeTestRule.onAllNodes(settingsItemValue(title), useUnmergedTree = true).assertCountEquals(0)
+        composeTestRule.onAllNodes(settingsItemArrow(title), useUnmergedTree = true).assertCountEquals(0)
     }
 
     @Test fun updateChannelIsDisabledWhileChecksAreOff() {

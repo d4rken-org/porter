@@ -218,6 +218,7 @@
     <string name="settings_restart_dialog_message">Porter needs to restart in order to apply this setting.</string>
     <string name="settings_tcp_port">TCP port</string>
     <string name="settings_tcp_port_default">Default (5555)</string>
+    <string name="settings_tcp_port_summary">The network port ADB listens on. Porter uses it when Android does not report the port.</string>
     <string name="settings_user_interface">Appearance</string>
     <string name="settings_support">Support</string>
     <string name="settings_general">General</string>
@@ -343,6 +344,7 @@
     <string name="porter_startup">Startup</string>
     <string name="porter_version">Version</string>
     <string name="porter_pairing_method">Pairing method</string>
+    <string name="settings_pairing_method_summary">Where you enter the Wireless debugging pairing code.</string>
     <string name="porter_status_restricted">Some ADB permissions are restricted by Android.</string>
     <string name="porter_status_stop_message">Stopping Porter disconnects apps that use it. You must start Porter again manually, which may require a computer.</string>
     <string name="porter_status_details_hint">Open service details and stop options</string>

@@ -108,7 +108,7 @@ The number is the fastlane filename prefix, which is the order Play shows them i
 | 2 | `Apps`              | `2_apps.png`             | light | Management list across five app states |
 | 3 | `HomeCompatibility` | `3_home_compatibility.png` | light | Home with the tertiary-coloured compatibility card |
 | 4 | `HomeSetup`         | `4_home_setup.png`       | light | Home while stopped: wireless debugging and ADB command cards |
-| 5 | `Settings`          | `5_settings.png`         | dark  | Settings index: General and Startup entries, Tools |
+| 5 | `Settings`          | `5_settings.png`         | dark  | Settings index: General, Startup, Tools and Support down to Version |
 | 6 | `AppsDark`          | `6_apps_dark.png`        | dark  | Management list in dark theme |
 
 Shot 3 reaches the compatibility story through the existing `CompatibilityCard` on Home rather than
@@ -116,8 +116,8 @@ through `CompatibilityActivity`, which is still private and activity-coupled. In
 that card appears when counts are available and apps need the companion
 (`companionRequiredCount > 0 || pendingCompanionCount > 0`). It opens the Compatibility screen.
 
-Shot 5 is a crop, deliberately. At 411×731 dp the settings index shows the General and Startup
-entries and all of Tools, and the bottom edge cuts through Support. The index is covered by
+In the committed English screenshot, shot 5 shows the settings index from General down to the
+Version row at the bottom edge. The index is covered by
 `SettingsScreenContentTest`, the General and Startup screens by `GeneralSettingsContentTest` and
 `StartupSettingsContentTest`, not by the shot. Its mock state matches the Play build: update check
 unsupported and no Startup attention.

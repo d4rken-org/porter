@@ -133,7 +133,7 @@ private fun RequirementRow(check: Check, title: String, summary: String? = null,
         Check.MISSING -> MaterialTheme.colorScheme.error
         Check.CHECKING, Check.INFO, Check.NOTE -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 24.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Icon(check.icon, null, Modifier.size(24.dp), tint = tint)
         Column(Modifier.weight(1f)) {
@@ -146,7 +146,7 @@ private fun RequirementRow(check: Check, title: String, summary: String? = null,
 
 @Composable
 internal fun PageText(text: String, muted: Boolean = false) {
-    Text(text, Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+    Text(text, Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
         style = if (muted) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
         color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
 }

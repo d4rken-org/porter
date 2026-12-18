@@ -84,16 +84,16 @@ internal fun ApplicationManagementList(
         item {
             Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
-                SettingsSwitch(stringResource(R.string.porter_pause_access), Icons.TwoTone.Apps,
-                    state.effectiveAccessEnabled == false, enabled = !state.loading && state.accessEnabled != null,
-                    summary = stringResource(R.string.porter_pause_access_summary),
-                    onCheckedChange = { paused -> onGlobalAccess(!paused) })
+                SettingsDetailSwitch(stringResource(R.string.porter_pause_access), Icons.TwoTone.Apps,
+                    state.effectiveAccessEnabled == false, stringResource(R.string.porter_pause_access_summary),
+                    onCheckedChange = { paused -> onGlobalAccess(!paused) },
+                    enabled = !state.loading && state.accessEnabled != null)
                 val serviceNotice = !state.loading && state.error == null && (state.accessEnabled == null || state.legacy)
                 val notices = listOfNotNull(
                     if (serviceNotice && state.accessEnabled == null) stringResource(R.string.porter_global_access_update) else null,
                     if (serviceNotice && state.legacy) stringResource(R.string.porter_discovery_update) else null,
                 )
-                if (notices.isNotEmpty()) Column(Modifier.fillMaxWidth().padding(start = 56.dp, end = 16.dp, bottom = 12.dp),
+                if (notices.isNotEmpty()) Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(notices.joinToString("\n\n"), style = MaterialTheme.typography.bodyMedium)
                     TextButton(onClick = onViewService, Modifier.align(Alignment.End)) { Text(stringResource(R.string.porter_view_service)) }
