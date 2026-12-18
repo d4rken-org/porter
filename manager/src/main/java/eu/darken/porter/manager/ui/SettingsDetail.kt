@@ -28,9 +28,6 @@ import eu.darken.porter.manager.R
 
 private val DetailsPanelShape = RoundedCornerShape(14.dp)
 
-// Whether a disabled switch row also dims the note that says why it is disabled.
-private const val DIM_DISABLED_REASON = false
-
 /**
  * A setting whose explanation needs the full width: icon, title and switch on one line, the
  * explanation below it. Without [onDetails] the whole row, explanation included, toggles. With

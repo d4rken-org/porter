@@ -50,7 +50,7 @@ internal fun GeneralSettingsContent(state: GeneralSettingsUiState, actions: Gene
             SettingsItem(stringResource(R.string.porter_theme_style), Icons.TwoTone.Contrast,
                 value = state.themeStyleLabel, onClick = actions.onThemeStyle)
             SettingsItem(stringResource(R.string.porter_theme_color), Icons.TwoTone.Palette,
-                summary = state.themeColorLabel.takeUnless { state.themeColorEnabled },
+                disabledReason = state.themeColorLabel.takeUnless { state.themeColorEnabled },
                 value = state.themeColorLabel.takeIf { state.themeColorEnabled },
                 enabled = state.themeColorEnabled, onClick = actions.onThemeColor)
             if (state.updateCheckSupported) {

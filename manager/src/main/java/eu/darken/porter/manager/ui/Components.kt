@@ -73,22 +73,30 @@ fun SettingsCategory(title: String) {
         color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
 }
 
+// Whether a disabled row also dims the line that says why it is disabled.
+internal const val DIM_DISABLED_REASON = false
+
 internal const val SETTINGS_ITEM_VALUE_TAG = "settings_item_value"
 internal const val SETTINGS_ITEM_ARROW_TAG = "settings_item_arrow"
 
 /**
  * A row that opens something. [value] is the current choice of a picker; [showValueArrow] is off for
- * a value edited in place rather than picked from a list. Counterpart: [SettingsDetailSwitch].
+ * a value edited in place rather than picked from a list. [disabledReason] says why the row is
+ * disabled. Counterpart: [SettingsDetailSwitch].
  */
 @Composable
 fun SettingsItem(title: String, icon: ImageVector, summary: String? = null, enabled: Boolean = true,
-                 value: String? = null, showValueArrow: Boolean = true, onClick: () -> Unit) {
+                 value: String? = null, showValueArrow: Boolean = true, disabledReason: String? = null, onClick: () -> Unit) {
     val alpha = if (enabled) 1f else .38f
     Column(Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).padding(16.dp)) {
         SettingsTitleLine(title, icon, enabled)
         summary?.takeIf { it.isNotEmpty() }?.let {
             Text(it, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha))
+        }
+        disabledReason?.let {
+            Text(it, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (DIM_DISABLED_REASON) alpha else 1f))
         }
         value?.let {
             val color = MaterialTheme.colorScheme.primary.copy(alpha = alpha)
