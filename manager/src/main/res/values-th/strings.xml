@@ -7,7 +7,7 @@
     <string name="home_adb_title"><![CDATA[เริ่มโดยเชื่อมต่อกับคอมพิวเตอร์]]></string>
     <string name="home_adb_description"><![CDATA[สำหรับอุปกรณ์ที่ไม่ได้ติดตั้งรูท จะต้องใช้ adb เพื่อเริ่ม Porter (จำเป็นต้องเชื่อมต่อกับคอมพิวเตอร์) กระบวนการนี้จะต้องทำทุกครั้งที่อุปกรณ์ปิดและเปิดใหม่ กรุณา<b><a href=\"%1$s\">อ่านการช่วยเหลือ</a></b>]]></string>
     <string name="home_adb_button_view_command">ดูคำสั่ง</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face=\"monospace\">%1$s</font><br><br>* มีข้อควรพิจารณาอื่น ๆ โปรดอ่านความช่วยเหลือให้เข้าใจก่อน]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>หากเชื่อมต่อหลายอุปกรณ์ ให้เพิ่ม -s SERIAL ต่อจาก adb รับคำสั่งใหม่หลังอัปเดต Porter <b><a href=\"%2$s\">ความช่วยเหลือการตั้งค่า</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">ส่ง</string>
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[เริ่มผ่านการแก้ไขข้อบกพร่องผ่าน Wi-Fi]]></string>

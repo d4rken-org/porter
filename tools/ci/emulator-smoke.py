@@ -2099,12 +2099,14 @@ class Smoke:
             assert not self.decision_flags(uid) & (DECISION_ALLOWED | DECISION_DENIED), \
                 "a prompt that was never shown was written down as the user's answer"
 
+            # Before the switch: a probe still drawing can be recreated by it and ask again, and by
+            # then user 0 is the switch target, so that second request rightly prompts there.
+            self.shell("am", "force-stop", "--user", user, NATIVE)
             self.shell("am", "switch-user", "0")
             self.until("am reports user 0", lambda: self.shell("am", "get-current-user") == "0",
                        timeout=USER_SWITCH_TIMEOUT)
             # Before the absence check too, which a lock screen covering everything would pass.
             self.unlock()
-            self.shell("am", "force-stop", "--user", user, NATIVE)
             assert self.absent("Allow all the time", MANAGER), \
                 "a prompt refused in another user surfaced later"
             # Left running, the second user cost enough memory on Android 17's google_apis image

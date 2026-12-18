@@ -8,7 +8,7 @@
     <string name="home_adb_title"><![CDATA[Empieza conectándote a una computadora]]></string>
     <string name="home_adb_description"><![CDATA[En dispositivos sin root, necesitas usar adb para iniciar Porter (requiere conexión a una computadora). Este proceso debe repetirse cada vez que se reinicia el dispositivo. <b><a href=\"%1$s\">Lee la ayuda</a></b>.]]></string>
     <string name="home_adb_button_view_command">Ver comando</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face="monospace">%1$s</font><br><br>* Hay otras consideraciones; confirma primero que has leído la ayuda.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>Con varios dispositivos conectados, añade -s SERIAL después de adb. Obtén un comando nuevo tras actualizar Porter. <b><a href=\"%2$s\">Ayuda de configuración</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">Enviar</string>
 
     <!-- Home - Wireless Adb -->

@@ -8,7 +8,7 @@
     <string name="home_adb_title"><![CDATA[Mulai dengan menghubungkan ke komputer]]></string>
     <string name="home_adb_description"><![CDATA[Untuk perangkat tanpa akses root, Anda perlu menggunakan adb untuk memulai Porter (memerlukan koneksi ke komputer). Proses ini harus diulang setiap kali perangkat dimulai ulang. Harap <b><a href=\"%1$s\">baca bantuan</a></b>.]]></string>
     <string name="home_adb_button_view_command">Lihat perintah</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face="monospace">%1$s</font><br><br>* Ada beberapa pertimbangan lain, harap pastikan Anda telah membaca bantuan terlebih dahulu.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>Jika beberapa perangkat terhubung, tambahkan -s SERIAL setelah adb. Ambil perintah baru setelah memperbarui Porter. <b><a href=\"%2$s\">Bantuan penyiapan</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">Kirim</string>
 
     <!-- Home - Wireless Adb -->

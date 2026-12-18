@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Build
+import android.widget.Toast
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -220,6 +221,8 @@ abstract class HomeActivity : ComposeActivity() {
     private fun HomeScreen() {
         val snapshot by service.state.collectAsStateWithLifecycle()
         var dialog by rememberSaveable { mutableStateOf<String?>(null) }
+        val snackbarHostState = remember { SnackbarHostState() }
+        val scope = rememberCoroutineScope()
         val wirelessAdbAvailable = remember { Build.VERSION.SDK_INT >= 30 || EnvironmentUtils.isTelevision() || EnvironmentUtils.getAdbTcpPort() > 0 }
         val tlsSupported = remember { EnvironmentUtils.isTlsSupported() }
         val appsState by appsModel.state.collectAsStateWithLifecycle()
@@ -266,17 +269,24 @@ abstract class HomeActivity : ComposeActivity() {
                 onUpdateDownload = { updateDialog = true },
                 onOpenStartupSettings = { startActivity(Intent(this@HomeActivity, StartupSettingsActivity::class.java)) },
             ),
+            snackbarHostState = snackbarHostState,
         )
         if (updateDialog && update != null && updateApk != null) UpdateDownloadDialog(updateApk.fileName, snapshot.canInstallUpdate,
             onConfirm = { action -> updateDialog = false; startUpdate(action, update.release.tag, updateApk) },
             onDismiss = { updateDialog = false })
-        if (dialog == "command") AlertDialog(onDismissRequest = { dialog = null },
-            title = { Text(stringResource(R.string.home_adb_button_view_command)) },
-            text = { HtmlText(stringResource(R.string.home_adb_dialog_view_command_message, Starter.adbCommand)) },
-            confirmButton = { TextButton(onClick = { copyText(this@HomeActivity, Starter.adbCommand); dialog = null }) { Text(stringResource(android.R.string.copy)) } },
-            dismissButton = { TextButton(onClick = {
+        if (dialog == "command") AdbCommandDialog(Starter.adbCommand, Helps.ADB.get(), running,
+            onCopy = {
+                copyText(this@HomeActivity, Starter.adbCommand)
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) Toast.makeText(this@HomeActivity, R.string.toast_copied_to_clipboard, Toast.LENGTH_SHORT).show()
+            },
+            onSend = {
                 startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Starter.adbCommand), getString(R.string.home_adb_dialog_view_command_button_send)))
-            }) { Text(stringResource(R.string.home_adb_dialog_view_command_button_send)) } })
+            },
+            onDismiss = { dialog = null },
+            onStarted = {
+                dialog = null
+                scope.launch { snackbarHostState.showSnackbar(getString(R.string.home_status_service_is_running, getString(R.string.app_name))) }
+            })
         if (reboot || duplicate) AlertDialog(onDismissRequest = {}, title = { Text(stringResource(if (reboot) R.string.home_dialog_reboot_required_title else R.string.home_dialog_duplicate_app_detected_title)) },
             text = { Text(stringResource(if (reboot) R.string.home_dialog_reboot_required_message else R.string.home_dialog_duplicate_app_detected_message)) },
             confirmButton = { TextButton(onClick = { finishAffinity() }) { Text(stringResource(R.string.home_dialog_button_exit)) } },

@@ -9,7 +9,7 @@
     <string name="home_adb_title"><![CDATA[Start by connecting to a computer]]></string>
     <string name="home_adb_description"><![CDATA[For devices without root, you need to use adb to start Porter (requires computer connection). This process needs to be repeated every time the device is restarted. Please <b><a href=\"%1$s\">read the help</a></b>.]]></string>
     <string name="home_adb_button_view_command">View command</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face="monospace">%1$s</font><br><br>* There are some other considerations, please confirm that you have read the help first.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>With several devices connected, add -s SERIAL after adb. Get a new command after updating Porter. <b><a href=\"%2$s\">Setup help</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">Send</string>
 
     <!-- Home - Wireless Adb -->

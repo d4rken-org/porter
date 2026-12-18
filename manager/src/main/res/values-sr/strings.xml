@@ -7,7 +7,7 @@
     <string name="home_adb_title"><![CDATA[Pokreni uz pomoć konekcije preko računara]]></string>
     <string name="home_adb_description"><![CDATA[Za uređaje koji nisu root-ovani, potrebno je izvršiti adb komandu radi pokretanja Porter aplikacije (zahteva konekciju sa računarom). Ovaj proces je neophodno svaki put ponoviti nakon restarta uređaja. Molim Vas <b><a href=\"%1$s\">pročitajte pomoć </a></b>.]]></string>
     <string name="home_adb_button_view_command">Pregled komande</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face="monospace">%1$s</font><br><br>* Постоје још нека разматрања, молимо вас да прво потврдите да сте прочитали помоћ.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>Ако је повезано више уређаја, додајте -s SERIAL после adb. После ажурирања Porter-а узмите нову команду. <b><a href=\"%2$s\">Помоћ за подешавање</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">Pošalji</string>
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[Pokreni preko Bežičnog otklanjanja grešaka]]></string>
