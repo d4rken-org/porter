@@ -29,7 +29,7 @@ class DebugLogsActivity : ComposeActivity() {
             var deleting by rememberSaveable { mutableStateOf(false) }
             PorterScaffold(stringResource(R.string.porter_debug_saved), onBack = { finish() }) { padding ->
                 LazyColumn(Modifier.padding(padding).consumeWindowInsets(padding)) {
-                    if (sessions.isEmpty()) item { Text(stringResource(R.string.porter_debug_empty), Modifier.padding(24.dp)) }
+                    if (sessions.isEmpty()) item { Text(stringResource(R.string.porter_debug_empty), Modifier.padding(16.dp)) }
                     items(sessions, key = { it.id }) { session ->
                         SettingsItem(sessionLabel(this@DebugLogsActivity, session.started), Icons.TwoTone.Terminal,
                             if (session.active) stringResource(R.string.porter_debug_recording) else Formatter.formatShortFileSize(this@DebugLogsActivity, session.size),

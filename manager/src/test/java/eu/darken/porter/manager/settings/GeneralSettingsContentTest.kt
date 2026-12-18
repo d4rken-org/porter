@@ -8,6 +8,7 @@ import eu.darken.porter.manager.R
 import eu.darken.porter.manager.ui.PorterTheme
 import eu.darken.porter.manager.ui.settingsItemArrow
 import eu.darken.porter.manager.ui.settingsItemValue
+import eu.darken.porter.manager.ui.textLayout
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.robolectric.annotation.Config
@@ -97,6 +98,8 @@ class GeneralSettingsContentTest : ComposeTest() {
         composeTestRule.onNodeWithText(title).assert(hasText(string(R.string.porter_theme_color_system)))
         composeTestRule.onAllNodes(settingsItemValue(title), useUnmergedTree = true).assertCountEquals(0)
         composeTestRule.onAllNodes(settingsItemArrow(title), useUnmergedTree = true).assertCountEquals(0)
+        // The explanation is the disabled row's reason, so it keeps full contrast.
+        assertEquals(1f, composeTestRule.textLayout(string(R.string.porter_theme_color_system)).layoutInput.style.color.alpha, 0.01f)
     }
 
     @Test fun updateChannelIsDisabledWhileChecksAreOff() {

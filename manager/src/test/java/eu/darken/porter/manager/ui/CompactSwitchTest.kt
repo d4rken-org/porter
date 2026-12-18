@@ -35,5 +35,6 @@ class CompactSwitchTest : ComposeTest() {
     @Test fun aPassiveSwitchTakesNoInput() {
         composeTestRule.setContent { PorterTheme(dark = false) { CompactSwitch(checked = true, onCheckedChange = null) } }
         composeTestRule.onAllNodes(isToggleable(), useUnmergedTree = true).assertCountEquals(0)
+        composeTestRule.onAllNodes(hasClickAction(), useUnmergedTree = true).assertCountEquals(0)
     }
 }

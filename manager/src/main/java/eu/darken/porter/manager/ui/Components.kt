@@ -112,16 +112,17 @@ fun SettingsItem(title: String, icon: ImageVector, summary: String? = null, enab
     }
 }
 
+internal const val SETTINGS_TITLE_ICON_TAG = "settings_title_icon"
 internal const val SETTINGS_TITLE_TRAILING_TAG = "settings_title_trailing"
 
 /** Icon, title and [trailing], with the icon and [trailing] centered on the title's first line. */
 @Composable
 internal fun SettingsTitleLine(title: String, icon: ImageVector, enabled: Boolean, trailing: @Composable () -> Unit = {}) {
     val alpha = if (enabled) 1f else .38f
-    // Written by the title's layout, read when the row aligns its children in the same pass; not state.
+    // Keeps the last measured first-line center without scheduling recomposition. SettingsDetailSwitchTest checks the alignment.
     val firstLineCenter = remember { IntArray(1) }
     Row {
-        Box(Modifier.alignBy { it.measuredHeight / 2 }) {
+        Box(Modifier.alignBy { it.measuredHeight / 2 }.testTag(SETTINGS_TITLE_ICON_TAG)) {
             Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha))
         }
         Text(title, Modifier.padding(start = 16.dp).weight(1f).alignBy { firstLineCenter[0] },

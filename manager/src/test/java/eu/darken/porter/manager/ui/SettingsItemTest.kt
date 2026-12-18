@@ -2,11 +2,11 @@ package eu.darken.porter.manager.ui
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Palette
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.LayoutDirection
 import eu.darken.porter.manager.ComposeTest
 import org.junit.Assert.assertEquals
@@ -17,18 +17,30 @@ import org.robolectric.annotation.Config
 
 class SettingsItemTest : ComposeTest() {
     private var clicks = 0
+    private var muted = Color.Unspecified
 
     private fun render(enabled: Boolean = true, showValueArrow: Boolean = true, direction: LayoutDirection = LayoutDirection.Ltr,
-                       title: String = "Theme mode") {
+                       title: String = "Theme mode", disabledReason: String? = null) {
         composeTestRule.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides direction) {
                 PorterTheme(dark = false) {
+                    muted = MaterialTheme.colorScheme.onSurfaceVariant
                     SettingsItem(title, Icons.TwoTone.Palette, "How Porter looks", enabled = enabled,
-                        value = "Follow system", showValueArrow = showValueArrow, onClick = { clicks++ })
+                        value = "Follow system", showValueArrow = showValueArrow, disabledReason = disabledReason,
+                        onClick = { clicks++ })
                 }
             }
         }
     }
+
+    private fun assertColor(expected: Color, text: String) {
+        val actual = composeTestRule.textLayout(text).layoutInput.style.color
+        assertEquals(expected.copy(alpha = 1f), actual.copy(alpha = 1f))
+        assertEquals(expected.alpha, actual.alpha, 0.01f)
+    }
+
+    private fun assertIconOnFirstLine(title: String) =
+        assertEquals(0f, composeTestRule.firstLineOffset(SETTINGS_TITLE_ICON_TAG, title), composeTestRule.density.density)
 
     private fun bounds(matcher: SemanticsMatcher) = composeTestRule.onNode(matcher, useUnmergedTree = true).getBoundsInRoot()
     private val row get() = composeTestRule.onNode(hasClickAction()).getBoundsInRoot()
@@ -49,6 +61,20 @@ class SettingsItemTest : ComposeTest() {
         render(direction = LayoutDirection.Rtl)
         assertEquals(row.left.value + inset, arrow.left.value, tolerance)
         assertEquals(arrow.right.value, value.left.value, tolerance)
+    }
+
+    @Test fun theRowSpansTheFullWidth() {
+        render()
+        val root = composeTestRule.onRoot().getBoundsInRoot()
+        assertEquals(root.left.value, row.left.value, tolerance)
+        assertEquals(root.right.value, row.right.value, tolerance)
+    }
+
+    @Test fun aDisabledRowKeepsItsReasonAtFullContrast() {
+        render(enabled = false, disabledReason = "Uses the system colors")
+        assertColor(muted.copy(alpha = .38f), "How Porter looks")
+        assertColor(muted, "Uses the system colors")
+        assertEquals(6f, (bounds(hasText("Uses the system colors")).top - summary.bottom).value, tolerance)
     }
 
     @Test fun withoutTheArrowTheValueItselfEndsAtTheEdge() {
@@ -97,10 +123,15 @@ class SettingsItemTest : ComposeTest() {
         val title = "Dienstaktualisierungsbenachrichtigungen automatisch verwalten"
         render(title = title)
         assertEquals(2f, composeTestRule.density.fontScale, 0.01f)
-        val layouts = mutableListOf<TextLayoutResult>()
-        composeTestRule.onNode(hasText(title), useUnmergedTree = true).fetchSemanticsNode()
-            .config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts)
-        assertFalse(layouts.single().hasVisualOverflow)
-        assertTrue(layouts.single().lineCount > 1)
+        val layout = composeTestRule.textLayout(title)
+        assertFalse(layout.hasVisualOverflow)
+        assertTrue(layout.lineCount > 1)
+        assertIconOnFirstLine(title)
+    }
+
+    @Config(fontScale = 0.85f)
+    @Test fun atSmallTextTheIconStaysOnTheFirstLine() {
+        render()
+        assertIconOnFirstLine("Theme mode")
     }
 }
