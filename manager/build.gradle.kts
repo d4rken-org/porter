@@ -109,9 +109,6 @@ android {
         // CI runs lintVital, which reports fatal issues only, and a call the minimum SDK lacks crashes.
         fatal += "NewApi"
     }
-    signingConfigs {
-        create("sign")
-    }
     flavorDimensions += "version"
     productFlavors {
         create("foss") {
@@ -124,11 +121,7 @@ android {
         }
     }
     buildTypes {
-        debug {
-            signingConfig = signingConfigs.getByName("debug")
-        }
         release {
-            signingConfig = signingConfigs.getByName("sign")
             isMinifyEnabled = true
             isShrinkResources = true
             vcsInfo.include = false
