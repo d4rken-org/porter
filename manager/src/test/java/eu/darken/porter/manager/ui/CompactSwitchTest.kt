@@ -1,5 +1,7 @@
 package eu.darken.porter.manager.ui
 
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
@@ -13,7 +15,7 @@ class CompactSwitchTest : ComposeTest() {
 
     @Test fun aStandaloneSwitchIsOneSwitchTargetThatReportsTheInvertedStateOnce() {
         composeTestRule.setContent { PorterTheme(dark = false) { CompactSwitch(checked = false, onCheckedChange = { changes += it }) } }
-        composeTestRule.onAllNodes(isToggleable()).assertCountEquals(1)
+        composeTestRule.onAllNodes(isToggleable(), useUnmergedTree = true).assertCountEquals(1)
         composeTestRule.onNode(isToggleable() and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
             .assertIsOff()
             .performClick()
@@ -25,8 +27,13 @@ class CompactSwitchTest : ComposeTest() {
         composeTestRule.onNode(isToggleable()).assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
     }
 
+    @Test fun aPassiveSwitchMeasuresAtThreeQuarters() {
+        composeTestRule.setContent { PorterTheme(dark = false) { CompactSwitch(true, null, Modifier.testTag("switch")) } }
+        composeTestRule.onNodeWithTag("switch").assertWidthIsEqualTo(39.dp).assertHeightIsEqualTo(24.dp)
+    }
+
     @Test fun aPassiveSwitchTakesNoInput() {
         composeTestRule.setContent { PorterTheme(dark = false) { CompactSwitch(checked = true, onCheckedChange = null) } }
-        composeTestRule.onAllNodes(isToggleable()).assertCountEquals(0)
+        composeTestRule.onAllNodes(isToggleable(), useUnmergedTree = true).assertCountEquals(0)
     }
 }

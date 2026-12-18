@@ -13,11 +13,11 @@ import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.darken.porter.manager.R
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -103,19 +104,23 @@ fun SettingsItem(title: String, icon: ImageVector, summary: String? = null, enab
     }
 }
 
+internal const val SETTINGS_TITLE_TRAILING_TAG = "settings_title_trailing"
+
 /** Icon, title and [trailing], with the icon and [trailing] centered on the title's first line. */
 @Composable
 internal fun SettingsTitleLine(title: String, icon: ImageVector, enabled: Boolean, trailing: @Composable () -> Unit = {}) {
     val alpha = if (enabled) 1f else .38f
-    val style = MaterialTheme.typography.bodyLarge.copy(hyphens = Hyphens.Auto)
-    val firstLine = with(LocalDensity.current) { style.lineHeight.toDp() }
-    Row(verticalAlignment = Alignment.Top) {
-        Box(Modifier.heightIn(min = firstLine), contentAlignment = Alignment.Center) {
+    // Written by the title's layout, read when the row aligns its children in the same pass; not state.
+    val firstLineCenter = remember { IntArray(1) }
+    Row {
+        Box(Modifier.alignBy { it.measuredHeight / 2 }) {
             Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha))
         }
-        Text(title, Modifier.padding(start = 16.dp).weight(1f), style = style,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
-        Box(Modifier.heightIn(min = firstLine), contentAlignment = Alignment.Center) { trailing() }
+        Text(title, Modifier.padding(start = 16.dp).weight(1f).alignBy { firstLineCenter[0] },
+            style = MaterialTheme.typography.bodyLarge.copy(hyphens = Hyphens.Auto),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
+            onTextLayout = { firstLineCenter[0] = ((it.getLineTop(0) + it.getLineBottom(0)) / 2).roundToInt() })
+        Box(Modifier.alignBy { it.measuredHeight / 2 }.testTag(SETTINGS_TITLE_TRAILING_TAG)) { trailing() }
     }
 }
 

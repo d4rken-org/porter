@@ -4,45 +4,61 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Palette
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.width
 import eu.darken.porter.manager.ComposeTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.robolectric.annotation.Config
 
 class SettingsItemTest : ComposeTest() {
     private var clicks = 0
 
-    private fun render(enabled: Boolean = true, showValueArrow: Boolean = true, direction: LayoutDirection = LayoutDirection.Ltr) {
+    private fun render(enabled: Boolean = true, showValueArrow: Boolean = true, direction: LayoutDirection = LayoutDirection.Ltr,
+                       title: String = "Theme mode") {
         composeTestRule.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides direction) {
                 PorterTheme(dark = false) {
-                    SettingsItem("Theme mode", Icons.TwoTone.Palette, "How Porter looks", enabled = enabled,
+                    SettingsItem(title, Icons.TwoTone.Palette, "How Porter looks", enabled = enabled,
                         value = "Follow system", showValueArrow = showValueArrow, onClick = { clicks++ })
                 }
             }
         }
     }
 
-    private fun bounds(text: String) = composeTestRule.onNode(hasText(text), useUnmergedTree = true).getBoundsInRoot()
-    private val rowWidth get() = composeTestRule.onNode(hasClickAction()).getBoundsInRoot().width
+    private fun bounds(matcher: SemanticsMatcher) = composeTestRule.onNode(matcher, useUnmergedTree = true).getBoundsInRoot()
+    private val row get() = composeTestRule.onNode(hasClickAction()).getBoundsInRoot()
+    private val summary get() = bounds(hasText("How Porter looks"))
+    private val value get() = bounds(hasTestTag(SETTINGS_ITEM_VALUE_TAG))
+    private val arrow get() = bounds(hasTestTag(SETTINGS_ITEM_ARROW_TAG))
+    private val inset = 16f
+    private val tolerance = 0.5f
 
     @Test fun theValueSitsBelowTheDescriptionAtTheEndEdge() {
         render()
-        val summary = bounds("How Porter looks")
-        val value = bounds("Follow system")
-        assertTrue(value.top >= summary.bottom)
-        assertTrue(value.left > rowWidth / 2)
+        assertEquals(6f, (minOf(value.top, arrow.top) - summary.bottom).value, tolerance)
+        assertEquals(row.right.value - inset, arrow.right.value, tolerance)
+        assertEquals(arrow.left.value, value.right.value, tolerance)
     }
 
-    @Test fun rightToLeftPutsTheValueAtTheStartEdge() {
+    @Test fun rightToLeftMirrorsTheValueToTheLeftEdge() {
         render(direction = LayoutDirection.Rtl)
-        val summary = bounds("How Porter looks")
-        val value = bounds("Follow system")
-        assertTrue(value.top >= summary.bottom)
-        assertTrue(value.right < rowWidth / 2)
+        assertEquals(row.left.value + inset, arrow.left.value, tolerance)
+        assertEquals(arrow.right.value, value.left.value, tolerance)
+    }
+
+    @Test fun withoutTheArrowTheValueItselfEndsAtTheEdge() {
+        render(showValueArrow = false)
+        assertEquals(row.right.value - inset, value.right.value, tolerance)
+    }
+
+    @Test fun withoutTheArrowRightToLeftTheValueStartsAtTheLeftEdge() {
+        render(showValueArrow = false, direction = LayoutDirection.Rtl)
+        assertEquals(row.left.value + inset, value.left.value, tolerance)
     }
 
     @Test fun titleSummaryAndValueAreOneClickTarget() {
@@ -74,5 +90,17 @@ class SettingsItemTest : ComposeTest() {
         render(showValueArrow = false)
         composeTestRule.onNode(settingsItemValue("Theme mode"), useUnmergedTree = true).assert(hasText("Follow system"))
         composeTestRule.onAllNodes(settingsItemArrow("Theme mode"), useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Config(fontScale = 2.0f)
+    @Test fun aLongTitleWrapsAtLargeTextInsteadOfTruncating() {
+        val title = "Dienstaktualisierungsbenachrichtigungen automatisch verwalten"
+        render(title = title)
+        assertEquals(2f, composeTestRule.density.fontScale, 0.01f)
+        val layouts = mutableListOf<TextLayoutResult>()
+        composeTestRule.onNode(hasText(title), useUnmergedTree = true).fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts)
+        assertFalse(layouts.single().hasVisualOverflow)
+        assertTrue(layouts.single().lineCount > 1)
     }
 }
