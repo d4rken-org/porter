@@ -48,7 +48,7 @@ class SupportActivity : ComposeActivity() {
                         enabled = !busy, onClick = model::requestRecording)
                     SettingsItem(stringResource(R.string.porter_debug_saved), Icons.TwoTone.Info, stringResource(R.string.porter_debug_count, sessions.count { !it.active }),
                         onClick = { startActivity(Intent(this@SupportActivity, DebugLogsActivity::class.java)) })
-                    Text(stringResource(R.string.porter_debug_storage), Modifier.padding(horizontal = 24.dp, vertical = 16.dp), style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.porter_debug_storage), Modifier.padding(16.dp), style = MaterialTheme.typography.bodySmall)
                 }
             }
             SupportDialogs(model)

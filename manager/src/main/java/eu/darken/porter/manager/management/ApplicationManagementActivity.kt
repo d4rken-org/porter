@@ -93,7 +93,7 @@ internal fun ApplicationManagementList(
                     if (serviceNotice && state.accessEnabled == null) stringResource(R.string.porter_global_access_update) else null,
                     if (serviceNotice && state.legacy) stringResource(R.string.porter_discovery_update) else null,
                 )
-                if (notices.isNotEmpty()) Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 12.dp),
+                if (notices.isNotEmpty()) Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(notices.joinToString("\n\n"), style = MaterialTheme.typography.bodyMedium)
                     TextButton(onClick = onViewService, Modifier.align(Alignment.End)) { Text(stringResource(R.string.porter_view_service)) }

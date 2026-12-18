@@ -41,7 +41,7 @@ class ContactActivity : ComposeActivity() {
             val badExpected = validated && category == 0 && expected.isBlank()
             PorterScaffold(stringResource(R.string.porter_contact), onBack = { finish() }) { padding ->
                 Column(Modifier.padding(padding).consumeWindowInsets(padding).imePadding().verticalScroll(rememberScrollState()).padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    val inset = Modifier.padding(horizontal = 24.dp)
+                    val inset = Modifier.padding(horizontal = 16.dp)
                     Text(stringResource(R.string.porter_contact_summary), inset)
                     SettingsItem(stringResource(R.string.porter_contact_category), Icons.AutoMirrored.TwoTone.HelpOutline, value = categories[category], enabled = !busy, onClick = { dialog = "category" })
                     OutlinedTextField(description, { description = it.take(5000) }, inset.fillMaxWidth(), enabled = !busy,

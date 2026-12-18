@@ -10,18 +10,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
-import androidx.compose.material.icons.twotone.ArrowDropDown
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -66,8 +68,8 @@ fun PorterScaffold(title: String, onBack: (() -> Unit)? = null, subtitle: String
 
 @Composable
 fun SettingsCategory(title: String) {
-    Text(title, Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp),
-        color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall)
+    Text(title, Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp),
+        color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
 }
 
 internal const val SETTINGS_ITEM_VALUE_TAG = "settings_item_value"
@@ -81,30 +83,39 @@ internal const val SETTINGS_ITEM_ARROW_TAG = "settings_item_arrow"
 fun SettingsItem(title: String, icon: ImageVector, summary: String? = null, enabled: Boolean = true,
                  value: String? = null, showValueArrow: Boolean = true, onClick: () -> Unit) {
     val alpha = if (enabled) 1f else .38f
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha)
-    Column(
-        Modifier.padding(horizontal = 12.dp, vertical = 2.dp).fillMaxWidth().clip(SettingsRowShape)
-            .clickable(enabled = enabled, onClick = onClick)
-            .heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Icon(icon, null, Modifier.size(24.dp), tint = muted)
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
+    Column(Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).padding(16.dp)) {
+        SettingsTitleLine(title, icon, enabled)
+        summary?.takeIf { it.isNotEmpty() }?.let {
+            Text(it, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha))
         }
-        summary?.takeIf { it.isNotEmpty() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = muted) }
         value?.let {
-            val color = if (enabled) MaterialTheme.colorScheme.primary else muted
-            Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.End,
+            val color = MaterialTheme.colorScheme.primary.copy(alpha = alpha)
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically) {
-                Text(it, Modifier.weight(1f, fill = false).testTag(SETTINGS_ITEM_VALUE_TAG), style = MaterialTheme.typography.labelLarge, color = color,
-                    textAlign = TextAlign.End)
+                Text(it, Modifier.weight(1f, fill = false).testTag(SETTINGS_ITEM_VALUE_TAG), style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium, color = color, textAlign = TextAlign.End)
                 if (enabled && showValueArrow) {
-                    Icon(Icons.TwoTone.ArrowDropDown, null, Modifier.size(20.dp).testTag(SETTINGS_ITEM_ARROW_TAG), tint = color)
+                    Icon(Icons.Filled.ArrowDropDown, null, Modifier.size(20.dp).testTag(SETTINGS_ITEM_ARROW_TAG), tint = color)
                 }
             }
         }
+    }
+}
+
+/** Icon, title and [trailing], with the icon and [trailing] centered on the title's first line. */
+@Composable
+internal fun SettingsTitleLine(title: String, icon: ImageVector, enabled: Boolean, trailing: @Composable () -> Unit = {}) {
+    val alpha = if (enabled) 1f else .38f
+    val style = MaterialTheme.typography.bodyLarge.copy(hyphens = Hyphens.Auto)
+    val firstLine = with(LocalDensity.current) { style.lineHeight.toDp() }
+    Row(verticalAlignment = Alignment.Top) {
+        Box(Modifier.heightIn(min = firstLine), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha))
+        }
+        Text(title, Modifier.padding(start = 16.dp).weight(1f), style = style,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
+        Box(Modifier.heightIn(min = firstLine), contentAlignment = Alignment.Center) { trailing() }
     }
 }
 

@@ -224,12 +224,13 @@ class StartupSettingsContentTest : ComposeTest() {
         composeTestRule.onNodeWithText(string(R.string.start_on_boot_req_user_missing), substring = true).assertIsDisplayed()
     }
 
-    /** A row without a panel has no other focus stop for its summary. */
-    @Test fun aSwitchWithoutPanelAnnouncesItsSummary() {
+    /** Without a panel the summary is part of the switch row, so tapping it toggles too. */
+    @Test fun aSwitchWithoutPanelTogglesFromItsSummary() {
         render()
-        composeTestRule.onNodeWithText(string(R.string.settings_watchdog))
-            .assert(hasContentDescription(string(R.string.settings_watchdog_summary), substring = true))
-        composeTestRule.onAllNodesWithText(string(R.string.settings_watchdog_summary)).assertCountEquals(0)
+        composeTestRule.onNode(isToggleable() and hasText(string(R.string.settings_watchdog)))
+            .assert(hasText(string(R.string.settings_watchdog_summary)))
+        composeTestRule.onNodeWithText(string(R.string.settings_watchdog_summary), useUnmergedTree = true).performClick()
+        assertEquals(listOf("watchdog=true"), clicks.toList())
     }
 
     @Test fun aDisabledSwitchAnnouncesWhy() {

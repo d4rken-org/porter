@@ -2,21 +2,47 @@ package eu.darken.porter.manager.ui
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Palette
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.*
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.width
 import eu.darken.porter.manager.ComposeTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SettingsItemTest : ComposeTest() {
     private var clicks = 0
 
-    private fun render(enabled: Boolean = true, showValueArrow: Boolean = true) {
+    private fun render(enabled: Boolean = true, showValueArrow: Boolean = true, direction: LayoutDirection = LayoutDirection.Ltr) {
         composeTestRule.setContent {
-            PorterTheme(dark = false) {
-                SettingsItem("Theme mode", Icons.TwoTone.Palette, "How Porter looks", enabled = enabled,
-                    value = "Follow system", showValueArrow = showValueArrow, onClick = { clicks++ })
+            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                PorterTheme(dark = false) {
+                    SettingsItem("Theme mode", Icons.TwoTone.Palette, "How Porter looks", enabled = enabled,
+                        value = "Follow system", showValueArrow = showValueArrow, onClick = { clicks++ })
+                }
             }
         }
+    }
+
+    private fun bounds(text: String) = composeTestRule.onNode(hasText(text), useUnmergedTree = true).getBoundsInRoot()
+    private val rowWidth get() = composeTestRule.onNode(hasClickAction()).getBoundsInRoot().width
+
+    @Test fun theValueSitsBelowTheDescriptionAtTheEndEdge() {
+        render()
+        val summary = bounds("How Porter looks")
+        val value = bounds("Follow system")
+        assertTrue(value.top >= summary.bottom)
+        assertTrue(value.left > rowWidth / 2)
+    }
+
+    @Test fun rightToLeftPutsTheValueAtTheStartEdge() {
+        render(direction = LayoutDirection.Rtl)
+        val summary = bounds("How Porter looks")
+        val value = bounds("Follow system")
+        assertTrue(value.top >= summary.bottom)
+        assertTrue(value.right < rowWidth / 2)
     }
 
     @Test fun titleSummaryAndValueAreOneClickTarget() {

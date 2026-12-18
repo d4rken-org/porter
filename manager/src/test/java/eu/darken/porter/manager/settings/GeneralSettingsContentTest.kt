@@ -82,13 +82,13 @@ class GeneralSettingsContentTest : ComposeTest() {
         assertEquals(listOf("updateCheck=true"), clicks.toList())
     }
 
-    /** One switch node per row, which also speaks the summary the row draws below it. */
+    /** One switch node per row, carrying the summary the row draws below the title. */
     @Test fun updateCheckIsASingleSwitch() {
         render(state().copy(updateCheckSupported = true, updateCheck = true, updateChannelLabel = "Production"))
         composeTestRule.onAllNodes(isToggleable()).assertCountEquals(1)
         composeTestRule.onNode(isToggleable())
             .assert(hasText(string(R.string.updater_check)))
-            .assert(hasContentDescription(string(R.string.updater_check_summary), substring = true))
+            .assert(hasText(string(R.string.updater_check_summary)))
     }
 
     @Test fun materialYouExplainsTheThemeColorInsteadOfShowingAValue() {
