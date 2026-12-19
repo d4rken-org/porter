@@ -147,6 +147,14 @@
     <string name="settings_advanced">Lanjutan</string>
     <string name="settings_how_it_works">Cara ia berfungsi</string>
     <string name="settings_wireless_debugging_off_details">Android mungkin meminta anda membenarkan rangkaian sekali lagi pada permulaan seterusnya, termasuk permulaan automatik.</string>
+    <string name="settings_usb_debugging_off">Matikan penyahpepijatan USB semasa menghentikan</string>
+    <string name="settings_usb_debugging_off_summary">Matikan penyahpepijatan USB selepas anda menghentikan Porter, jika Porter dimulakan melalui ADB. Komputer dan apl yang menggunakan ADB akan diputuskan sambungan, dan apa-apa yang dimulakan melalui ADB akan berhenti.</string>
+    <string name="settings_usb_debugging_off_details">Penyahpepijatan USB kekal hidup semasa perkhidmatan Shizuku yang dimulakan melalui ADB berjalan, semasa ADB pada TCP, dan selepas permulaan dengan root. Permulaan tanpa root menghidupkan semula penyahpepijatan USB jika Porter masih boleh menukar tetapan itu. Jika tidak, hidupkannya dalam Pilihan pembangun.</string>
+    <string name="usb_debugging_off_done">Penyahpepijatan USB dimatikan</string>
+    <string name="usb_debugging_off_skip_shizuku">Penyahpepijatan USB kekal hidup: perkhidmatan Shizuku yang dimulakan melalui ADB sedang berjalan</string>
+    <string name="usb_debugging_off_skip_unknown">Penyahpepijatan USB kekal hidup: tidak dapat menyemak apa yang berjalan melalui ADB</string>
+    <string name="usb_debugging_off_skip_tcp">Penyahpepijatan USB kekal hidup: ADB pada TCP</string>
+    <string name="usb_debugging_off_failed">Tidak dapat mematikan penyahpepijatan USB</string>
     <string name="settings_adb_tcp_mode_plain">Hidupkan jika Porter tidak dapat dimulakan semula apabila anda jauh daripada Wi-Fi.</string>
     <string name="settings_adb_tcp_mode_caveat">Sehingga but semula, ADB boleh dicapai pada setiap rangkaian yang anda sertai.</string>
     <string name="settings_adb_tcp_mode_details_link">Status dan butiran</string>
@@ -331,6 +339,7 @@
     <string name="notification_channel_watchdog">Pengawas</string>
     <string name="notification_channel_crash">Laporan ranap</string>
     <string name="notification_channel_auth">Ralat pengesahan</string>
+    <string name="notification_channel_service_status">Status perkhidmatan</string>
     <string name="notification_auth_invalid_title">Token pengesahan tidak sah</string>
     <string name="notification_auth_invalid_message">Pastikan token dalam intent anda sepadan dengan token dalam Tetapan di bawah “Kawal Porter dengan apl automasi”.</string>
     <string name="porter_status_running_adb">Berjalan melalui ADB</string>

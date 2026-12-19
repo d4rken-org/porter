@@ -125,6 +125,14 @@
     <string name="settings_advanced">Avançado</string>
     <string name="settings_how_it_works">Como funciona</string>
     <string name="settings_wireless_debugging_off_details">O Android pode pedir que você permita a rede novamente no próximo início, inclusive nos inícios automáticos.</string>
+    <string name="settings_usb_debugging_off">Desativar a depuração USB ao parar</string>
+    <string name="settings_usb_debugging_off_summary">Desativar a depuração USB depois que você parar o Porter, se ele tiver sido iniciado pelo ADB. Computadores e apps que usam o ADB são desconectados, e tudo o que foi iniciado pelo ADB é interrompido.</string>
+    <string name="settings_usb_debugging_off_details">A depuração USB continua ativada enquanto o serviço Shizuku iniciado pelo ADB estiver em execução, enquanto o ADB estiver em TCP e depois de um início com root. Um início sem root ativa a depuração USB de novo se o Porter ainda puder alterar essa configuração. Caso contrário, ative-a nas Opções do desenvolvedor.</string>
+    <string name="usb_debugging_off_done">Depuração USB desativada</string>
+    <string name="usb_debugging_off_skip_shizuku">A depuração USB continua ativada: o serviço Shizuku iniciado pelo ADB está em execução</string>
+    <string name="usb_debugging_off_skip_unknown">A depuração USB continua ativada: não foi possível verificar o que está em execução pelo ADB</string>
+    <string name="usb_debugging_off_skip_tcp">A depuração USB continua ativada: o ADB está em TCP</string>
+    <string name="usb_debugging_off_failed">Não foi possível desativar a depuração USB</string>
     <string name="settings_adb_tcp_mode_plain">Ative se o Porter não conseguir reiniciar quando você estiver longe do Wi-Fi.</string>
     <string name="settings_adb_tcp_mode_caveat">Até reiniciar, o ADB pode ser acessado em qualquer rede à qual você se conectar.</string>
     <string name="settings_adb_tcp_mode_details_link">Status e detalhes</string>
@@ -317,6 +325,7 @@
     <string name="notification_channel_watchdog">Watchdog</string>
     <string name="notification_channel_crash">Relatórios de falhas</string>
     <string name="notification_channel_auth">Erros de autenticação</string>
+    <string name="notification_channel_service_status">Status do serviço</string>
     <string name="porter_pairing_restart">Reiniciar pareamento</string>
     <string name="porter_pairing_retry_instructions">Se um código foi rejeitado ou a notificação desapareceu, reinicie o pareamento aqui. Depois, feche a caixa de diálogo antiga do código de pareamento do Android e abra uma nova. Use o novo código; não é necessário limpar os dados do Porter.</string>
     <string name="porter_pairing_search_timeout">Nenhum código de pareamento foi recebido em um minuto. O pareamento foi interrompido. Escolha Tentar novamente e abra uma nova caixa de diálogo de código de pareamento na Depuração por Wi-Fi.</string>

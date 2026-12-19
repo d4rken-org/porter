@@ -14,6 +14,7 @@ import androidx.compose.material.icons.twotone.PlayArrow
 import androidx.compose.material.icons.twotone.RestartAlt
 import androidx.compose.material.icons.twotone.SettingsEthernet
 import androidx.compose.material.icons.twotone.SystemUpdate
+import androidx.compose.material.icons.twotone.UsbOff
 import androidx.compose.material.icons.twotone.Wifi
 import androidx.compose.material.icons.twotone.WifiOff
 import androidx.compose.runtime.Composable
@@ -48,6 +49,8 @@ internal data class StartupSettingsUiState(
     val autoUpdateServiceEnabled: Boolean,
     val showWirelessDebuggingOff: Boolean = false,
     val wirelessDebuggingOff: Boolean = false,
+    val showUsbDebuggingOff: Boolean = false,
+    val usbDebuggingOff: Boolean = false,
     val showAdbTcpMode: Boolean = false,
     val adbTcpMode: Boolean = false,
     val showPairingMethod: Boolean,
@@ -66,6 +69,7 @@ internal data class StartupSettingsActions(
     val onWatchdogChange: (Boolean) -> Unit,
     val onAutoUpdateServiceChange: (Boolean) -> Unit,
     val onWirelessDebuggingOffChange: (Boolean) -> Unit,
+    val onUsbDebuggingOffChange: (Boolean) -> Unit,
     val onAdbTcpModeChange: (Boolean) -> Unit,
     val onAdbTcpModeDetails: () -> Unit,
     val onPairingMethod: () -> Unit,
@@ -79,6 +83,7 @@ internal fun tcpPortIcon(needsRestart: Boolean): ImageVector =
 
 private const val SHEET_AUTO_UPDATE = "auto_update"
 private const val SHEET_WIRELESS_OFF = "wireless_off"
+private const val SHEET_USB_OFF = "usb_off"
 
 @Composable
 internal fun StartupSettingsContent(state: StartupSettingsUiState, actions: StartupSettingsActions, modifier: Modifier = Modifier) {
@@ -106,7 +111,7 @@ internal fun StartupSettingsContent(state: StartupSettingsUiState, actions: Star
                 stringResource(R.string.snackbar_battery_optimization_home), onClick = actions.onBatteryOptimization)
             if (state.showAlertsAction) SettingsItem(stringResource(R.string.settings_alerts_blocked_title), Icons.TwoTone.NotificationsOff,
                 stringResource(R.string.settings_alerts_blocked_summary), onClick = actions.onNotificationSettings)
-            if (state.showAdbTcpMode || state.showWirelessDebuggingOff || state.showPairingMethod || state.showTcpPort) {
+            if (state.showAdbTcpMode || state.showWirelessDebuggingOff || state.showUsbDebuggingOff || state.showPairingMethod || state.showTcpPort) {
                 SettingsCategory(stringResource(R.string.settings_advanced))
             }
             if (state.showAdbTcpMode) SettingsDetailSwitch(stringResource(R.string.settings_adb_tcp_mode), Icons.TwoTone.SettingsEthernet,
@@ -116,6 +121,9 @@ internal fun StartupSettingsContent(state: StartupSettingsUiState, actions: Star
             if (state.showWirelessDebuggingOff) SettingsDetailSwitch(stringResource(R.string.settings_wireless_debugging_off), Icons.TwoTone.WifiOff,
                 state.wirelessDebuggingOff, stringResource(R.string.settings_wireless_debugging_off_summary), actions.onWirelessDebuggingOffChange,
                 onDetails = { sheet = SHEET_WIRELESS_OFF })
+            if (state.showUsbDebuggingOff) SettingsDetailSwitch(stringResource(R.string.settings_usb_debugging_off), Icons.TwoTone.UsbOff,
+                state.usbDebuggingOff, stringResource(R.string.settings_usb_debugging_off_summary), actions.onUsbDebuggingOffChange,
+                onDetails = { sheet = SHEET_USB_OFF })
             if (state.showPairingMethod) {
                 SettingsItem(stringResource(R.string.porter_pairing_method), Icons.TwoTone.Link,
                     stringResource(R.string.settings_pairing_method_summary), value = state.pairingMethodLabel,
@@ -138,5 +146,9 @@ internal fun StartupSettingsContent(state: StartupSettingsUiState, actions: Star
             Icons.TwoTone.WifiOff, stringResource(R.string.settings_wireless_debugging_off_summary),
             listOf(stringResource(R.string.settings_wireless_debugging_off_details)), dismiss,
             DetailsSheetToggle(state.wirelessDebuggingOff, true, actions.onWirelessDebuggingOffChange))
+        SHEET_USB_OFF -> if (state.showUsbDebuggingOff) DetailsSheet(stringResource(R.string.settings_usb_debugging_off),
+            Icons.TwoTone.UsbOff, stringResource(R.string.settings_usb_debugging_off_summary),
+            listOf(stringResource(R.string.settings_usb_debugging_off_details)), dismiss,
+            DetailsSheetToggle(state.usbDebuggingOff, true, actions.onUsbDebuggingOffChange))
     }
 }

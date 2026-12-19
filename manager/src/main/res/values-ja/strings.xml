@@ -121,6 +121,14 @@
     <string name="settings_advanced">詳細設定</string>
     <string name="settings_how_it_works">仕組み</string>
     <string name="settings_wireless_debugging_off_details">次回の起動時（自動起動を含む）に、Androidがネットワークの許可を再度求めることがあります。</string>
+    <string name="settings_usb_debugging_off">停止時にUSBデバッグをオフにする</string>
+    <string name="settings_usb_debugging_off_summary">PorterがADB経由で起動された場合、Porterを停止した後にUSBデバッグをオフにします。ADBを使用しているコンピュータやアプリは切断され、ADB経由で起動したものはすべて停止します。</string>
+    <string name="settings_usb_debugging_off_details">ADB経由で起動したShizukuサービスの実行中、ADBがTCPの間、およびrootでの起動後は、USBデバッグはオンのままです。rootなしで起動すると、Porterがまだその設定を変更できる場合はUSBデバッグが再びオンになります。変更できない場合は、開発者向けオプションでオンにしてください。</string>
+    <string name="usb_debugging_off_done">USBデバッグをオフにしました</string>
+    <string name="usb_debugging_off_skip_shizuku">USBデバッグはオンのままです: ADB経由で起動したShizukuサービスが実行中です</string>
+    <string name="usb_debugging_off_skip_unknown">USBデバッグはオンのままです: ADB経由で何が実行中か確認できませんでした</string>
+    <string name="usb_debugging_off_skip_tcp">USBデバッグはオンのままです: ADBはTCPです</string>
+    <string name="usb_debugging_off_failed">USBデバッグをオフにできませんでした</string>
     <string name="settings_adb_tcp_mode_plain">Wi-Fiに接続していないときにPorterが再起動できない場合はオンにしてください。</string>
     <string name="settings_adb_tcp_mode_caveat">再起動するまで、接続するすべてのネットワークからADBにアクセスできます。</string>
     <string name="settings_adb_tcp_mode_details_link">状態と詳細</string>
@@ -313,6 +321,7 @@
     <string name="notification_channel_watchdog">ウォッチドッグ</string>
     <string name="notification_channel_crash">クラッシュレポート</string>
     <string name="notification_channel_auth">認証エラー</string>
+    <string name="notification_channel_service_status">サービスの状態</string>
     <string name="porter_pairing_restart">ペア設定をやり直す</string>
     <string name="porter_pairing_retry_instructions">コードが拒否された場合や通知が消えた場合は、ここでペア設定をやり直してください。次に、Androidの古いペア設定コードのダイアログを閉じて、新しいダイアログを開きます。新しいコードを使用してください。Porterのデータを消去する必要はありません。</string>
     <string name="porter_pairing_search_timeout">1分以内にペア設定コードを受信しませんでした。ペア設定を停止しました。「再試行」を選択してから、「ワイヤレスデバッグ」で新しいペア設定コードのダイアログを開いてください。</string>

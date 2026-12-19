@@ -140,6 +140,14 @@
     <string name="settings_advanced">Nâng cao</string>
     <string name="settings_how_it_works">Cách hoạt động</string>
     <string name="settings_wireless_debugging_off_details">Android có thể hỏi lại để cho phép mạng ở lần khởi động tiếp theo, kể cả các lần tự khởi động.</string>
+    <string name="settings_usb_debugging_off">Tắt gỡ lỗi USB khi dừng</string>
+    <string name="settings_usb_debugging_off_summary">Tắt gỡ lỗi USB sau khi bạn dừng Porter, nếu Porter được khởi động qua ADB. Máy tính và ứng dụng đang dùng ADB sẽ bị ngắt kết nối, và mọi thứ được khởi động qua ADB sẽ dừng.</string>
+    <string name="settings_usb_debugging_off_details">Gỡ lỗi USB vẫn bật trong khi dịch vụ Shizuku được khởi động qua ADB đang chạy, trong khi ADB dùng TCP và sau khi khởi động bằng root. Khởi động không dùng root sẽ bật lại gỡ lỗi USB nếu Porter vẫn có thể thay đổi cài đặt đó. Nếu không, hãy bật lại trong Tùy chọn cho nhà phát triển.</string>
+    <string name="usb_debugging_off_done">Đã tắt gỡ lỗi USB</string>
+    <string name="usb_debugging_off_skip_shizuku">Gỡ lỗi USB vẫn bật: dịch vụ Shizuku được khởi động qua ADB đang chạy</string>
+    <string name="usb_debugging_off_skip_unknown">Gỡ lỗi USB vẫn bật: không thể kiểm tra những gì đang chạy qua ADB</string>
+    <string name="usb_debugging_off_skip_tcp">Gỡ lỗi USB vẫn bật: ADB đang dùng TCP</string>
+    <string name="usb_debugging_off_failed">Không thể tắt gỡ lỗi USB</string>
     <string name="settings_adb_tcp_mode_plain">Bật nếu Porter không thể khởi động lại khi bạn không kết nối Wi-Fi.</string>
     <string name="settings_adb_tcp_mode_caveat">Cho đến khi khởi động lại, ADB có thể được truy cập trên mọi mạng bạn kết nối.</string>
     <string name="settings_adb_tcp_mode_details_link">Trạng thái và chi tiết</string>
@@ -322,6 +330,7 @@
     <string name="notification_channel_watchdog">Chó canh gác</string>
     <string name="notification_channel_crash">Báo cáo sự cố</string>
     <string name="notification_channel_auth">Lỗi xác thực</string>
+    <string name="notification_channel_service_status">Trạng thái dịch vụ</string>
     <string name="notification_auth_invalid_title">Mã token xác thực không hợp lệ</string>
     <string name="notification_auth_invalid_message">Hãy đảm bảo mã token trong intent của bạn khớp với mã trong Cài đặt, mục “Kiểm soát Porter bằng ứng dụng tự động hóa”.</string>
     <string name="porter_status_running_adb">Đang chạy qua ADB</string>

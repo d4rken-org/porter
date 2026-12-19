@@ -141,6 +141,14 @@
     <string name="settings_advanced">Əlavə</string>
     <string name="settings_how_it_works">Necə işləyir</string>
     <string name="settings_wireless_debugging_off_details">Android növbəti başlanğıcda, avtomatik başlanğıclar da daxil olmaqla, şəbəkəyə yenidən icazə verməyinizi istəyə bilər.</string>
+    <string name="settings_usb_debugging_off">Dayandırarkən USB sazlamasını söndür</string>
+    <string name="settings_usb_debugging_off_summary">Porter-i dayandırdıqdan sonra, ADB üzərindən başladılıbsa, USB sazlamasını söndür. ADB-dən istifadə edən kompüterlərin və tətbiqlərin bağlantısı kəsilir və ADB üzərindən başladılmış hər şey dayanır.</string>
+    <string name="settings_usb_debugging_off_details">ADB üzərindən başladılmış Shizuku xidməti işlədikcə, ADB TCP-də olduqca və root ilə başlatmadan sonra USB sazlaması aktiv qalır. Porter bu ayarı hələ də dəyişə bilirsə, root olmadan başlatma USB sazlamasını yenidən aktiv edir; əks halda onu Tərtibatçı seçimlərində aktiv edin.</string>
+    <string name="usb_debugging_off_done">USB sazlaması söndürüldü</string>
+    <string name="usb_debugging_off_skip_shizuku">USB sazlaması aktiv qalır: ADB üzərindən başladılmış Shizuku xidməti işləyir</string>
+    <string name="usb_debugging_off_skip_unknown">USB sazlaması aktiv qalır: ADB üzərindən nəyin işlədiyini yoxlamaq mümkün olmadı</string>
+    <string name="usb_debugging_off_skip_tcp">USB sazlaması aktiv qalır: ADB TCP-dədir</string>
+    <string name="usb_debugging_off_failed">USB sazlamasını söndürmək mümkün olmadı</string>
     <string name="settings_adb_tcp_mode_plain">Wi-Fi-dan uzaqda olduğunuz zaman Porter yenidən başlaya bilmirsə, bunu aktiv edin.</string>
     <string name="settings_adb_tcp_mode_caveat">Yenidən başladılana qədər ADB qoşulduğunuz hər şəbəkədən əlçatan olur.</string>
     <string name="settings_adb_tcp_mode_details_link">Status və təfərrüatlar</string>
@@ -322,6 +330,7 @@
     <string name="notification_channel_watchdog">Nəzarətçi</string>
     <string name="notification_channel_crash">Çökmə hesabatları</string>
     <string name="notification_channel_auth">Doğrulama xətaları</string>
+    <string name="notification_channel_service_status">Xidmət statusu</string>
     <string name="notification_auth_invalid_title">Yanlış doğrulama tokeni</string>
     <string name="notification_auth_invalid_message">Intent-inizdəki tokenin Parametrlərdə “Avtomatlaşdırma proqramları ilə Porter-ə nəzarət edin” bölməsindəki tokenlə uyğun gəldiyinə əmin olun.</string>
     <string name="porter_status_running_adb">ADB ilə işləyir</string>

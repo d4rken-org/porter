@@ -48,6 +48,7 @@ object PorterSettings {
         const val KEY_WATCHDOG = "watchdog"
         const val KEY_AUTO_UPDATE_SERVICE = "auto_update_service"
         const val KEY_WIRELESS_DEBUGGING_OFF = "wireless_debugging_off"
+        const val KEY_USB_DEBUGGING_OFF_AT_STOP = "usb_debugging_off_at_stop"
         const val KEY_ADB_TCP_MODE = "adb_tcp_mode"
         const val KEY_ADB_TCP_PORT_CHOICE = "adb_tcp_port_choice"
         const val KEY_ADB_TCP_CUSTOM_PORT = "adb_tcp_custom_port"
@@ -244,6 +245,13 @@ object PorterSettings {
 
     fun setWirelessDebuggingOff(enable: Boolean) {
         preferences.edit().putBoolean(Keys.KEY_WIRELESS_DEBUGGING_OFF, enable).apply()
+    }
+
+    val usbDebuggingOffAtStop: Boolean
+        get() = preferences.getBoolean(Keys.KEY_USB_DEBUGGING_OFF_AT_STOP, false)
+
+    fun setUsbDebuggingOffAtStop(enable: Boolean) {
+        preferences.edit().putBoolean(Keys.KEY_USB_DEBUGGING_OFF_AT_STOP, enable).apply()
     }
 
     val adbTcpMode: Boolean

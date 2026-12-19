@@ -141,6 +141,14 @@
     <string name="settings_advanced">Avancerat</string>
     <string name="settings_how_it_works">Så fungerar det</string>
     <string name="settings_wireless_debugging_off_details">Android kan be dig att tillåta nätverket igen vid nästa start, även vid automatiska starter.</string>
+    <string name="settings_usb_debugging_off">Stäng av USB-felsökning vid stopp</string>
+    <string name="settings_usb_debugging_off_summary">Stäng av USB-felsökning när du har stoppat Porter, om den startades via ADB. Datorer och appar som använder ADB kopplas från, och allt som startats via ADB stoppas.</string>
+    <string name="settings_usb_debugging_off_details">USB-felsökning förblir på medan Shizuku-tjänsten som startats via ADB körs, medan ADB är på TCP och efter en start med root. En start utan root slår på USB-felsökning igen om Porter fortfarande kan ändra den inställningen. Annars slår du på den i Utvecklaralternativ.</string>
+    <string name="usb_debugging_off_done">USB-felsökning avstängd</string>
+    <string name="usb_debugging_off_skip_shizuku">USB-felsökning förblir på: Shizuku-tjänsten som startats via ADB körs</string>
+    <string name="usb_debugging_off_skip_unknown">USB-felsökning förblir på: kunde inte kontrollera vad som körs via ADB</string>
+    <string name="usb_debugging_off_skip_tcp">USB-felsökning förblir på: ADB är på TCP</string>
+    <string name="usb_debugging_off_failed">Kunde inte stänga av USB-felsökning</string>
     <string name="settings_adb_tcp_mode_plain">Slå på om Porter inte kan starta om när du inte är ansluten till Wi-Fi.</string>
     <string name="settings_adb_tcp_mode_caveat">Fram till omstart kan ADB nås på alla nätverk du ansluter till.</string>
     <string name="settings_adb_tcp_mode_details_link">Status och detaljer</string>
@@ -324,6 +332,7 @@
     <string name="notification_channel_watchdog">Vakthund</string>
     <string name="notification_channel_crash">Kraschrapporter</string>
     <string name="notification_channel_auth">Autentiseringsfel</string>
+    <string name="notification_channel_service_status">Tjänststatus</string>
     <string name="notification_auth_invalid_title">Ogiltig autentiseringstoken</string>
     <string name="notification_auth_invalid_message">Se till att token i din intent matchar den i Inställningar under ”Styr Porter med automatiseringsappar”.</string>
     <string name="porter_status_running_adb">Körs via ADB</string>
