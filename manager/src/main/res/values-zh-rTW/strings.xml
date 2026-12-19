@@ -286,6 +286,7 @@
     <string name="notification_channel_watchdog">看門狗</string>
     <string name="notification_channel_crash">當機報告</string>
     <string name="notification_channel_auth">驗證錯誤</string>
+    <string name="notification_channel_service_status">服務狀態</string>
     <string name="notification_auth_invalid_title">驗證權杖無效</string>
     <string name="notification_auth_invalid_message">請確認您 Intent 中的權杖與「設定」中「使用自動化應用程式控制 Porter」下的權杖相符。</string>
     <string name="porter_status_running_adb">透過 ADB 執行中</string>

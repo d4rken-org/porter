@@ -307,6 +307,7 @@
     <string name="notification_channel_watchdog">வாட்ச்டாக்</string>
     <string name="notification_channel_crash">செயலிழப்பு அறிக்கைகள்</string>
     <string name="notification_channel_auth">அங்கீகரிப்புப் பிழைகள்</string>
+    <string name="notification_channel_service_status">சேவை நிலை</string>
     <string name="notification_auth_invalid_title">தவறான அங்கீகரிப்பு டோக்கன்</string>
     <string name="notification_auth_invalid_message">உங்கள் intent இல் உள்ள டோக்கன், அமைப்புகளில் “ஆட்டோமேஷன் பயன்பாடுகள் மூலம் Porter ஐக் கட்டுப்படுத்தவும்” என்பதில் உள்ள டோக்கனுடன் பொருந்துவதை உறுதிசெய்யவும்.</string>
     <string name="porter_status_running_adb">ADB மூலம் இயங்குகிறது</string>

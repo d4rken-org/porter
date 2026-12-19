@@ -331,6 +331,7 @@
     <string name="notification_channel_watchdog">Nadzorowanie</string>
     <string name="notification_channel_crash">Raporty o awariach</string>
     <string name="notification_channel_auth">Błędy uwierzytelniania</string>
+    <string name="notification_channel_service_status">Stan usługi</string>
     <string name="notification_auth_invalid_title">Nieprawidłowy token uwierzytelniania</string>
     <string name="notification_auth_invalid_message">Upewnij się, że token w intencji jest zgodny z tokenem w Ustawieniach w sekcji „Kontroluj Porter za pomocą aplikacji automatyzacyjnych”.</string>
     <string name="porter_status_running_adb">Działa przez ADB</string>

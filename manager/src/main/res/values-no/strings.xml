@@ -320,6 +320,7 @@
     <string name="notification_channel_watchdog">Watchdog</string>
     <string name="notification_channel_crash">Krasjrapporter</string>
     <string name="notification_channel_auth">Autentiseringsfeil</string>
+    <string name="notification_channel_service_status">Tjenestestatus</string>
     <string name="notification_auth_invalid_title">Ugyldig autentiseringstoken</string>
     <string name="notification_auth_invalid_message">Kontroller at tokenet i intenten samsvarer med det i Innstillinger under «Styr Porter med automatiseringsapper».</string>
     <string name="porter_status_running_adb">Kjører via ADB</string>

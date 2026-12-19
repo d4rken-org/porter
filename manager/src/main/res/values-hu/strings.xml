@@ -334,6 +334,7 @@
     <string name="notification_channel_watchdog">Őrzőkutya</string>
     <string name="notification_channel_crash">Összeomlási jelentések</string>
     <string name="notification_channel_auth">Hitelesítési hibák</string>
+    <string name="notification_channel_service_status">Szolgáltatás állapota</string>
     <string name="notification_auth_invalid_title">Érvénytelen hitelesítési token</string>
     <string name="notification_auth_invalid_message">Győződjön meg arról, hogy az intentben szereplő token megegyezik a Beállítások „A Porter vezérlése automatizálási alkalmazásokkal” részében lévővel.</string>
     <string name="porter_status_running_adb">ADB-n keresztül fut</string>

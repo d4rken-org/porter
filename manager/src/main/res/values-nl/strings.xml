@@ -330,6 +330,7 @@
     <string name="notification_channel_watchdog">Bewaker</string>
     <string name="notification_channel_crash">Crashrapporten</string>
     <string name="notification_channel_auth">Authenticatiefouten</string>
+    <string name="notification_channel_service_status">Servicestatus</string>
     <string name="notification_auth_invalid_title">Ongeldig authenticatietoken</string>
     <string name="notification_auth_invalid_message">Zorg dat het token in je intent overeenkomt met het token in Instellingen onder “Bestuur Porter met automatiseringsapps”.</string>
     <string name="porter_status_running_adb">Actief via ADB</string>

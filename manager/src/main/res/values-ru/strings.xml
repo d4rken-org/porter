@@ -319,6 +319,7 @@
     <string name="notification_channel_watchdog">Watchdog</string>
     <string name="notification_channel_crash">Отчёты о сбоях</string>
     <string name="notification_channel_auth">Ошибки аутентификации</string>
+    <string name="notification_channel_service_status">Состояние службы</string>
     <string name="porter_pairing_restart">Перезапустить сопряжение</string>
     <string name="porter_pairing_retry_instructions">Если код был отклонён или уведомление исчезло, перезапустите сопряжение здесь. Затем закройте старое окно Android с кодом сопряжения и откройте новое. Используйте новый код; очищать данные Porter не нужно.</string>
     <string name="porter_pairing_search_timeout">Код сопряжения не получен в течение минуты. Сопряжение остановлено. Нажмите «Повторить», затем откройте новое окно с кодом сопряжения в разделе «Отладка по Wi-Fi».</string>

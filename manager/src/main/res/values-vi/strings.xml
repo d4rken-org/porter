@@ -322,6 +322,7 @@
     <string name="notification_channel_watchdog">Chó canh gác</string>
     <string name="notification_channel_crash">Báo cáo sự cố</string>
     <string name="notification_channel_auth">Lỗi xác thực</string>
+    <string name="notification_channel_service_status">Trạng thái dịch vụ</string>
     <string name="notification_auth_invalid_title">Mã token xác thực không hợp lệ</string>
     <string name="notification_auth_invalid_message">Hãy đảm bảo mã token trong intent của bạn khớp với mã trong Cài đặt, mục “Kiểm soát Porter bằng ứng dụng tự động hóa”.</string>
     <string name="porter_status_running_adb">Đang chạy qua ADB</string>

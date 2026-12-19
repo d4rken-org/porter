@@ -313,6 +313,7 @@
     <string name="notification_channel_watchdog">看门狗</string>
     <string name="notification_channel_crash">崩溃报告</string>
     <string name="notification_channel_auth">身份验证错误</string>
+    <string name="notification_channel_service_status">服务状态</string>
     <string name="porter_pairing_restart">重新开始配对</string>
     <string name="porter_pairing_retry_instructions">如果配对码被拒绝或通知消失，请在此处重新开始配对。然后关闭 Android 旧的配对码对话框并打开一个新的。使用新的配对码即可，无需清除 Porter 的数据。</string>
     <string name="porter_pairing_search_timeout">一分钟内未收到配对码，配对已停止。请选择“重试”，然后在“无线调试”中打开新的配对码对话框。</string>

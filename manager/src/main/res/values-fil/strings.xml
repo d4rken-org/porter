@@ -337,6 +337,7 @@
     <string name="notification_channel_watchdog">Tagapagbantay</string>
     <string name="notification_channel_crash">Mga ulat ng crash</string>
     <string name="notification_channel_auth">Mga error sa authentication</string>
+    <string name="notification_channel_service_status">Status ng serbisyo</string>
     <string name="notification_auth_invalid_title">Invalid na auth token</string>
     <string name="notification_auth_invalid_message">Tiyaking tumutugma ang token sa iyong intent sa token sa Mga Setting sa ilalim ng “Kontrolin ang Porter gamit ang mga automation app”.</string>
     <string name="porter_status_running_adb">Tumatakbo sa pamamagitan ng ADB</string>

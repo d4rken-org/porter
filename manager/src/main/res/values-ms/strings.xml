@@ -331,6 +331,7 @@
     <string name="notification_channel_watchdog">Pengawas</string>
     <string name="notification_channel_crash">Laporan ranap</string>
     <string name="notification_channel_auth">Ralat pengesahan</string>
+    <string name="notification_channel_service_status">Status perkhidmatan</string>
     <string name="notification_auth_invalid_title">Token pengesahan tidak sah</string>
     <string name="notification_auth_invalid_message">Pastikan token dalam intent anda sepadan dengan token dalam Tetapan di bawah “Kawal Porter dengan apl automasi”.</string>
     <string name="porter_status_running_adb">Berjalan melalui ADB</string>

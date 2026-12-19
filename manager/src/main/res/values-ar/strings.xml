@@ -323,6 +323,7 @@
     <string name="notification_channel_watchdog">المراقب</string>
     <string name="notification_channel_crash">تقارير الأعطال</string>
     <string name="notification_channel_auth">أخطاء المصادقة</string>
+    <string name="notification_channel_service_status">حالة الخدمة</string>
     <string name="porter_pairing_restart">إعادة بدء الإقران</string>
     <string name="porter_pairing_retry_instructions">إذا تم رفض رمز أو اختفى الإشعار، فأعد بدء الإقران من هنا. ثم أغلق مربع حوار رمز الإقران القديم في Android وافتح مربعًا جديدًا. استخدم الرمز الجديد؛ لا حاجة إلى محو بيانات Porter.</string>
     <string name="porter_pairing_search_timeout">لم يتم استلام أي رمز إقران خلال دقيقة واحدة. توقّف الإقران. اختر “إعادة المحاولة”، ثم افتح مربع حوار جديدًا لرمز الإقران في “تصحيح الأخطاء اللاسلكي”.</string>

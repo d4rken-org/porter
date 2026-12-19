@@ -324,6 +324,7 @@
     <string name="notification_channel_watchdog">Vakthund</string>
     <string name="notification_channel_crash">Kraschrapporter</string>
     <string name="notification_channel_auth">Autentiseringsfel</string>
+    <string name="notification_channel_service_status">Tjänststatus</string>
     <string name="notification_auth_invalid_title">Ogiltig autentiseringstoken</string>
     <string name="notification_auth_invalid_message">Se till att token i din intent matchar den i Inställningar under ”Styr Porter med automatiseringsappar”.</string>
     <string name="porter_status_running_adb">Körs via ADB</string>

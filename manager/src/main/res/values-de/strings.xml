@@ -328,6 +328,7 @@
     <string name="notification_channel_watchdog">Watchdog</string>
     <string name="notification_channel_crash">Absturzberichte</string>
     <string name="notification_channel_auth">Authentifizierungsfehler</string>
+    <string name="notification_channel_service_status">Dienststatus</string>
 
     <string name="porter_applications">Anwendungen</string>
     <string name="porter_home_subtitle">ADB-Zugriff für deine Apps</string>

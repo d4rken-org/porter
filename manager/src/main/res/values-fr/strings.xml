@@ -318,6 +318,7 @@
     <string name="notification_channel_watchdog">Chien de garde</string>
     <string name="notification_channel_crash">Rapports de plantage</string>
     <string name="notification_channel_auth">Erreurs d\'authentification</string>
+    <string name="notification_channel_service_status">État du service</string>
     <string name="porter_pairing_restart">Relancer l\'association</string>
     <string name="porter_pairing_retry_instructions">Si un code a été refusé ou si la notification a disparu, relancez l\'association ici. Fermez ensuite l\'ancienne boîte de dialogue du code d\'association d\'Android et ouvrez-en une nouvelle. Utilisez le nouveau code ; il n\'est pas nécessaire d\'effacer les données de Porter.</string>
     <string name="porter_pairing_search_timeout">Aucun code d\'association n\'a été reçu en une minute. L\'association est arrêtée. Choisissez Réessayer, puis ouvrez une nouvelle boîte de dialogue du code d\'association dans Débogage sans fil.</string>

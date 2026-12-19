@@ -328,6 +328,7 @@
     <string name="notification_channel_watchdog">Câine de pază</string>
     <string name="notification_channel_crash">Rapoarte de blocare</string>
     <string name="notification_channel_auth">Erori de autentificare</string>
+    <string name="notification_channel_service_status">Starea serviciului</string>
     <string name="notification_auth_invalid_title">Token de autentificare nevalid</string>
     <string name="notification_auth_invalid_message">Asigură-te că tokenul din intent corespunde celui din Setări, la „Controlează Porter cu aplicații de automatizare”.</string>
     <string name="porter_status_running_adb">Rulează prin ADB</string>

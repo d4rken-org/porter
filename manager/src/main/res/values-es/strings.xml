@@ -317,6 +317,7 @@
     <string name="notification_channel_watchdog">Watchdog</string>
     <string name="notification_channel_crash">Informes de fallos</string>
     <string name="notification_channel_auth">Errores de autenticación</string>
+    <string name="notification_channel_service_status">Estado del servicio</string>
     <string name="porter_pairing_restart">Reiniciar la vinculación</string>
     <string name="porter_pairing_retry_instructions">Si se rechazó un código o desapareció la notificación, reinicia aquí la vinculación. Después, cierra el diálogo antiguo del código de vinculación de Android y abre uno nuevo. Usa el código nuevo; no es necesario borrar los datos de Porter.</string>
     <string name="porter_pairing_search_timeout">No se recibió ningún código de vinculación en un minuto. La vinculación se ha detenido. Elige Reintentar y abre un nuevo diálogo de código de vinculación en Depuración inalámbrica.</string>

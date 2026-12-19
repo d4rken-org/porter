@@ -313,6 +313,7 @@
     <string name="notification_channel_watchdog">Watchdog</string>
     <string name="notification_channel_crash">Laporan crash</string>
     <string name="notification_channel_auth">Kesalahan autentikasi</string>
+    <string name="notification_channel_service_status">Status layanan</string>
     <string name="porter_pairing_restart">Mulai ulang penyambungan</string>
     <string name="porter_pairing_retry_instructions">Jika kode ditolak atau notifikasi menghilang, mulai ulang penyambungan di sini. Lalu tutup dialog kode penyambungan Android yang lama dan buka yang baru. Gunakan kode yang baru; Anda tidak perlu menghapus data Porter.</string>
     <string name="porter_pairing_search_timeout">Tidak ada kode penyambungan yang diterima dalam satu menit. Penyambungan dihentikan. Pilih Coba lagi, lalu buka dialog kode penyambungan baru di Proses debug nirkabel.</string>

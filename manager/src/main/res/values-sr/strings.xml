@@ -311,6 +311,7 @@
     <string name="notification_channel_watchdog">Чувар</string>
     <string name="notification_channel_crash">Извештаји о отказивању</string>
     <string name="notification_channel_auth">Грешке при потврди идентитета</string>
+    <string name="notification_channel_service_status">Статус услуге</string>
     <string name="notification_auth_invalid_title">Неважећи токен за потврду идентитета</string>
     <string name="notification_auth_invalid_message">Проверите да ли се токен у интенту подудара са токеном у подешавањима под „Контролишите Porter помоћу апликација за аутоматизацију“.</string>
     <string name="porter_status_running_adb">Ради преко ADB-а</string>

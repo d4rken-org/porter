@@ -322,6 +322,7 @@
     <string name="notification_channel_watchdog">Հսկիչ</string>
     <string name="notification_channel_crash">Վթարների հաշվետվություններ</string>
     <string name="notification_channel_auth">Նույնականացման սխալներ</string>
+    <string name="notification_channel_service_status">Ծառայության կարգավիճակ</string>
     <string name="notification_auth_invalid_title">Նույնականացման անվավեր տոկեն</string>
     <string name="notification_auth_invalid_message">Համոզվեք, որ ձեր Intent-ի տոկենը համընկնում է Կարգավորումների «Կառավարեք Porter-ն ավտոմատացման հավելվածներով» բաժնում նշված տոկենի հետ։</string>
     <string name="porter_status_running_adb">Աշխատում է ADB-ի միջոցով</string>

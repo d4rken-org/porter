@@ -327,6 +327,7 @@
     <string name="notification_channel_watchdog">Waghond</string>
     <string name="notification_channel_crash">Omvalverslae</string>
     <string name="notification_channel_auth">Stawingsfoute</string>
+    <string name="notification_channel_service_status">Diensstatus</string>
     <string name="notification_auth_invalid_title">Ongeldige stawingstoken</string>
     <string name="notification_auth_invalid_message">Maak seker dat die token in jou intent ooreenstem met die een in Instellings onder “Beheer Porter met outomatiseringsprogramme”.</string>
     <string name="porter_status_running_adb">Loop via ADB</string>

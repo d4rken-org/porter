@@ -335,6 +335,7 @@
     <string name="notification_channel_watchdog">Cão de guarda</string>
     <string name="notification_channel_crash">Relatórios de falhas</string>
     <string name="notification_channel_auth">Erros de autenticação</string>
+    <string name="notification_channel_service_status">Estado do serviço</string>
     <string name="notification_auth_invalid_title">Token de autenticação inválido</string>
     <string name="notification_auth_invalid_message">Certifique-se de que o token na sua intent corresponde ao indicado em Definições, em “Controle o Porter com aplicações de automação”.</string>
     <string name="porter_status_running_adb">Em execução via ADB</string>

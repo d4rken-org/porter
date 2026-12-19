@@ -276,6 +276,7 @@
     <string name="notification_channel_watchdog">Watchdog</string>
     <string name="notification_channel_crash">Hlášení o pádech</string>
     <string name="notification_channel_auth">Chyby ověření</string>
+    <string name="notification_channel_service_status">Stav služby</string>
     <string name="notification_auth_invalid_title">Neplatný ověřovací token</string>
     <string name="notification_auth_invalid_message">Ujistěte se, že token ve vašem intentu odpovídá tokenu v Nastavení v sekci „Ovládejte Porter pomocí automatizačních aplikací“.</string>
     <string name="porter_status_running_adb">Běží přes ADB</string>

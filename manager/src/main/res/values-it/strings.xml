@@ -332,6 +332,7 @@
     <string name="notification_channel_watchdog">Cane da guardia</string>
     <string name="notification_channel_crash">Segnalazioni di arresti anomali</string>
     <string name="notification_channel_auth">Errori di autenticazione</string>
+    <string name="notification_channel_service_status">Stato del servizio</string>
     <string name="notification_auth_invalid_title">Token di autenticazione non valido</string>
     <string name="notification_auth_invalid_message">Assicurati che il token nel tuo intent corrisponda a quello in Impostazioni, alla voce “Controlla Porter con le app di automazione”.</string>
     <string name="porter_status_running_adb">In esecuzione tramite ADB</string>

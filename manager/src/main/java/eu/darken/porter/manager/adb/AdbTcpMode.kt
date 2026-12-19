@@ -128,7 +128,7 @@ internal const val ADB_TCP_MODE_STOPPED_NOTIFICATION_ID = 1449
 internal fun showAdbTcpModeStoppedNotification(context: Context, names: List<String>) {
     try {
         NotificationChannels.create(context, NotificationChannels.ADB_START,
-            context.getString(R.string.wadb_notification_title), NotificationManager.IMPORTANCE_LOW)
+            context.getString(R.string.notification_channel_service_status), NotificationManager.IMPORTANCE_LOW)
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         val msg = context.getString(R.string.adb_tcp_mode_stopped_text, names.joinToString(", "))
@@ -169,7 +169,7 @@ internal fun showAdbTcpModeShizukuSkipNotification(context: Context) {
         if (!PorterSettings.claimShizukuNoticeBoot(bootCount)) return
 
         NotificationChannels.create(context, NotificationChannels.ADB_START,
-            context.getString(R.string.wadb_notification_title), NotificationManager.IMPORTANCE_LOW)
+            context.getString(R.string.notification_channel_service_status), NotificationManager.IMPORTANCE_LOW)
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         val msg = context.getString(R.string.adb_tcp_mode_shizuku_skip_text)

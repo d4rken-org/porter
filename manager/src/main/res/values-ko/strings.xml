@@ -283,6 +283,7 @@
     <string name="notification_channel_watchdog">워치독</string>
     <string name="notification_channel_crash">충돌 보고서</string>
     <string name="notification_channel_auth">인증 오류</string>
+    <string name="notification_channel_service_status">서비스 상태</string>
     <string name="notification_auth_invalid_title">잘못된 인증 토큰</string>
     <string name="notification_auth_invalid_message">인텐트의 토큰이 설정의 “자동화 앱으로 Porter 제어”에 있는 토큰과 일치하는지 확인하세요.</string>
     <string name="porter_status_running_adb">ADB를 통해 실행 중</string>

@@ -270,7 +270,7 @@ class AdbStartWorker(context: Context, params: WorkerParameters) : CoroutineWork
 
     private fun showErrorNotification(context: Context, e: Exception) {
         NotificationChannels.create(context, NotificationChannels.ADB_START,
-            context.getString(R.string.wadb_notification_title), NotificationManager.IMPORTANCE_LOW)
+            context.getString(R.string.notification_channel_service_status), NotificationManager.IMPORTANCE_LOW)
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         val nb = NotificationCompat.Builder(context, NotificationChannels.ADB_START)
@@ -299,7 +299,7 @@ class AdbStartWorker(context: Context, params: WorkerParameters) : CoroutineWork
 
     private fun showPairingRequiredNotification(context: Context) {
         NotificationChannels.create(context, NotificationChannels.ADB_START,
-            context.getString(R.string.wadb_notification_title), NotificationManager.IMPORTANCE_LOW)
+            context.getString(R.string.notification_channel_service_status), NotificationManager.IMPORTANCE_LOW)
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         val msg = context.getString(R.string.wadb_pair_required_notification)

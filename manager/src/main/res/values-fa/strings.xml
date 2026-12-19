@@ -312,6 +312,7 @@
     <string name="notification_channel_watchdog">دیده‌بان</string>
     <string name="notification_channel_crash">گزارش‌های خرابی</string>
     <string name="notification_channel_auth">خطاهای احراز هویت</string>
+    <string name="notification_channel_service_status">وضعیت سرویس</string>
     <string name="notification_auth_invalid_title">توکن احراز هویت نامعتبر</string>
     <string name="notification_auth_invalid_message">مطمئن شوید توکن موجود در Intent شما با توکنی که در تنظیمات، بخش «کنترل Porter با برنامه‌های اتوماسیون» آمده است یکسان باشد.</string>
     <string name="porter_status_running_adb">در حال اجرا از طریق ADB</string>

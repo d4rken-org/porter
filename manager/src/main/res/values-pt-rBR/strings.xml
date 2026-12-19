@@ -317,6 +317,7 @@
     <string name="notification_channel_watchdog">Watchdog</string>
     <string name="notification_channel_crash">Relatórios de falhas</string>
     <string name="notification_channel_auth">Erros de autenticação</string>
+    <string name="notification_channel_service_status">Status do serviço</string>
     <string name="porter_pairing_restart">Reiniciar pareamento</string>
     <string name="porter_pairing_retry_instructions">Se um código foi rejeitado ou a notificação desapareceu, reinicie o pareamento aqui. Depois, feche a caixa de diálogo antiga do código de pareamento do Android e abra uma nova. Use o novo código; não é necessário limpar os dados do Porter.</string>
     <string name="porter_pairing_search_timeout">Nenhum código de pareamento foi recebido em um minuto. O pareamento foi interrompido. Escolha Tentar novamente e abra uma nova caixa de diálogo de código de pareamento na Depuração por Wi-Fi.</string>

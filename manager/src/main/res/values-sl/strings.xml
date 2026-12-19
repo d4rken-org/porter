@@ -333,6 +333,7 @@
     <string name="notification_channel_watchdog">Nadzorni pes</string>
     <string name="notification_channel_crash">Poročila o zrušitvah</string>
     <string name="notification_channel_auth">Napake pri preverjanju pristnosti</string>
+    <string name="notification_channel_service_status">Stanje storitve</string>
     <string name="notification_auth_invalid_title">Neveljaven žeton za preverjanje pristnosti</string>
     <string name="notification_auth_invalid_message">Preverite, ali se žeton v vaši nameri ujema s tistim v Nastavitvah pod »Upravljajte Porter z aplikacijami za avtomatizacijo«.</string>
     <string name="porter_status_running_adb">Deluje prek ADB</string>

@@ -322,6 +322,7 @@
     <string name="notification_channel_watchdog">Nəzarətçi</string>
     <string name="notification_channel_crash">Çökmə hesabatları</string>
     <string name="notification_channel_auth">Doğrulama xətaları</string>
+    <string name="notification_channel_service_status">Xidmət statusu</string>
     <string name="notification_auth_invalid_title">Yanlış doğrulama tokeni</string>
     <string name="notification_auth_invalid_message">Intent-inizdəki tokenin Parametrlərdə “Avtomatlaşdırma proqramları ilə Porter-ə nəzarət edin” bölməsindəki tokenlə uyğun gəldiyinə əmin olun.</string>
     <string name="porter_status_running_adb">ADB ilə işləyir</string>

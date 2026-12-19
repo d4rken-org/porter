@@ -313,6 +313,7 @@
     <string name="notification_channel_watchdog">ウォッチドッグ</string>
     <string name="notification_channel_crash">クラッシュレポート</string>
     <string name="notification_channel_auth">認証エラー</string>
+    <string name="notification_channel_service_status">サービスの状態</string>
     <string name="porter_pairing_restart">ペア設定をやり直す</string>
     <string name="porter_pairing_retry_instructions">コードが拒否された場合や通知が消えた場合は、ここでペア設定をやり直してください。次に、Androidの古いペア設定コードのダイアログを閉じて、新しいダイアログを開きます。新しいコードを使用してください。Porterのデータを消去する必要はありません。</string>
     <string name="porter_pairing_search_timeout">1分以内にペア設定コードを受信しませんでした。ペア設定を停止しました。「再試行」を選択してから、「ワイヤレスデバッグ」で新しいペア設定コードのダイアログを開いてください。</string>

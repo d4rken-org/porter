@@ -329,6 +329,7 @@
     <string name="notification_channel_watchdog">მაკონტროლებელი</string>
     <string name="notification_channel_crash">ავარიის ანგარიშები</string>
     <string name="notification_channel_auth">ავთენტიფიკაციის შეცდომები</string>
+    <string name="notification_channel_service_status">სერვისის სტატუსი</string>
     <string name="notification_auth_invalid_title">ავთენტიფიკაციის არასწორი ტოკენი</string>
     <string name="notification_auth_invalid_message">დარწმუნდით, რომ თქვენს Intent-ში მითითებული ტოკენი ემთხვევა პარამეტრების „აკონტროლეთ Porter ავტომატიზაციის აპლიკაციებით“ განყოფილებაში მითითებულს.</string>
     <string name="porter_status_running_adb">გაშვებულია ADB-ით</string>

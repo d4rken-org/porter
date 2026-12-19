@@ -310,6 +310,7 @@
     <string name="notification_channel_watchdog">Vahtikoira</string>
     <string name="notification_channel_crash">Kaatumisraportit</string>
     <string name="notification_channel_auth">Todennusvirheet</string>
+    <string name="notification_channel_service_status">Palvelun tila</string>
     <string name="notification_auth_invalid_title">Virheellinen todennustunnus</string>
     <string name="notification_auth_invalid_message">Varmista, että intentin tunnus vastaa tunnusta, joka näkyy Asetuksissa kohdassa ”Ohjaa Porteria automaatiosovelluksilla”.</string>
     <string name="porter_status_running_adb">Käynnissä ADB:n kautta</string>

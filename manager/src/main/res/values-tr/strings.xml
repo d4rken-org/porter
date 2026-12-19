@@ -328,6 +328,7 @@
     <string name="notification_channel_watchdog">Bekçi köpeği</string>
     <string name="notification_channel_crash">Çökme raporları</string>
     <string name="notification_channel_auth">Kimlik doğrulama hataları</string>
+    <string name="notification_channel_service_status">Hizmet durumu</string>
     <string name="notification_auth_invalid_title">Geçersiz kimlik doğrulama belirteci</string>
     <string name="notification_auth_invalid_message">Intent’inizdeki belirtecin, Ayarlar’daki “Porter’ı otomasyon uygulamalarıyla kontrol edin” altındaki belirteçle eşleştiğinden emin olun.</string>
     <string name="porter_status_running_adb">ADB ile çalışıyor</string>

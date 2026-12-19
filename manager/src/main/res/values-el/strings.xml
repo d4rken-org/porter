@@ -341,6 +341,7 @@
     <string name="notification_channel_watchdog">Άγρυπνος φρουρός</string>
     <string name="notification_channel_crash">Αναφορές κατάρρευσης</string>
     <string name="notification_channel_auth">Σφάλματα ελέγχου ταυτότητας</string>
+    <string name="notification_channel_service_status">Κατάσταση υπηρεσίας</string>
     <string name="notification_auth_invalid_title">Μη έγκυρο διακριτικό ελέγχου ταυτότητας</string>
     <string name="notification_auth_invalid_message">Βεβαιωθείτε ότι το διακριτικό στο intent σας ταιριάζει με αυτό στις Ρυθμίσεις, στην ενότητα «Ελέγξτε το Porter με εφαρμογές αυτοματισμού».</string>
     <string name="porter_status_running_adb">Εκτελείται μέσω ADB</string>

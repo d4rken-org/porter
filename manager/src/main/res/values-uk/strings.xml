@@ -327,6 +327,7 @@
     <string name="notification_channel_watchdog">Сторожовий таймер</string>
     <string name="notification_channel_crash">Звіти про збої</string>
     <string name="notification_channel_auth">Помилки автентифікації</string>
+    <string name="notification_channel_service_status">Стан служби</string>
     <string name="notification_auth_invalid_title">Недійсний токен автентифікації</string>
     <string name="notification_auth_invalid_message">Переконайтеся, що токен в інтенті збігається з токеном у налаштуваннях у розділі «Керуйте Porter за допомогою додатків автоматизації».</string>
     <string name="porter_status_running_adb">Працює через ADB</string>

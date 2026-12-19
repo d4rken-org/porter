@@ -318,6 +318,7 @@
     <string name="notification_channel_watchdog">วอทช์ด็อก</string>
     <string name="notification_channel_crash">รายงานข้อขัดข้อง</string>
     <string name="notification_channel_auth">ข้อผิดพลาดในการตรวจสอบสิทธิ์</string>
+    <string name="notification_channel_service_status">สถานะบริการ</string>
     <string name="notification_auth_invalid_title">โทเค็นการตรวจสอบสิทธิ์ไม่ถูกต้อง</string>
     <string name="notification_auth_invalid_message">ตรวจสอบว่าโทเค็นในอินเทนต์ตรงกับโทเค็นใน “การตั้งค่า” ในส่วน “ควบคุม Porter ด้วยแอปอัตโนมัติ”</string>
     <string name="porter_status_running_adb">ทำงานผ่าน ADB</string>
