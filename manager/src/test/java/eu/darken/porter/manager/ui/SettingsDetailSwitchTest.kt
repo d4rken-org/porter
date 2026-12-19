@@ -36,12 +36,6 @@ class SettingsDetailSwitchTest : ComposeTest() {
         assertEquals(0f, composeTestRule.firstLineOffset(SETTINGS_TITLE_TRAILING_TAG, title), tolerance)
     }
 
-    private fun assertColor(expected: Color, text: String) {
-        val actual = composeTestRule.textLayout(text).layoutInput.style.color
-        assertEquals(expected.copy(alpha = 1f), actual.copy(alpha = 1f))
-        assertEquals(expected.alpha, actual.alpha, 0.01f)
-    }
-
     @Test fun theWholeRowIsOneSwitch() {
         render()
         composeTestRule.onAllNodes(isToggleable(), useUnmergedTree = true).assertCountEquals(1)
@@ -60,8 +54,8 @@ class SettingsDetailSwitchTest : ComposeTest() {
 
     @Test fun aDisabledRowDimsItsSummaryButNotTheReason() {
         render(enabled = false, note = "Needs Start on boot.")
-        assertColor(muted.copy(alpha = .38f), "Restarts Porter")
-        assertColor(muted, "Needs Start on boot.")
+        composeTestRule.assertTextColor(muted.copy(alpha = .38f), "Restarts Porter")
+        composeTestRule.assertTextColor(muted, "Needs Start on boot.")
     }
 
     @Test fun aDetailsPanelIsItsOwnTarget() {
@@ -70,6 +64,7 @@ class SettingsDetailSwitchTest : ComposeTest() {
         composeTestRule.onNodeWithText("Restarts Porter").performClick()
         assertEquals(1, opened)
         assertEquals(emptyList<Boolean>(), changes.toList())
+        assertIconAndSwitchOnFirstLine("Watchdog")
     }
 
     @Config(fontScale = 2.0f)

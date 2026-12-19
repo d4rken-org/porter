@@ -119,7 +119,8 @@ internal const val SETTINGS_TITLE_TRAILING_TAG = "settings_title_trailing"
 @Composable
 internal fun SettingsTitleLine(title: String, icon: ImageVector, enabled: Boolean, trailing: @Composable () -> Unit = {}) {
     val alpha = if (enabled) 1f else .38f
-    // Keeps the last measured first-line center without scheduling recomposition. SettingsDetailSwitchTest checks the alignment.
+    // onTextLayout updates the first-line center before Row resolves alignment,
+    // so no snapshot state is needed. Checked by SettingsItemTest and SettingsDetailSwitchTest.
     val firstLineCenter = remember { IntArray(1) }
     Row {
         Box(Modifier.alignBy { it.measuredHeight / 2 }.testTag(SETTINGS_TITLE_ICON_TAG)) {

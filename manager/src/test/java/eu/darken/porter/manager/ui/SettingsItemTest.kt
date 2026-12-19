@@ -1,13 +1,18 @@
 package eu.darken.porter.manager.ui
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.twotone.Palette
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import eu.darken.porter.manager.ComposeTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,18 +30,14 @@ class SettingsItemTest : ComposeTest() {
             CompositionLocalProvider(LocalLayoutDirection provides direction) {
                 PorterTheme(dark = false) {
                     muted = MaterialTheme.colorScheme.onSurfaceVariant
-                    SettingsItem(title, Icons.TwoTone.Palette, "How Porter looks", enabled = enabled,
-                        value = "Follow system", showValueArrow = showValueArrow, disabledReason = disabledReason,
-                        onClick = { clicks++ })
+                    Box(Modifier.width(300.dp).testTag("host")) {
+                        SettingsItem(title, Icons.TwoTone.Palette, "How Porter looks", enabled = enabled,
+                            value = "Follow system", showValueArrow = showValueArrow, disabledReason = disabledReason,
+                            onClick = { clicks++ })
+                    }
                 }
             }
         }
-    }
-
-    private fun assertColor(expected: Color, text: String) {
-        val actual = composeTestRule.textLayout(text).layoutInput.style.color
-        assertEquals(expected.copy(alpha = 1f), actual.copy(alpha = 1f))
-        assertEquals(expected.alpha, actual.alpha, 0.01f)
     }
 
     private fun assertIconOnFirstLine(title: String) =
@@ -65,15 +66,16 @@ class SettingsItemTest : ComposeTest() {
 
     @Test fun theRowSpansTheFullWidth() {
         render()
-        val root = composeTestRule.onRoot().getBoundsInRoot()
-        assertEquals(root.left.value, row.left.value, tolerance)
-        assertEquals(root.right.value, row.right.value, tolerance)
+        val host = bounds(hasTestTag("host"))
+        assertEquals(300f, (host.right - host.left).value, tolerance)
+        assertEquals(host.left.value, row.left.value, tolerance)
+        assertEquals(host.right.value, row.right.value, tolerance)
     }
 
     @Test fun aDisabledRowKeepsItsReasonAtFullContrast() {
         render(enabled = false, disabledReason = "Uses the system colors")
-        assertColor(muted.copy(alpha = .38f), "How Porter looks")
-        assertColor(muted, "Uses the system colors")
+        composeTestRule.assertTextColor(muted.copy(alpha = .38f), "How Porter looks")
+        composeTestRule.assertTextColor(muted, "Uses the system colors")
         assertEquals(6f, (bounds(hasText("Uses the system colors")).top - summary.bottom).value, tolerance)
     }
 
@@ -132,6 +134,7 @@ class SettingsItemTest : ComposeTest() {
     @Config(fontScale = 0.85f)
     @Test fun atSmallTextTheIconStaysOnTheFirstLine() {
         render()
+        assertEquals(0.85f, composeTestRule.density.fontScale, 0.01f)
         assertIconOnFirstLine("Theme mode")
     }
 }
