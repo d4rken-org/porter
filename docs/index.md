@@ -18,7 +18,7 @@ You choose which apps are allowed to use it.
 
 Android 7.0 or newer is required. On Android 11 or newer, wireless debugging lets you start Porter without a computer. Older devices need a computer or root.
 
-More help: [app compatibility](/compatibility) and [troubleshooting](/troubleshooting).
+More help: [common setups](/common-setups), [app compatibility](/compatibility) and [troubleshooting](/troubleshooting).
 
 ## Already using Shizuku?
 
