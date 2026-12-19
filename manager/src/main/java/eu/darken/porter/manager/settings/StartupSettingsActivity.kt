@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.darken.porter.manager.adb.usbDebuggingOffSupported
 import eu.darken.porter.manager.R
 import eu.darken.porter.manager.PorterSettings
 import eu.darken.porter.manager.receiver.NotifCancelReceiver
@@ -53,6 +54,8 @@ class StartupSettingsActivity : StartupToggleActivity() {
                 autoUpdateServiceEnabled = UserHandleCompat.myUserId() == 0,
                 showWirelessDebuggingOff = EnvironmentUtils.isTlsSupported(),
                 wirelessDebuggingOff = values[PorterSettings.Keys.KEY_WIRELESS_DEBUGGING_OFF] as? Boolean ?: false,
+                showUsbDebuggingOff = usbDebuggingOffSupported(),
+                usbDebuggingOff = values[PorterSettings.Keys.KEY_USB_DEBUGGING_OFF_AT_STOP] as? Boolean ?: false,
                 showAdbTcpMode = EnvironmentUtils.isTlsSupported(),
                 adbTcpMode = values[PorterSettings.Keys.KEY_ADB_TCP_MODE] as? Boolean ?: false,
                 showPairingMethod = !EnvironmentUtils.isTelevision() && Build.VERSION.SDK_INT >= 30,
@@ -70,6 +73,7 @@ class StartupSettingsActivity : StartupToggleActivity() {
                 onWatchdogChange = { model.toggle(PorterSettings.Keys.KEY_WATCHDOG, it) },
                 onAutoUpdateServiceChange = { model.setAutoUpdateService(it) },
                 onWirelessDebuggingOffChange = { PorterSettings.setWirelessDebuggingOff(it) },
+                onUsbDebuggingOffChange = { PorterSettings.setUsbDebuggingOffAtStop(it) },
                 onAdbTcpModeChange = ::setAdbTcpMode,
                 onAdbTcpModeDetails = { startActivity(Intent(this@StartupSettingsActivity, AdbTcpModeActivity::class.java)) },
                 onPairingMethod = { model.show("pairing") },

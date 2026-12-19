@@ -144,6 +144,14 @@
     <string name="settings_advanced">Avansat</string>
     <string name="settings_how_it_works">Cum funcționează</string>
     <string name="settings_wireless_debugging_off_details">Android poate cere din nou să permiți rețeaua la următoarea pornire, inclusiv la pornirile automate.</string>
+    <string name="settings_usb_debugging_off">Dezactivează remedierea erorilor prin USB la oprire</string>
+    <string name="settings_usb_debugging_off_summary">Dezactivează remedierea erorilor prin USB după ce oprești Porter, dacă a fost pornit prin ADB. Computerele și aplicațiile care folosesc ADB sunt deconectate, iar orice a fost pornit prin ADB se oprește.</string>
+    <string name="settings_usb_debugging_off_details">Remedierea erorilor prin USB rămâne activată cât timp rulează serviciul Shizuku pornit prin ADB, cât timp ADB este pe TCP și după o pornire cu root. O pornire fără root activează din nou remedierea erorilor prin USB dacă Porter mai poate modifica setarea. Altfel, activeaz-o în Opțiuni pentru dezvoltatori.</string>
+    <string name="usb_debugging_off_done">Remedierea erorilor prin USB a fost dezactivată</string>
+    <string name="usb_debugging_off_skip_shizuku">Remedierea erorilor prin USB rămâne activată: serviciul Shizuku pornit prin ADB rulează</string>
+    <string name="usb_debugging_off_skip_unknown">Remedierea erorilor prin USB rămâne activată: nu s-a putut verifica ce rulează prin ADB</string>
+    <string name="usb_debugging_off_skip_tcp">Remedierea erorilor prin USB rămâne activată: ADB este pe TCP</string>
+    <string name="usb_debugging_off_failed">Remedierea erorilor prin USB nu a putut fi dezactivată</string>
     <string name="settings_adb_tcp_mode_plain">Activează dacă Porter nu poate reporni când nu ești conectat la Wi-Fi.</string>
     <string name="settings_adb_tcp_mode_caveat">Până la repornire, ADB poate fi accesat în orice rețea la care te conectezi.</string>
     <string name="settings_adb_tcp_mode_details_link">Stare și detalii</string>

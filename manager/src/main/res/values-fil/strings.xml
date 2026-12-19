@@ -149,6 +149,14 @@
     <string name="settings_advanced">Advanced</string>
     <string name="settings_how_it_works">Paano ito gumagana</string>
     <string name="settings_wireless_debugging_off_details">Maaaring humiling muli ang Android na payagan ang network sa susunod na pagsisimula, kasama ang mga awtomatikong pagsisimula.</string>
+    <string name="settings_usb_debugging_off">I-off ang pag-debug ng USB kapag inihihinto</string>
+    <string name="settings_usb_debugging_off_summary">I-off ang pag-debug ng USB pagkatapos mong ihinto ang Porter, kung sinimulan ito sa pamamagitan ng ADB. Madidiskonekta ang mga computer at app na gumagamit ng ADB, at hihinto ang anumang sinimulan sa pamamagitan ng ADB.</string>
+    <string name="settings_usb_debugging_off_details">Mananatiling naka-on ang pag-debug ng USB habang tumatakbo ang serbisyo ng Shizuku na sinimulan sa pamamagitan ng ADB, habang nasa TCP ang ADB, at pagkatapos ng pagsisimula gamit ang root. Ino-on ulit ng pagsisimula nang walang root ang pag-debug ng USB kung kaya pa ng Porter na baguhin ang setting na iyon. Kung hindi, i-on ito sa Mga opsyon ng developer.</string>
+    <string name="usb_debugging_off_done">Na-off ang pag-debug ng USB</string>
+    <string name="usb_debugging_off_skip_shizuku">Mananatiling naka-on ang pag-debug ng USB: tumatakbo ang serbisyo ng Shizuku na sinimulan sa pamamagitan ng ADB</string>
+    <string name="usb_debugging_off_skip_unknown">Mananatiling naka-on ang pag-debug ng USB: hindi masuri kung ano ang tumatakbo sa pamamagitan ng ADB</string>
+    <string name="usb_debugging_off_skip_tcp">Mananatiling naka-on ang pag-debug ng USB: nasa TCP ang ADB</string>
+    <string name="usb_debugging_off_failed">Hindi ma-off ang pag-debug ng USB</string>
     <string name="settings_adb_tcp_mode_plain">I-on kung hindi makapag-restart ang Porter kapag malayo ka sa Wi-Fi.</string>
     <string name="settings_adb_tcp_mode_caveat">Hanggang sa mag-reboot, maaabot ang ADB sa bawat network na sinasalihan mo.</string>
     <string name="settings_adb_tcp_mode_details_link">Status at mga detalye</string>

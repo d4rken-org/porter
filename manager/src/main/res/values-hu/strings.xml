@@ -149,6 +149,14 @@
     <string name="settings_advanced">Speciális</string>
     <string name="settings_how_it_works">Hogyan működik</string>
     <string name="settings_wireless_debugging_off_details">Az Android a következő indításkor, az automatikus indításokat is beleértve, ismét engedélyt kérhet a hálózathoz.</string>
+    <string name="settings_usb_debugging_off">USB hibakeresés kikapcsolása leállításkor</string>
+    <string name="settings_usb_debugging_off_summary">Az USB hibakeresés kikapcsolása a Porter leállítása után, ha ADB-n keresztül indult. Az ADB-t használó számítógépek és alkalmazások kapcsolata megszakad, és minden, amit ADB-n keresztül indítottak, leáll.</string>
+    <string name="settings_usb_debugging_off_details">Az USB hibakeresés bekapcsolva marad, amíg az ADB-n keresztül indított Shizuku-szolgáltatás fut, amíg az ADB TCP-n fut, valamint roottal történő indítás után. A root nélküli indítás újra bekapcsolja az USB hibakeresést, ha a Porter még módosítani tudja ezt a beállítást. Ellenkező esetben kapcsolja be a Fejlesztői beállítások között.</string>
+    <string name="usb_debugging_off_done">USB hibakeresés kikapcsolva</string>
+    <string name="usb_debugging_off_skip_shizuku">Az USB hibakeresés bekapcsolva marad: az ADB-n keresztül indított Shizuku-szolgáltatás fut</string>
+    <string name="usb_debugging_off_skip_unknown">Az USB hibakeresés bekapcsolva marad: nem sikerült ellenőrizni, mi fut ADB-n keresztül</string>
+    <string name="usb_debugging_off_skip_tcp">Az USB hibakeresés bekapcsolva marad: az ADB TCP-n fut</string>
+    <string name="usb_debugging_off_failed">Nem sikerült kikapcsolni az USB hibakeresést</string>
     <string name="settings_adb_tcp_mode_plain">Kapcsolja be, ha a Porter nem tud újraindulni, amikor nem csatlakozik Wi-Fi-hez.</string>
     <string name="settings_adb_tcp_mode_caveat">Újraindításig az ADB minden olyan hálózaton elérhető, amelyhez csatlakozik.</string>
     <string name="settings_adb_tcp_mode_details_link">Állapot és részletek</string>

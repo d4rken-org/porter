@@ -146,6 +146,14 @@
     <string name="settings_advanced">Gelişmiş</string>
     <string name="settings_how_it_works">Nasıl çalışır</string>
     <string name="settings_wireless_debugging_off_details">Android bir sonraki başlatmada, otomatik başlatmalar dahil, ağa yeniden izin vermenizi isteyebilir.</string>
+    <string name="settings_usb_debugging_off">Durdururken USB hata ayıklamayı kapat</string>
+    <string name="settings_usb_debugging_off_summary">Porter ADB üzerinden başlatıldıysa, siz onu durdurduktan sonra USB hata ayıklamayı kapat. ADB’yi kullanan bilgisayarların ve uygulamaların bağlantısı kesilir ve ADB üzerinden başlatılan her şey durur.</string>
+    <string name="settings_usb_debugging_off_details">ADB üzerinden başlatılan Shizuku hizmeti çalıştığı sürece, ADB TCP’de olduğu sürece ve root ile yapılan bir başlatmadan sonra USB hata ayıklama açık kalır. Root olmadan yapılan bir başlatma, Porter bu ayarı hâlâ değiştirebiliyorsa USB hata ayıklamayı yeniden açar. Aksi halde Geliştirici seçeneklerinden açın.</string>
+    <string name="usb_debugging_off_done">USB hata ayıklama kapatıldı</string>
+    <string name="usb_debugging_off_skip_shizuku">USB hata ayıklama açık kalıyor: ADB üzerinden başlatılan Shizuku hizmeti çalışıyor</string>
+    <string name="usb_debugging_off_skip_unknown">USB hata ayıklama açık kalıyor: ADB üzerinden neyin çalıştığı kontrol edilemedi</string>
+    <string name="usb_debugging_off_skip_tcp">USB hata ayıklama açık kalıyor: ADB TCP’de</string>
+    <string name="usb_debugging_off_failed">USB hata ayıklama kapatılamadı</string>
     <string name="settings_adb_tcp_mode_plain">Wi-Fi’ye bağlı değilken Porter yeniden başlayamıyorsa bunu açın.</string>
     <string name="settings_adb_tcp_mode_caveat">Yeniden başlatmaya kadar ADB’ye bağlandığınız her ağdan erişilebilir.</string>
     <string name="settings_adb_tcp_mode_details_link">Durum ve ayrıntılar</string>

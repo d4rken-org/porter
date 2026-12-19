@@ -144,6 +144,14 @@
     <string name="settings_advanced">Gevorderd</string>
     <string name="settings_how_it_works">Hoe dit werk</string>
     <string name="settings_wireless_debugging_off_details">Android kan jou by die volgende begin, ook outomatiese begins, weer vra om die netwerk toe te laat.</string>
+    <string name="settings_usb_debugging_off">Skakel USB-ontfouting af wanneer Porter stop</string>
+    <string name="settings_usb_debugging_off_summary">Skakel USB-ontfouting af nadat jy Porter stop, as dit oor ADB begin is. Rekenaars en programme wat ADB gebruik, word ontkoppel, en enigiets wat oor ADB begin is, stop.</string>
+    <string name="settings_usb_debugging_off_details">USB-ontfouting bly aan terwyl die Shizuku-diens wat oor ADB begin is, loop, terwyl ADB op TCP is, en ná \'n begin met root. \'n Begin sonder root skakel USB-ontfouting weer aan as Porter daardie instelling nog kan verander; skakel dit andersins in Ontwikkelaaropsies aan.</string>
+    <string name="usb_debugging_off_done">USB-ontfouting afgeskakel</string>
+    <string name="usb_debugging_off_skip_shizuku">USB-ontfouting bly aan: die Shizuku-diens wat oor ADB begin is, loop</string>
+    <string name="usb_debugging_off_skip_unknown">USB-ontfouting bly aan: kon nie nagaan wat oor ADB loop nie</string>
+    <string name="usb_debugging_off_skip_tcp">USB-ontfouting bly aan: ADB is op TCP</string>
+    <string name="usb_debugging_off_failed">Kon nie USB-ontfouting afskakel nie</string>
     <string name="settings_adb_tcp_mode_plain">Skakel dit aan as Porter nie kan herbegin wanneer jy nie op Wi-Fi is nie.</string>
     <string name="settings_adb_tcp_mode_caveat">Tot die volgende herbegin kan ADB bereik word op elke netwerk waarby jy aansluit.</string>
     <string name="settings_adb_tcp_mode_details_link">Status en besonderhede</string>

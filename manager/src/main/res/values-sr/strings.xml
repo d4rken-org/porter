@@ -133,6 +133,14 @@
     <string name="settings_advanced">Напредно</string>
     <string name="settings_how_it_works">Како функционише</string>
     <string name="settings_wireless_debugging_off_details">Android може поново тражити да дозволите мрежу при следећем покретању, укључујући аутоматска покретања.</string>
+    <string name="settings_usb_debugging_off">Искључи отклањање USB грешака при заустављању</string>
+    <string name="settings_usb_debugging_off_summary">Искључи отклањање USB грешака након што зауставите Porter, ако је покренут преко ADB-а. Веза рачунара и апликација које користе ADB се прекида, а све што је покренуто преко ADB-а се зауставља.</string>
+    <string name="settings_usb_debugging_off_details">Отклањање USB грешака остаје укључено док је активна Shizuku услуга покренута преко ADB-а, док је ADB на TCP-у и након покретања помоћу root-а. Покретање без root-а поново укључује отклањање USB грешака ако Porter и даље може да промени то подешавање. У супротном га укључите у Опцијама за програмере.</string>
+    <string name="usb_debugging_off_done">Отклањање USB грешака је искључено</string>
+    <string name="usb_debugging_off_skip_shizuku">Отклањање USB грешака остаје укључено: Shizuku услуга покренута преко ADB-а је активна</string>
+    <string name="usb_debugging_off_skip_unknown">Отклањање USB грешака остаје укључено: није могуће проверити шта ради преко ADB-а</string>
+    <string name="usb_debugging_off_skip_tcp">Отклањање USB грешака остаје укључено: ADB је на TCP-у</string>
+    <string name="usb_debugging_off_failed">Није могуће искључити отклањање USB грешака</string>
     <string name="settings_adb_tcp_mode_plain">Укључите ако Porter не може поново да се покрене када нисте на Wi-Fi мрежи.</string>
     <string name="settings_adb_tcp_mode_caveat">До поновног покретања, ADB је доступан на свакој мрежи на коју се повежете.</string>
     <string name="settings_adb_tcp_mode_details_link">Статус и детаљи</string>

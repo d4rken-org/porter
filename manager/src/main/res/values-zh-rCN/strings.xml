@@ -121,6 +121,14 @@
     <string name="settings_advanced">高级</string>
     <string name="settings_how_it_works">工作原理</string>
     <string name="settings_wireless_debugging_off_details">Android 可能会在下次启动时（包括自动启动）再次询问是否允许该网络。</string>
+    <string name="settings_usb_debugging_off">停止时关闭 USB 调试</string>
+    <string name="settings_usb_debugging_off_summary">如果 Porter 是通过 ADB 启动的，在您停止 Porter 后关闭 USB 调试。正在使用 ADB 的电脑和应用会断开连接，所有通过 ADB 启动的内容都会停止。</string>
+    <string name="settings_usb_debugging_off_details">在通过 ADB 启动的 Shizuku 服务运行期间、ADB 处于 TCP 模式期间，以及使用 root 启动之后，USB 调试会保持开启。如果 Porter 仍能更改该设置，不使用 root 的启动会重新开启 USB 调试；否则请在开发者选项中开启。</string>
+    <string name="usb_debugging_off_done">已关闭 USB 调试</string>
+    <string name="usb_debugging_off_skip_shizuku">USB 调试保持开启：通过 ADB 启动的 Shizuku 服务正在运行</string>
+    <string name="usb_debugging_off_skip_unknown">USB 调试保持开启：无法检查通过 ADB 运行的内容</string>
+    <string name="usb_debugging_off_skip_tcp">USB 调试保持开启：ADB 处于 TCP 模式</string>
+    <string name="usb_debugging_off_failed">无法关闭 USB 调试</string>
     <string name="settings_adb_tcp_mode_plain">如果您不在 Wi-Fi 环境时 Porter 无法重启，请开启此项。</string>
     <string name="settings_adb_tcp_mode_caveat">在重启之前，您连接的任何网络都能访问 ADB。</string>
     <string name="settings_adb_tcp_mode_details_link">状态和详情</string>

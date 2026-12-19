@@ -130,6 +130,14 @@
     <string name="settings_advanced">پیشرفته</string>
     <string name="settings_how_it_works">نحوه کار</string>
     <string name="settings_wireless_debugging_off_details">ممکن است Android در شروع بعدی، از جمله شروع‌های خودکار، دوباره برای مجاز کردن شبکه سؤال کند.</string>
+    <string name="settings_usb_debugging_off">خاموش کردن اشکال‌زدایی USB هنگام توقف</string>
+    <string name="settings_usb_debugging_off_summary">پس از توقف Porter، اگر از طریق ADB شروع شده بود، اشکال‌زدایی USB خاموش شود. اتصال رایانه‌ها و برنامه‌هایی که از ADB استفاده می‌کنند قطع می‌شود و هر چیزی که از طریق ADB شروع شده متوقف می‌شود.</string>
+    <string name="settings_usb_debugging_off_details">تا زمانی که سرویس Shizuku که از طریق ADB شروع شده در حال اجراست، تا زمانی که ADB روی TCP است، و پس از شروع با root، اشکال‌زدایی USB روشن می‌ماند. اگر Porter هنوز بتواند این تنظیم را تغییر دهد، شروع بدون root اشکال‌زدایی USB را دوباره روشن می‌کند. در غیر این صورت، آن را در گزینه‌های توسعه‌دهنده روشن کنید.</string>
+    <string name="usb_debugging_off_done">اشکال‌زدایی USB خاموش شد</string>
+    <string name="usb_debugging_off_skip_shizuku">اشکال‌زدایی USB روشن می‌ماند: سرویس Shizuku که از طریق ADB شروع شده در حال اجراست</string>
+    <string name="usb_debugging_off_skip_unknown">اشکال‌زدایی USB روشن می‌ماند: بررسی اینکه چه چیزی از طریق ADB اجرا می‌شود ممکن نبود</string>
+    <string name="usb_debugging_off_skip_tcp">اشکال‌زدایی USB روشن می‌ماند: ADB روی TCP است</string>
+    <string name="usb_debugging_off_failed">خاموش کردن اشکال‌زدایی USB ممکن نبود</string>
     <string name="settings_adb_tcp_mode_plain">اگر Porter وقتی به Wi-Fi وصل نیستید نمی‌تواند دوباره راه‌اندازی شود، این را روشن کنید.</string>
     <string name="settings_adb_tcp_mode_caveat">تا راه‌اندازی مجدد، ADB در هر شبکه‌ای که به آن وصل شوید در دسترس است.</string>
     <string name="settings_adb_tcp_mode_details_link">وضعیت و جزئیات</string>

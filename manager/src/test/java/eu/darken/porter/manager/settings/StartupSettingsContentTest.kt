@@ -37,6 +37,7 @@ class StartupSettingsContentTest : ComposeTest() {
         onWatchdogChange = { clicks += "watchdog=$it" },
         onAutoUpdateServiceChange = { clicks += "autoUpdate=$it" },
         onWirelessDebuggingOffChange = { clicks += "wirelessDebuggingOff=$it" },
+        onUsbDebuggingOffChange = { clicks += "usbDebuggingOff=$it" },
         onAdbTcpModeChange = { clicks += "adbTcpMode=$it" },
         onAdbTcpModeDetails = { clicks += "adbTcpModeDetails" },
         onPairingMethod = { clicks += "pairing" },
@@ -53,6 +54,8 @@ class StartupSettingsContentTest : ComposeTest() {
         autoUpdateServiceEnabled = true,
         showWirelessDebuggingOff = true,
         wirelessDebuggingOff = false,
+        showUsbDebuggingOff = true,
+        usbDebuggingOff = false,
         showAdbTcpMode = true,
         adbTcpMode = false,
         showPairingMethod = true,
@@ -72,6 +75,7 @@ class StartupSettingsContentTest : ComposeTest() {
         val live = actions.copy(
             onAutoUpdateServiceChange = { state = state.copy(autoUpdateService = it) },
             onWirelessDebuggingOffChange = { state = state.copy(wirelessDebuggingOff = it) },
+            onUsbDebuggingOffChange = { state = state.copy(usbDebuggingOff = it) },
         )
         composeTestRule.setContent { PorterTheme(dark = false) { StartupSettingsContent(state, live) } }
     }
@@ -83,6 +87,7 @@ class StartupSettingsContentTest : ComposeTest() {
         listOf(
             R.string.porter_startup, R.string.settings_start_on_boot, R.string.settings_watchdog,
             R.string.porter_service_auto_update, R.string.settings_advanced, R.string.settings_wireless_debugging_off,
+            R.string.settings_usb_debugging_off,
             R.string.settings_adb_tcp_mode, R.string.porter_pairing_method, R.string.settings_tcp_port,
         ).forEach { composeTestRule.onNodeWithText(string(it)).assertIsDisplayed() }
     }
@@ -105,7 +110,8 @@ class StartupSettingsContentTest : ComposeTest() {
     }
 
     @Test fun theAdvancedHeadingNeedsAnAdvancedRow() {
-        render(state().copy(showWirelessDebuggingOff = false, showAdbTcpMode = false, showPairingMethod = false, showTcpPort = false))
+        render(state().copy(showWirelessDebuggingOff = false, showUsbDebuggingOff = false, showAdbTcpMode = false,
+            showPairingMethod = false, showTcpPort = false))
         composeTestRule.onAllNodesWithText(string(R.string.settings_advanced)).assertCountEquals(0)
     }
 
@@ -143,6 +149,25 @@ class StartupSettingsContentTest : ComposeTest() {
         render(state().copy(wirelessDebuggingOff = true))
         composeTestRule.onNodeWithText(string(R.string.settings_wireless_debugging_off)).assertIsOn().performClick()
         assertEquals(listOf("wirelessDebuggingOff=false"), clicks.toList())
+    }
+
+    @Test fun theUsbDebuggingRowIsAbsentUnlessShown() {
+        render(state().copy(showUsbDebuggingOff = false))
+        composeTestRule.onAllNodesWithText(string(R.string.settings_usb_debugging_off)).assertCountEquals(0)
+    }
+
+    @Test fun anEnabledUsbDebuggingRowReportsTheSwitchOff() {
+        render(state().copy(usbDebuggingOff = true))
+        composeTestRule.onNodeWithText(string(R.string.settings_usb_debugging_off)).assertIsOn().performClick()
+        assertEquals(listOf("usbDebuggingOff=false"), clicks.toList())
+    }
+
+    @Test fun theUsbDebuggingSheetExplainsTheSkipsAndSwitchesTheRow() {
+        renderLive()
+        composeTestRule.onNodeWithText(string(R.string.settings_usb_debugging_off_summary), substring = true).performClick()
+        composeTestRule.onNodeWithText(string(R.string.settings_usb_debugging_off_details), substring = true).assertIsDisplayed()
+        sheetToggle().assertIsOff().performClick()
+        sheetToggle().assertIsOn()
     }
 
     @Test fun theTcpCaveatShowsOnlyWhileTheSettingIsOn() {
@@ -204,6 +229,7 @@ class StartupSettingsContentTest : ComposeTest() {
             R.string.settings_watchdog to "watchdog=true",
             R.string.porter_service_auto_update to "autoUpdate=true",
             R.string.settings_wireless_debugging_off to "wirelessDebuggingOff=true",
+            R.string.settings_usb_debugging_off to "usbDebuggingOff=true",
             R.string.settings_adb_tcp_mode to "adbTcpMode=true",
             R.string.settings_adb_tcp_mode_plain to "adbTcpModeDetails",
             R.string.porter_background_operation to "battery",

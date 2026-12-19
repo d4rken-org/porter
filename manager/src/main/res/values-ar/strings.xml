@@ -131,6 +131,14 @@
     <string name="settings_advanced">متقدم</string>
     <string name="settings_how_it_works">طريقة العمل</string>
     <string name="settings_wireless_debugging_off_details">قد يطلب Android السماح بالشبكة مجددًا عند البدء التالي، بما في ذلك عمليات البدء التلقائية.</string>
+    <string name="settings_usb_debugging_off">إيقاف تصحيح أخطاء USB عند إيقاف Porter</string>
+    <string name="settings_usb_debugging_off_summary">إيقاف تصحيح أخطاء USB بعد أن توقف Porter، إذا تم تشغيله عبر ADB. يتم فصل أجهزة الكمبيوتر والتطبيقات التي تستخدم ADB، ويتوقف أي شيء تم تشغيله عبر ADB.</string>
+    <string name="settings_usb_debugging_off_details">يبقى تصحيح أخطاء USB مفعّلًا أثناء عمل خدمة Shizuku التي تم تشغيلها عبر ADB، وأثناء وجود ADB على TCP، وبعد التشغيل باستخدام root. يعيد التشغيل بدون root تفعيل تصحيح أخطاء USB إذا كان Porter لا يزال قادرًا على تغيير هذا الإعداد، وإلا ففعّله في خيارات المطوّر.</string>
+    <string name="usb_debugging_off_done">تم إيقاف تصحيح أخطاء USB</string>
+    <string name="usb_debugging_off_skip_shizuku">يبقى تصحيح أخطاء USB مفعّلًا: خدمة Shizuku التي تم تشغيلها عبر ADB قيد التشغيل</string>
+    <string name="usb_debugging_off_skip_unknown">يبقى تصحيح أخطاء USB مفعّلًا: تعذّر التحقق مما يعمل عبر ADB</string>
+    <string name="usb_debugging_off_skip_tcp">يبقى تصحيح أخطاء USB مفعّلًا: ADB على TCP</string>
+    <string name="usb_debugging_off_failed">تعذّر إيقاف تصحيح أخطاء USB</string>
     <string name="settings_adb_tcp_mode_plain">فعّل هذا الخيار إذا تعذّر على Porter إعادة التشغيل عندما تكون بعيدًا عن شبكة Wi-Fi.</string>
     <string name="settings_adb_tcp_mode_caveat">حتى إعادة تشغيل الجهاز، يمكن الوصول إلى ADB على كل شبكة تتصل بها.</string>
     <string name="settings_adb_tcp_mode_details_link">الحالة والتفاصيل</string>

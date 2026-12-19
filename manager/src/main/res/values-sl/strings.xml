@@ -149,6 +149,14 @@
     <string name="settings_advanced">Napredno</string>
     <string name="settings_how_it_works">Kako deluje</string>
     <string name="settings_wireless_debugging_off_details">Android vas bo morda ob naslednjem zagonu, tudi samodejnem, znova prosil, da dovolite omrežje.</string>
+    <string name="settings_usb_debugging_off">Izklopi odpravljanje napak prek USB-ja ob ustavitvi</string>
+    <string name="settings_usb_debugging_off_summary">Izklopi odpravljanje napak prek USB-ja, ko ustavite Porter, če je bil zagnan prek ADB. Računalniki in aplikacije, ki uporabljajo ADB, se odklopijo, vse, kar je bilo zagnano prek ADB, pa se ustavi.</string>
+    <string name="settings_usb_debugging_off_details">Odpravljanje napak prek USB-ja ostane vklopljeno, dokler deluje storitev Shizuku, zagnana prek ADB, dokler ADB deluje prek TCP, in po zagonu z dostopom root. Zagon brez dostopa root znova vklopi odpravljanje napak prek USB-ja, če Porter to nastavitev še lahko spremeni. Sicer ga vklopite v Možnostih za razvijalce.</string>
+    <string name="usb_debugging_off_done">Odpravljanje napak prek USB-ja je izklopljeno</string>
+    <string name="usb_debugging_off_skip_shizuku">Odpravljanje napak prek USB-ja ostane vklopljeno: storitev Shizuku, zagnana prek ADB, deluje</string>
+    <string name="usb_debugging_off_skip_unknown">Odpravljanje napak prek USB-ja ostane vklopljeno: ni bilo mogoče preveriti, kaj deluje prek ADB</string>
+    <string name="usb_debugging_off_skip_tcp">Odpravljanje napak prek USB-ja ostane vklopljeno: ADB deluje prek TCP</string>
+    <string name="usb_debugging_off_failed">Odpravljanja napak prek USB-ja ni bilo mogoče izklopiti</string>
     <string name="settings_adb_tcp_mode_plain">Vklopite, če se Porter ne more znova zagnati, ko niste povezani z omrežjem Wi-Fi.</string>
     <string name="settings_adb_tcp_mode_caveat">Do vnovičnega zagona je ADB dosegljiv v vsakem omrežju, v katerega se povežete.</string>
     <string name="settings_adb_tcp_mode_details_link">Stanje in podrobnosti</string>

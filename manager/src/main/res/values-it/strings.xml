@@ -147,6 +147,14 @@
     <string name="settings_advanced">Avanzate</string>
     <string name="settings_how_it_works">Come funziona</string>
     <string name="settings_wireless_debugging_off_details">Android potrebbe chiedere di nuovo di consentire la rete al prossimo avvio, compresi gli avvii automatici.</string>
+    <string name="settings_usb_debugging_off">Disattiva il debug USB all\'interruzione</string>
+    <string name="settings_usb_debugging_off_summary">Disattiva il debug USB dopo che interrompi Porter, se è stato avviato tramite ADB. I computer e le app che usano ADB vengono disconnessi e qualsiasi cosa avviata tramite ADB si arresta.</string>
+    <string name="settings_usb_debugging_off_details">Il debug USB resta attivo finché il servizio Shizuku avviato tramite ADB è in esecuzione, finché ADB è su TCP e dopo un avvio con root. Un avvio senza root riattiva il debug USB se Porter può ancora modificare questa impostazione. Altrimenti attivalo in Opzioni sviluppatore.</string>
+    <string name="usb_debugging_off_done">Debug USB disattivato</string>
+    <string name="usb_debugging_off_skip_shizuku">Il debug USB resta attivo: il servizio Shizuku avviato tramite ADB è in esecuzione</string>
+    <string name="usb_debugging_off_skip_unknown">Il debug USB resta attivo: impossibile verificare cosa è in esecuzione tramite ADB</string>
+    <string name="usb_debugging_off_skip_tcp">Il debug USB resta attivo: ADB è su TCP</string>
+    <string name="usb_debugging_off_failed">Impossibile disattivare il debug USB</string>
     <string name="settings_adb_tcp_mode_plain">Attivala se Porter non riesce a riavviarsi quando non sei connesso al Wi-Fi.</string>
     <string name="settings_adb_tcp_mode_caveat">Fino al riavvio, ADB è raggiungibile su ogni rete a cui ti connetti.</string>
     <string name="settings_adb_tcp_mode_details_link">Stato e dettagli</string>
