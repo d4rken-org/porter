@@ -118,7 +118,10 @@ jobs:
           cp manager/build/outputs/apk/foss/release/*.apk compat/build/outputs/apk/release/*.apk "$RUNNER_TEMP/signed/"
       - name: Build the same release unsigned from the copy
         working-directory: ${{ runner.temp }}/rebuild
-        run: ./gradlew --no-build-cache :manager:assembleFossRelease -Pporter.unsignedRelease=true -Pporter.compatSignatureFrom="$(echo "$RUNNER_TEMP"/signed/porter-compat-*.apk)"
+        run: |
+          # Counterpart: generatePorterBuildIdentity in common/build.gradle.kts.
+          rm gradle/wrapper/gradle-wrapper.jar
+          "$GITHUB_WORKSPACE/gradlew" --no-build-cache :manager:assembleFossRelease -Pporter.unsignedRelease=true -Pporter.compatSignatureFrom="$(echo "$RUNNER_TEMP"/signed/porter-compat-*.apk)"
       - name: Compare with the signed release
         run: python3 tools/ci/compare-unsigned.py "$(echo "$RUNNER_TEMP"/signed/porter-v*-release.apk)" "$(echo "$RUNNER_TEMP"/rebuild/manager/build/outputs/apk/foss/release/porter-v*-release.apk)"
 

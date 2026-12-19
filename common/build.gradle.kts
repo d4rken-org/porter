@@ -14,6 +14,18 @@ abstract class GeneratePorterBuildIdentity : DefaultTask() {
     @TaskAction
     fun generate() {
         val rootDir = project.rootDir.toPath()
+        // F-Droid deletes signing lines from every build.gradle(.kts) before building (fdroidserver 2.4,
+        // common.remove_signing_keys), which would change this ID. Signing belongs in buildSrc's
+        // porter.signing plugin.
+        val signing = sourceInputs.files
+            .filter { it.name == "build.gradle" || it.name == "build.gradle.kts" }
+            // The bracket keeps this file from matching itself.
+            .filter { Regex("signing[C]onfig").containsMatchIn(it.readText()) }
+            .map { rootDir.relativize(it.toPath()).toString() }
+            .sorted()
+        if (signing.isNotEmpty()) {
+            throw GradleException("Signing configuration in ${signing.joinToString()}: configure signing in buildSrc/src/main/kotlin/porter.signing.gradle.kts")
+        }
         val digest = MessageDigest.getInstance("SHA-256")
         sourceInputs.files.sortedBy { rootDir.relativize(it.toPath()).toString() }.forEach { source ->
             digest.update(rootDir.relativize(source.toPath()).toString().toByteArray(Charsets.UTF_8))
@@ -39,6 +51,8 @@ abstract class GeneratePorterBuildIdentity : DefaultTask() {
 val identity = tasks.register<GeneratePorterBuildIdentity>("generatePorterBuildIdentity") {
     sourceInputs.from(rootProject.fileTree(rootProject.rootDir) {
         include("*.gradle.kts", "buildSrc/build.gradle.kts", "buildSrc/src/**", "gradle/**", "gradle.properties", "version.properties")
+        // F-Droid's scanner deletes it before building (fdroidserver 2.4).
+        exclude("gradle/wrapper/gradle-wrapper.jar")
     })
     val sdkModules = listOf("aidl", "shared", "server-shared", "porsh") +
         listOf("protocol", "manager-protocol", "sdk", "shizuku-compat").filter { rootProject.findProject(":$it") != null }
