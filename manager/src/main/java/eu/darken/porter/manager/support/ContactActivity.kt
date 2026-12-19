@@ -40,23 +40,24 @@ class ContactActivity : ComposeActivity() {
             val badDescription = validated && description.trim().length < 20
             val badExpected = validated && category == 0 && expected.isBlank()
             PorterScaffold(stringResource(R.string.porter_contact), onBack = { finish() }) { padding ->
-                Column(Modifier.padding(padding).consumeWindowInsets(padding).imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text(stringResource(R.string.porter_contact_summary))
-                    SettingsItem(stringResource(R.string.porter_contact_category), Icons.AutoMirrored.TwoTone.HelpOutline, categories[category], enabled = !busy, onClick = { dialog = "category" })
-                    OutlinedTextField(description, { description = it.take(5000) }, Modifier.fillMaxWidth(), enabled = !busy,
+                Column(Modifier.padding(padding).consumeWindowInsets(padding).imePadding().verticalScroll(rememberScrollState()).padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    val inset = Modifier.padding(horizontal = 16.dp)
+                    Text(stringResource(R.string.porter_contact_summary), inset)
+                    SettingsItem(stringResource(R.string.porter_contact_category), Icons.AutoMirrored.TwoTone.HelpOutline, value = categories[category], enabled = !busy, onClick = { dialog = "category" })
+                    OutlinedTextField(description, { description = it.take(5000) }, inset.fillMaxWidth(), enabled = !busy,
                         label = { Text(stringResource(R.string.porter_contact_description)) }, minLines = 4, isError = badDescription,
                         supportingText = { if (badDescription) Text(stringResource(R.string.porter_contact_description_error)) })
-                    if (category == 0) OutlinedTextField(expected, { expected = it.take(3000) }, Modifier.fillMaxWidth(), enabled = !busy,
+                    if (category == 0) OutlinedTextField(expected, { expected = it.take(3000) }, inset.fillMaxWidth(), enabled = !busy,
                         label = { Text(stringResource(R.string.porter_contact_expected)) }, minLines = 2, isError = badExpected,
                         supportingText = { if (badExpected) Text(stringResource(R.string.porter_contact_expected_error)) })
                     SettingsItem(stringResource(R.string.porter_contact_attachment), Icons.TwoTone.Terminal,
-                        attachmentLabels.getOrElse(attachmentIds.indexOf(attachment)) { stringResource(R.string.porter_contact_no_attachment) },
+                        value = attachmentLabels.getOrElse(attachmentIds.indexOf(attachment)) { stringResource(R.string.porter_contact_no_attachment) },
                         enabled = !busy && !recording.active, onClick = { dialog = "attachment" })
-                    OutlinedButton(onClick = model::requestRecording, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = model::requestRecording, enabled = !busy, modifier = inset.fillMaxWidth()) {
                         Text(stringResource(if (recording.active) R.string.porter_debug_stop else R.string.porter_debug_start))
                     }
-                    Text(stringResource(R.string.porter_contact_privacy), style = MaterialTheme.typography.bodySmall)
-                    Button(onClick = { model.send(description, expected) }, enabled = !recording.active && !busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.porter_contact_send)) }
+                    Text(stringResource(R.string.porter_contact_privacy), inset, style = MaterialTheme.typography.bodySmall)
+                    Button(onClick = { model.send(description, expected) }, enabled = !recording.active && !busy, modifier = inset.fillMaxWidth()) { Text(stringResource(R.string.porter_contact_send)) }
                 }
             }
             when (dialog) {

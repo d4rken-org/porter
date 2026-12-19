@@ -18,7 +18,7 @@ import eu.darken.porter.manager.R
 import eu.darken.porter.manager.ui.PorterScaffold
 import eu.darken.porter.manager.ui.SettingsCategory
 import eu.darken.porter.manager.ui.SettingsItem
-import eu.darken.porter.manager.ui.SettingsSwitch
+import eu.darken.porter.manager.ui.SettingsDetailSwitch
 
 /** Already-resolved row labels; the activity owns the preference reads. */
 internal data class GeneralSettingsUiState(
@@ -46,17 +46,19 @@ internal fun GeneralSettingsContent(state: GeneralSettingsUiState, actions: Gene
         Column(modifier.padding(padding).consumeWindowInsets(padding).verticalScroll(rememberScrollState())) {
             SettingsCategory(stringResource(R.string.settings_user_interface))
             SettingsItem(stringResource(R.string.porter_theme_mode), Icons.TwoTone.DarkMode,
-                state.themeModeLabel, onClick = actions.onThemeMode)
+                value = state.themeModeLabel, onClick = actions.onThemeMode)
             SettingsItem(stringResource(R.string.porter_theme_style), Icons.TwoTone.Contrast,
-                state.themeStyleLabel, onClick = actions.onThemeStyle)
+                value = state.themeStyleLabel, onClick = actions.onThemeStyle)
             SettingsItem(stringResource(R.string.porter_theme_color), Icons.TwoTone.Palette,
-                state.themeColorLabel, enabled = state.themeColorEnabled, onClick = actions.onThemeColor)
+                disabledReason = state.themeColorLabel.takeUnless { state.themeColorEnabled },
+                value = state.themeColorLabel.takeIf { state.themeColorEnabled },
+                enabled = state.themeColorEnabled, onClick = actions.onThemeColor)
             if (state.updateCheckSupported) {
                 SettingsCategory(stringResource(R.string.settings_updates))
-                SettingsSwitch(stringResource(R.string.updater_check), Icons.TwoTone.NewReleases, state.updateCheck,
-                    stringResource(R.string.updater_check_summary), onCheckedChange = actions.onUpdateCheckChange)
+                SettingsDetailSwitch(stringResource(R.string.updater_check), Icons.TwoTone.NewReleases, state.updateCheck,
+                    stringResource(R.string.updater_check_summary), actions.onUpdateCheckChange)
                 SettingsItem(stringResource(R.string.updater_channel), Icons.AutoMirrored.TwoTone.AltRoute,
-                    state.updateChannelLabel, enabled = state.updateCheck, onClick = actions.onUpdateChannel)
+                    value = state.updateChannelLabel, enabled = state.updateCheck, onClick = actions.onUpdateChannel)
             }
         }
     }

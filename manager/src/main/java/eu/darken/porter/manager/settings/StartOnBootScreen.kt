@@ -146,7 +146,7 @@ private fun RequirementRow(check: Check, title: String, summary: String? = null,
 
 @Composable
 internal fun PageText(text: String, muted: Boolean = false) {
-    Text(text, Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+    Text(text, Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
         style = if (muted) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
         color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
 }

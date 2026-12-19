@@ -16,11 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
@@ -28,23 +26,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.darken.porter.manager.R
 
-private val RowShape = RoundedCornerShape(14.dp)
+private val DetailsPanelShape = RoundedCornerShape(14.dp)
 
 /**
- * A switch drawn at about 40×24 dp. It takes no input: the row around it toggles, which keeps
- * the touch target at the row's size.
- */
-@Composable
-fun CompactSwitch(checked: Boolean, enabled: Boolean = true) {
-    Box(Modifier.size(width = 40.dp, height = 24.dp), contentAlignment = Alignment.Center) {
-        Switch(checked, onCheckedChange = null, enabled = enabled, modifier = Modifier.requiredSize(52.dp, 32.dp).scale(0.77f))
-    }
-}
-
-/**
- * A setting whose explanation needs the full width: icon, title and switch on one line that
- * toggles, the explanation below it. With [onDetails], the explanation sits in a tinted panel
- * that opens more, and stays usable while the switch is disabled.
+ * A setting whose explanation needs the full width: icon, title and switch on one line, the
+ * explanation below it. Without [onDetails] the whole row, explanation included, toggles. With
+ * [onDetails] only the title line toggles and the explanation sits in a tinted panel that opens
+ * more, and stays usable while the switch is disabled.
  */
 @Composable
 fun SettingsDetailSwitch(
@@ -60,43 +48,48 @@ fun SettingsDetailSwitch(
     detailsLabel: String? = null,
     onDetails: (() -> Unit)? = null,
 ) {
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    // Without a panel the summary has no focus stop of its own, so the switch announces it.
-    val spoken = listOfNotNull(summary.takeIf { onDetails == null }, note, caveat, attention)
+    val toggle = Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+    if (onDetails == null) {
+        val dimmed = if (enabled) 1f else .38f
+        Column(toggle.fillMaxWidth().padding(16.dp)) {
+            SettingsTitleLine(title, icon, enabled) { CompactSwitch(checked, null, Modifier.padding(start = 16.dp), enabled) }
+            DetailsBody(summary, note, caveat, attention, Modifier.padding(top = 6.dp), dimmed,
+                reasonAlpha = if (DIM_DISABLED_REASON) dimmed else 1f)
+        }
+        return
+    }
+    // The panel is its own focus stop, so the title line announces only what may need acting on.
+    val spoken = listOfNotNull(note, caveat, attention)
     Column(Modifier.fillMaxWidth()) {
-        Row(
-            Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp).fillMaxWidth().clip(RowShape)
-                .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
-                .then(if (spoken.isEmpty()) Modifier else Modifier.semantics { contentDescription = (listOf(title) + spoken).joinToString("\n") })
-                .heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
+        Box(
+            toggle.then(if (spoken.isEmpty()) Modifier else Modifier.semantics { contentDescription = (listOf(title) + spoken).joinToString("\n") })
+                .fillMaxWidth().padding(16.dp),
         ) {
-            Icon(icon, null, Modifier.size(24.dp), tint = muted.copy(alpha = if (enabled) 1f else .38f))
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else .38f))
-            CompactSwitch(checked, enabled)
+            SettingsTitleLine(title, icon, enabled) { CompactSwitch(checked, null, Modifier.padding(start = 16.dp), enabled) }
         }
-        val body: @Composable ColumnScope.() -> Unit = {
-            Text(summary, style = MaterialTheme.typography.bodyMedium, color = muted)
-            note?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = muted) }
-            caveat?.let { IconLine(Icons.TwoTone.Warning, it, MaterialTheme.colorScheme.error) }
-            attention?.let { IconLine(Icons.TwoTone.Error, it, MaterialTheme.colorScheme.error) }
+        Column(
+            Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp).fillMaxWidth().clip(DetailsPanelShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .clickable(onClickLabel = stringResource(R.string.settings_details_for, title), role = Role.Button, onClick = onDetails)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+        ) {
+            DetailsBody(summary, note, caveat, attention, Modifier, alpha = 1f, reasonAlpha = 1f)
+            DetailsLink(detailsLabel ?: stringResource(R.string.settings_details), Modifier.align(Alignment.End))
         }
-        if (onDetails == null) {
-            Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 2.dp, bottom = 12.dp).clearAndSetSemantics {},
-                verticalArrangement = Arrangement.spacedBy(4.dp), content = body)
-        } else {
-            Column(
-                Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp).fillMaxWidth().clip(RowShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .clickable(onClickLabel = stringResource(R.string.settings_details_for, title), role = Role.Button, onClick = onDetails)
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                body()
-                DetailsLink(detailsLabel ?: stringResource(R.string.settings_details), Modifier.align(Alignment.End))
-            }
-        }
+    }
+}
+
+/** [reasonAlpha] applies to [note], which says why a disabled setting is disabled. */
+@Composable
+private fun DetailsBody(summary: String, note: String?, caveat: String?, attention: String?, modifier: Modifier, alpha: Float,
+                        reasonAlpha: Float) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val error = MaterialTheme.colorScheme.error.copy(alpha = alpha)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(summary, style = MaterialTheme.typography.bodyMedium, color = muted.copy(alpha = alpha))
+        note?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = muted.copy(alpha = reasonAlpha)) }
+        caveat?.let { IconLine(Icons.TwoTone.Warning, it, error) }
+        attention?.let { IconLine(Icons.TwoTone.Error, it, error) }
     }
 }
 
@@ -131,7 +124,7 @@ fun SettingsMainSwitch(title: String, checked: Boolean, enabled: Boolean = true,
     ) {
         Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
             color = onContainer.copy(alpha = if (enabled) 1f else .38f))
-        CompactSwitch(checked, enabled)
+        CompactSwitch(checked, null, enabled = enabled)
     }
 }
 
@@ -171,7 +164,7 @@ fun DetailsSheet(
                 ) {
                     Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (it.enabled) 1f else .38f))
-                    CompactSwitch(it.checked, it.enabled)
+                    CompactSwitch(it.checked, null, enabled = it.enabled)
                 }
             }
         }

@@ -17,6 +17,8 @@ import eu.darken.porter.manager.ComposeTest
 import eu.darken.porter.manager.R
 import eu.darken.porter.manager.ui.DETAILS_SHEET_TOGGLE_TAG
 import eu.darken.porter.manager.ui.PorterTheme
+import eu.darken.porter.manager.ui.settingsItemArrow
+import eu.darken.porter.manager.ui.settingsItemValue
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.robolectric.annotation.Config
@@ -83,6 +85,23 @@ class StartupSettingsContentTest : ComposeTest() {
             R.string.porter_service_auto_update, R.string.settings_advanced, R.string.settings_wireless_debugging_off,
             R.string.settings_adb_tcp_mode, R.string.porter_pairing_method, R.string.settings_tcp_port,
         ).forEach { composeTestRule.onNodeWithText(string(it)).assertIsDisplayed() }
+    }
+
+    @Test fun thePairingRowExplainsItselfAndShowsItsChoice() {
+        render()
+        val pairing = string(R.string.porter_pairing_method)
+        composeTestRule.onNodeWithText(pairing).assert(hasText(string(R.string.settings_pairing_method_summary)))
+        composeTestRule.onNode(settingsItemValue(pairing), useUnmergedTree = true).assert(hasText("Pairing code"))
+        composeTestRule.onAllNodes(settingsItemArrow(pairing), useUnmergedTree = true).assertCountEquals(1)
+    }
+
+    /** The port is typed into a field, not picked from a list. */
+    @Test fun theTcpPortShowsItsValueWithoutAPickerArrow() {
+        render()
+        val port = string(R.string.settings_tcp_port)
+        composeTestRule.onNodeWithText(port).assert(hasText(string(R.string.settings_tcp_port_summary)))
+        composeTestRule.onNode(settingsItemValue(port), useUnmergedTree = true).assert(hasText("Default (5555)"))
+        composeTestRule.onAllNodes(settingsItemArrow(port), useUnmergedTree = true).assertCountEquals(0)
     }
 
     @Test fun theAdvancedHeadingNeedsAnAdvancedRow() {
@@ -205,12 +224,13 @@ class StartupSettingsContentTest : ComposeTest() {
         composeTestRule.onNodeWithText(string(R.string.start_on_boot_req_user_missing), substring = true).assertIsDisplayed()
     }
 
-    /** A row without a panel has no other focus stop for its summary. */
-    @Test fun aSwitchWithoutPanelAnnouncesItsSummary() {
+    /** Without a panel the summary is part of the switch row, so tapping it toggles too. */
+    @Test fun aSwitchWithoutPanelTogglesFromItsSummary() {
         render()
-        composeTestRule.onNodeWithText(string(R.string.settings_watchdog))
-            .assert(hasContentDescription(string(R.string.settings_watchdog_summary), substring = true))
-        composeTestRule.onAllNodesWithText(string(R.string.settings_watchdog_summary)).assertCountEquals(0)
+        composeTestRule.onNode(isToggleable() and hasText(string(R.string.settings_watchdog)))
+            .assert(hasText(string(R.string.settings_watchdog_summary)))
+        composeTestRule.onNodeWithText(string(R.string.settings_watchdog_summary), useUnmergedTree = true).performClick()
+        assertEquals(listOf("watchdog=true"), clicks.toList())
     }
 
     @Test fun aDisabledSwitchAnnouncesWhy() {

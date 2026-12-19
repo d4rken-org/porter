@@ -118,11 +118,13 @@ internal fun StartupSettingsContent(state: StartupSettingsUiState, actions: Star
                 onDetails = { sheet = SHEET_WIRELESS_OFF })
             if (state.showPairingMethod) {
                 SettingsItem(stringResource(R.string.porter_pairing_method), Icons.TwoTone.Link,
-                    state.pairingMethodLabel, onClick = actions.onPairingMethod)
+                    stringResource(R.string.settings_pairing_method_summary), value = state.pairingMethodLabel,
+                    onClick = actions.onPairingMethod)
             }
             if (state.showTcpPort) {
                 SettingsItem(stringResource(R.string.settings_tcp_port), tcpPortIcon(state.tcpPortNeedsRestart),
-                    state.tcpPortLabel, onClick = actions.onTcpPort)
+                    stringResource(R.string.settings_tcp_port_summary), value = state.tcpPortLabel, showValueArrow = false,
+                    onClick = actions.onTcpPort)
             }
         }
     }
