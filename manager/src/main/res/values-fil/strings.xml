@@ -151,11 +151,10 @@
     <string name="settings_wireless_debugging_off_details">Maaaring humiling muli ang Android na payagan ang network sa susunod na pagsisimula, kasama ang mga awtomatikong pagsisimula.</string>
     <string name="settings_usb_debugging_off">I-off ang pag-debug ng USB kapag inihihinto</string>
     <string name="settings_usb_debugging_off_summary">I-off ang pag-debug ng USB pagkatapos mong ihinto ang Porter, kung sinimulan ito sa pamamagitan ng ADB. Madidiskonekta ang mga computer at app na gumagamit ng ADB, at hihinto ang anumang sinimulan sa pamamagitan ng ADB.</string>
-    <string name="settings_usb_debugging_off_details">Mananatiling naka-on ang pag-debug ng USB habang tumatakbo ang serbisyo ng Shizuku na sinimulan sa pamamagitan ng ADB, habang nasa TCP ang ADB, at pagkatapos ng pagsisimula gamit ang root. Ino-on ulit ng pagsisimula nang walang root ang pag-debug ng USB kung kaya pa ng Porter na baguhin ang setting na iyon. Kung hindi, i-on ito sa Mga opsyon ng developer.</string>
+    <string name="settings_usb_debugging_off_details">Mananatiling naka-on ang pag-debug ng USB habang tumatakbo ang serbisyo ng Shizuku na sinimulan sa pamamagitan ng ADB, at pagkatapos ng pagsisimula gamit ang root. Nalalapat din ito kapag kusang humihinto ang Porter pagkatapos ng pagsisimula sa boot. Ino-on ulit ng pagsisimula nang walang root ang pag-debug ng USB kung kaya pa ng Porter na baguhin ang setting na iyon. Kung hindi, i-on ito sa Mga opsyon ng developer. Nananatiling nakatakda ang port na itinakda ng “Panatilihin ang ADB sa TCP hanggang mag-reboot” at muli itong nagbubukas kasabay ng pag-debug ng USB.</string>
     <string name="usb_debugging_off_done">Na-off ang pag-debug ng USB</string>
     <string name="usb_debugging_off_skip_shizuku">Mananatiling naka-on ang pag-debug ng USB: tumatakbo ang serbisyo ng Shizuku na sinimulan sa pamamagitan ng ADB</string>
     <string name="usb_debugging_off_skip_unknown">Mananatiling naka-on ang pag-debug ng USB: hindi masuri kung ano ang tumatakbo sa pamamagitan ng ADB</string>
-    <string name="usb_debugging_off_skip_tcp">Mananatiling naka-on ang pag-debug ng USB: nasa TCP ang ADB</string>
     <string name="usb_debugging_off_failed">Hindi ma-off ang pag-debug ng USB</string>
     <string name="settings_adb_tcp_mode_plain">I-on kung hindi makapag-restart ang Porter kapag malayo ka sa Wi-Fi.</string>
     <string name="settings_adb_tcp_mode_caveat">Hanggang sa mag-reboot, maaabot ang ADB sa bawat network na sinasalihan mo.</string>
@@ -237,6 +236,9 @@
     <string name="settings_adb_tcp_mode_close_not_open">Wala na sa TCP ang ADB</string>
     <string name="settings_adb_tcp_mode_close_shizuku_running">Mananatiling bukas ang port %1$d: tumatakbo ang serbisyo ng Shizuku na sinimulan sa pamamagitan ng ADB</string>
     <string name="settings_adb_tcp_mode_close_shizuku_unknown">Mananatiling bukas ang port %1$d: hindi masuri kung ano ang tumatakbo sa pamamagitan ng ADB</string>
+    <string name="adb_tcp_close_unreachable_title">Hindi maabot ang ADB</string>
+    <string name="adb_tcp_close_unreachable_message">Nakatakda ang ADB na gumamit ng TCP port %1$d. Para alisin ang configuration na ito, i-on ang pag-debug ng USB at subukan ulit, o i-reboot ang iyong device.\n\nAng pag-on sa pag-debug ng USB ay maaaring pansamantalang gawing naa-access ang ADB sa network.</string>
+    <string name="adb_tcp_close_unreachable_short">Hindi maisara ang port %1$d. Buksan ang “ADB sa TCP” para subukan ulit.</string>
     <string name="settings_adb_tcp_mode_close_failed">Hindi maisara ang port %1$d: %2$s</string>
     <string name="settings_adb_tcp_mode_close_failed_key">hindi available ang ADB key</string>
     <string name="settings_adb_tcp_mode_close_failed_connect">hindi makakonekta sa ADB</string>

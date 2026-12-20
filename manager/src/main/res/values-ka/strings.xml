@@ -147,11 +147,10 @@
     <string name="settings_wireless_debugging_off_details">Android-მა შემდეგი გაშვებისას, ავტომატური გაშვებების ჩათვლით, შეიძლება კვლავ მოითხოვოს ქსელის დაშვება.</string>
     <string name="settings_usb_debugging_off">USB გამართვის გამორთვა შეჩერებისას</string>
     <string name="settings_usb_debugging_off_summary">USB გამართვის გამორთვა Porter-ის შეჩერების შემდეგ, თუ ის ADB-ით იყო გაშვებული. ADB-ის გამომყენებელ კომპიუტერებსა და აპებს კავშირი გაეწყვეტათ, ხოლო ADB-ით გაშვებული ყველაფერი შეჩერდება.</string>
-    <string name="settings_usb_debugging_off_details">USB გამართვა ჩართული რჩება, სანამ ADB-ით გაშვებული Shizuku სერვისი მუშაობს, სანამ ADB TCP-ით მუშაობს, და root-ით გაშვების შემდეგ. root-ის გარეშე გაშვება USB გამართვას ხელახლა ჩართავს, თუ Porter-ს ჯერ კიდევ შეუძლია ამ პარამეტრის შეცვლა. სხვა შემთხვევაში ჩართეთ ის დეველოპერის პარამეტრებში.</string>
+    <string name="settings_usb_debugging_off_details">USB გამართვა ჩართული რჩება, სანამ ADB-ით გაშვებული Shizuku სერვისი მუშაობს, და root-ით გაშვების შემდეგ. ეს ასევე ეხება შემთხვევას, როცა Porter ჩატვირთვისას დაწყების შემდეგ თავად ჩერდება. root-ის გარეშე გაშვება USB გამართვას ხელახლა ჩართავს, თუ Porter-ს ჯერ კიდევ შეუძლია ამ პარამეტრის შეცვლა. სხვა შემთხვევაში ჩართეთ ის დეველოპერის პარამეტრებში. „ADB-ის TCP-ით შენარჩუნება გადატვირთვამდე“ პარამეტრით დაყენებული პორტი დაყენებული რჩება და USB გამართვასთან ერთად ხელახლა იხსნება.</string>
     <string name="usb_debugging_off_done">USB გამართვა გამოირთო</string>
     <string name="usb_debugging_off_skip_shizuku">USB გამართვა ჩართული რჩება: ADB-ით გაშვებული Shizuku სერვისი მუშაობს</string>
     <string name="usb_debugging_off_skip_unknown">USB გამართვა ჩართული რჩება: ვერ შემოწმდა, რა მუშაობს ADB-ით</string>
-    <string name="usb_debugging_off_skip_tcp">USB გამართვა ჩართული რჩება: ADB მუშაობს TCP-ით</string>
     <string name="usb_debugging_off_failed">USB გამართვა ვერ გამოირთო</string>
     <string name="settings_adb_tcp_mode_plain">ჩართეთ, თუ Porter ვერ ეშვება ხელახლა, როცა Wi-Fi-სთან დაკავშირებული არ ხართ.</string>
     <string name="settings_adb_tcp_mode_caveat">გადატვირთვამდე ADB ხელმისაწვდომია ყველა ქსელში, რომელსაც უერთდებით.</string>
@@ -233,6 +232,9 @@
     <string name="settings_adb_tcp_mode_close_not_open">ADB აღარ მუშაობს TCP-ით</string>
     <string name="settings_adb_tcp_mode_close_shizuku_running">პორტი %1$d ღია რჩება: ADB-ით გაშვებული Shizuku სერვისი მუშაობს</string>
     <string name="settings_adb_tcp_mode_close_shizuku_unknown">პორტი %1$d ღია რჩება: ვერ შემოწმდა, რა მუშაობს ADB-ით</string>
+    <string name="adb_tcp_close_unreachable_title">ADB-სთან დაკავშირება ვერ მოხერხდა</string>
+    <string name="adb_tcp_close_unreachable_message">ADB დაყენებულია TCP პორტის %1$d გამოსაყენებლად. ამ კონფიგურაციის მოსაშორებლად ჩართეთ USB გამართვა და ხელახლა სცადეთ, ან გადატვირთეთ მოწყობილობა.\n\nUSB გამართვის ჩართვამ შეიძლება დროებით ADB ქსელიდან ხელმისაწვდომი გახადოს.</string>
+    <string name="adb_tcp_close_unreachable_short">პორტი %1$d ვერ დაიხურა. ხელახლა საცდელად გახსენით „ADB TCP-ით“.</string>
     <string name="settings_adb_tcp_mode_close_failed">პორტი %1$d ვერ დაიხურა: %2$s</string>
     <string name="settings_adb_tcp_mode_close_failed_key">ADB გასაღები მიუწვდომელია</string>
     <string name="settings_adb_tcp_mode_close_failed_connect">ADB-სთან დაკავშირება ვერ მოხერხდა</string>

@@ -112,11 +112,10 @@
     <string name="settings_wireless_debugging_off_details">Android 可能會在下次啟動時（包括自動啟動）再次詢問是否允許該網路。</string>
     <string name="settings_usb_debugging_off">停止時關閉 USB 偵錯</string>
     <string name="settings_usb_debugging_off_summary">如果 Porter 是透過 ADB 啟動的，在您停止 Porter 後關閉 USB 偵錯。正在使用 ADB 的電腦和應用程式會中斷連線，所有透過 ADB 啟動的項目都會停止。</string>
-    <string name="settings_usb_debugging_off_details">在透過 ADB 啟動的 Shizuku 服務執行期間、ADB 處於 TCP 模式期間，以及使用 root 啟動之後，USB 偵錯會保持開啟。如果 Porter 仍能變更該設定，不使用 root 的啟動會重新開啟 USB 偵錯；否則請在開發人員選項中開啟。</string>
+    <string name="settings_usb_debugging_off_details">在透過 ADB 啟動的 Shizuku 服務執行期間，以及使用 root 啟動之後，USB 偵錯會保持開啟。Porter 在開機時啟動後自行停止時也是如此。如果 Porter 仍能變更該設定，不使用 root 的啟動會重新開啟 USB 偵錯；否則請在開發人員選項中開啟。透過「在重新啟動前保持 ADB TCP 模式」設定的連接埠會維持設定，並在 USB 偵錯開啟時重新開啟。</string>
     <string name="usb_debugging_off_done">已關閉 USB 偵錯</string>
     <string name="usb_debugging_off_skip_shizuku">USB 偵錯保持開啟：透過 ADB 啟動的 Shizuku 服務正在執行</string>
     <string name="usb_debugging_off_skip_unknown">USB 偵錯保持開啟：無法檢查透過 ADB 執行的項目</string>
-    <string name="usb_debugging_off_skip_tcp">USB 偵錯保持開啟：ADB 處於 TCP 模式</string>
     <string name="usb_debugging_off_failed">無法關閉 USB 偵錯</string>
     <string name="settings_adb_tcp_mode_plain">如果您不在 Wi-Fi 環境時 Porter 無法重新啟動，請開啟此選項。</string>
     <string name="settings_adb_tcp_mode_caveat">在重新啟動之前，您連上的任何網路都能存取 ADB。</string>
@@ -198,6 +197,9 @@
     <string name="settings_adb_tcp_mode_close_not_open">ADB 已不再處於 TCP 模式</string>
     <string name="settings_adb_tcp_mode_close_shizuku_running">連接埠 %1$d 保持開啟：透過 ADB 啟動的 Shizuku 服務正在執行</string>
     <string name="settings_adb_tcp_mode_close_shizuku_unknown">連接埠 %1$d 保持開啟：無法檢查透過 ADB 執行的項目</string>
+    <string name="adb_tcp_close_unreachable_title">無法連線至 ADB</string>
+    <string name="adb_tcp_close_unreachable_message">ADB 已設定為使用 TCP 連接埠 %1$d。若要移除此設定，請開啟 USB 偵錯後再試一次，或重新啟動您的裝置。\n\n開啟 USB 偵錯可能會暫時讓 ADB 可透過網路存取。</string>
+    <string name="adb_tcp_close_unreachable_short">無法關閉連接埠 %1$d。請前往「ADB TCP 模式」重試。</string>
     <string name="settings_adb_tcp_mode_close_failed">無法關閉連接埠 %1$d：%2$s</string>
     <string name="settings_adb_tcp_mode_close_failed_key">ADB 金鑰無法使用</string>
     <string name="settings_adb_tcp_mode_close_failed_connect">無法連線至 ADB</string>

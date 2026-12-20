@@ -149,11 +149,10 @@
     <string name="settings_wireless_debugging_off_details">Android mungkin meminta anda membenarkan rangkaian sekali lagi pada permulaan seterusnya, termasuk permulaan automatik.</string>
     <string name="settings_usb_debugging_off">Matikan penyahpepijatan USB semasa menghentikan</string>
     <string name="settings_usb_debugging_off_summary">Matikan penyahpepijatan USB selepas anda menghentikan Porter, jika Porter dimulakan melalui ADB. Komputer dan apl yang menggunakan ADB akan diputuskan sambungan, dan apa-apa yang dimulakan melalui ADB akan berhenti.</string>
-    <string name="settings_usb_debugging_off_details">Penyahpepijatan USB kekal hidup semasa perkhidmatan Shizuku yang dimulakan melalui ADB berjalan, semasa ADB pada TCP, dan selepas permulaan dengan root. Permulaan tanpa root menghidupkan semula penyahpepijatan USB jika Porter masih boleh menukar tetapan itu. Jika tidak, hidupkannya dalam Pilihan pembangun.</string>
+    <string name="settings_usb_debugging_off_details">Penyahpepijatan USB kekal hidup semasa perkhidmatan Shizuku yang dimulakan melalui ADB berjalan, dan selepas permulaan dengan root. Ini juga terpakai apabila Porter berhenti sendiri selepas permulaan but. Permulaan tanpa root menghidupkan semula penyahpepijatan USB jika Porter masih boleh menukar tetapan itu. Jika tidak, hidupkannya dalam Pilihan pembangun. Port yang ditetapkan oleh “Kekalkan ADB pada TCP sehingga but semula” kekal ditetapkan dan dibuka semula bersama penyahpepijatan USB.</string>
     <string name="usb_debugging_off_done">Penyahpepijatan USB dimatikan</string>
     <string name="usb_debugging_off_skip_shizuku">Penyahpepijatan USB kekal hidup: perkhidmatan Shizuku yang dimulakan melalui ADB sedang berjalan</string>
     <string name="usb_debugging_off_skip_unknown">Penyahpepijatan USB kekal hidup: tidak dapat menyemak apa yang berjalan melalui ADB</string>
-    <string name="usb_debugging_off_skip_tcp">Penyahpepijatan USB kekal hidup: ADB pada TCP</string>
     <string name="usb_debugging_off_failed">Tidak dapat mematikan penyahpepijatan USB</string>
     <string name="settings_adb_tcp_mode_plain">Hidupkan jika Porter tidak dapat dimulakan semula apabila anda jauh daripada Wi-Fi.</string>
     <string name="settings_adb_tcp_mode_caveat">Sehingga but semula, ADB boleh dicapai pada setiap rangkaian yang anda sertai.</string>
@@ -235,6 +234,9 @@
     <string name="settings_adb_tcp_mode_close_not_open">ADB tidak lagi pada TCP</string>
     <string name="settings_adb_tcp_mode_close_shizuku_running">Port %1$d kekal terbuka: perkhidmatan Shizuku yang dimulakan melalui ADB sedang berjalan</string>
     <string name="settings_adb_tcp_mode_close_shizuku_unknown">Port %1$d kekal terbuka: tidak dapat menyemak apa yang berjalan melalui ADB</string>
+    <string name="adb_tcp_close_unreachable_title">Tidak dapat mencapai ADB</string>
+    <string name="adb_tcp_close_unreachable_message">ADB ditetapkan untuk menggunakan port TCP %1$d. Untuk mengalih keluar konfigurasi ini, hidupkan penyahpepijatan USB dan cuba lagi, atau but semula peranti anda.\n\nMenghidupkan penyahpepijatan USB mungkin menjadikan ADB boleh diakses melalui rangkaian buat sementara waktu.</string>
+    <string name="adb_tcp_close_unreachable_short">Tidak dapat menutup port %1$d. Buka “ADB melalui TCP” untuk mencuba lagi.</string>
     <string name="settings_adb_tcp_mode_close_failed">Tidak dapat menutup port %1$d: %2$s</string>
     <string name="settings_adb_tcp_mode_close_failed_key">kunci ADB tidak tersedia</string>
     <string name="settings_adb_tcp_mode_close_failed_connect">tidak dapat menyambung ke ADB</string>

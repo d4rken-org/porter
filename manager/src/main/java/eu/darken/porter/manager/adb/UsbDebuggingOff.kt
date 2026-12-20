@@ -41,7 +41,6 @@ internal enum class UsbDebuggingOffOutcome(@param:StringRes val message: Int?) {
     ROOT(null),
     /** Another server or a start took over, which turning USB debugging off would stop. */
     RESTARTED(null),
-    TCP(R.string.usb_debugging_off_skip_tcp),
     SHIZUKU(R.string.usb_debugging_off_skip_shizuku),
     UNKNOWN(R.string.usb_debugging_off_skip_unknown),
     FAILED(R.string.usb_debugging_off_failed),
@@ -59,32 +58,33 @@ internal fun usbDebuggingOffSupported(
 /** A value restored from a backup does not act where the switch is hidden. */
 internal fun usbDebuggingOffActive(supported: Boolean = usbDebuggingOffSupported()): Boolean =
     supported && PorterSettings.usbDebuggingOffAtStop
+
 private const val STOP_POLL_MS = 100L
 internal const val GROUP_CHECK_TIMEOUT_S = 5L
 
 /**
  * Stops [target] for the user and, with [PorterSettings.usbDebuggingOffAtStop] on, turns USB
- * debugging off once it is gone. Skipped for a server not started over ADB, while ADB is on TCP,
- * unless adbd's group could be read and holds no original Shizuku server (as for
- * [runStarterOverAdb]), and when another server or an ADB start took over meanwhile. The checks
- * need the server, so they run before the stop. Never throws anything but cancellation.
+ * debugging off once it is gone, unless [checkBeforeStop] or [turnOffAfterStop] says otherwise.
+ * Never throws anything but cancellation.
  */
 internal suspend fun stopAndTurnOffUsbDebugging(
     context: Context,
     target: IBinder,
     enabled: () -> Boolean = { usbDebuggingOffActive() },
     serverUid: (IBinder) -> Int? = ::serverUid,
-    adbTcpPort: () -> Int = EnvironmentUtils::getAdbTcpPort,
     readGroup: suspend (IBinder) -> AdbGroup = ::readAdbGroupThroughPorter,
     markStopping: () -> Unit = { PorterStateMachine.instance.set(PorterStateMachine.State.STOPPING) },
     stop: (IBinder) -> Unit = { ServiceStatusRepository.stop(it) },
     alive: (IBinder) -> Boolean = { it.pingBinder() },
     held: () -> IBinder? = { ServerBinder.binder.value },
     state: () -> PorterStateMachine.State = { PorterStateMachine.instance.get() },
-    startPending: () -> Boolean = { AdbStartWorker.attempting(context) },
-    canWrite: () -> Boolean = {
-        context.checkSelfPermission(WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
+    startPending: () -> Boolean? = {
+        val run = AdbStartWorker.runThatDelivered(target)
+        val pending = AdbStartWorker.otherAttemptPending(context, except = run)
+        // That request run again during the lookup cleared its record and may bring another server.
+        if (pending == false && run != null && AdbStartWorker.runThatDelivered(target) != run) true else pending
     },
+    canWrite: () -> Boolean = { canWriteSecureSettings(context) },
     write: (ContentResolver, String, Int) -> Boolean = SettingsHelper::tryPutGlobalInt,
     pause: suspend (Long) -> Unit = { delay(it) },
 ): UsbDebuggingOffOutcome {
@@ -95,76 +95,105 @@ internal suspend fun stopAndTurnOffUsbDebugging(
     // Shows the stop as underway while the checks run, so Stop and Update cannot race it.
     markStopping()
     val skip = try {
-        skipBeforeStop(target, serverUid, adbTcpPort, readGroup)
+        checkBeforeStop(target, serverUid, readGroup)
     } catch (e: CancellationException) {
         stop(target)
         throw e
-    } catch (e: Exception) {
-        LOGGER.w(e, "USB debugging off: check failed")
-        UsbDebuggingOffOutcome.UNKNOWN
     }
     stop(target)
     if (skip != null) {
         LOGGER.i("USB debugging off: skipped, %s", skip)
         return skip
     }
-    try {
-        var waited = 0L
-        while (alive(target) || state() == PorterStateMachine.State.STOPPING) {
-            if (waited >= PORTER_STOP_WAIT_MS) {
-                LOGGER.w("USB debugging off: Porter did not stop")
-                return UsbDebuggingOffOutcome.FAILED
-            }
-            pause(STOP_POLL_MS)
-            waited += STOP_POLL_MS
-        }
-        // Before the binder and state checks: the work lookup blocks, and a start can land meanwhile.
-        if (startPending()) {
-            LOGGER.i("USB debugging off: skipped, an ADB start is pending")
-            return UsbDebuggingOffOutcome.RESTARTED
-        }
-        val current = held()
-        if (current != null && current !== target) {
-            LOGGER.i("USB debugging off: skipped, another server is running")
-            return UsbDebuggingOffOutcome.RESTARTED
-        }
-        if (state() != PorterStateMachine.State.STOPPED) {
-            LOGGER.i("USB debugging off: skipped, Porter is %s", state())
-            return UsbDebuggingOffOutcome.RESTARTED
-        }
-        if (!enabled()) return UsbDebuggingOffOutcome.NOT_SET
-        if (!canWrite()) {
-            LOGGER.w("USB debugging off: WRITE_SECURE_SETTINGS not granted")
+    var waited = 0L
+    while (alive(target) || state() == PorterStateMachine.State.STOPPING) {
+        if (waited >= PORTER_STOP_WAIT_MS) {
+            LOGGER.w("USB debugging off: Porter did not stop")
             return UsbDebuggingOffOutcome.FAILED
         }
-        if (!write(context.contentResolver, Settings.Global.ADB_ENABLED, 0)) {
-            LOGGER.w("USB debugging off: write denied")
-            return UsbDebuggingOffOutcome.FAILED
-        }
-        LOGGER.i("USB debugging off: written")
-        return UsbDebuggingOffOutcome.WRITTEN
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        LOGGER.e(e, "USB debugging off: failed")
-        return UsbDebuggingOffOutcome.FAILED
+        pause(STOP_POLL_MS)
+        waited += STOP_POLL_MS
     }
+    return turnOffAfterStop(context, target, enabled, held, state, startPending, canWrite, write)
 }
 
-private suspend fun skipBeforeStop(
+/**
+ * While [target] still runs: null when USB debugging may go off once it is gone. Turning it off
+ * ends everything in adbd's process group, as for [runStarterOverAdb], so a server not started
+ * over ADB, an original Shizuku server in the group, or a group that could not be read skips it.
+ * Never throws anything but cancellation.
+ */
+internal suspend fun checkBeforeStop(
     target: IBinder,
-    serverUid: (IBinder) -> Int?,
-    adbTcpPort: () -> Int,
-    readGroup: suspend (IBinder) -> AdbGroup,
-): UsbDebuggingOffOutcome? {
-    val uid = serverUid(target) ?: return UsbDebuggingOffOutcome.UNKNOWN
-    if (uid != SHELL_UID) return UsbDebuggingOffOutcome.ROOT
-    if (adbTcpPort() > 0) return UsbDebuggingOffOutcome.TCP
-    return when (val group = readGroup(target)) {
-        AdbGroup.Unknown -> UsbDebuggingOffOutcome.UNKNOWN
-        is AdbGroup.Known -> if (group.shizuku) UsbDebuggingOffOutcome.SHIZUKU else null
+    serverUid: (IBinder) -> Int? = ::serverUid,
+    readGroup: suspend (IBinder) -> AdbGroup = ::readAdbGroupThroughPorter,
+): UsbDebuggingOffOutcome? = try {
+    val uid = serverUid(target)
+    when {
+        uid == null -> UsbDebuggingOffOutcome.UNKNOWN
+        uid != SHELL_UID -> UsbDebuggingOffOutcome.ROOT
+        else -> when (val group = readGroup(target)) {
+            AdbGroup.Unknown -> UsbDebuggingOffOutcome.UNKNOWN
+            is AdbGroup.Known -> if (group.shizuku) UsbDebuggingOffOutcome.SHIZUKU else null
+        }
     }
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Exception) {
+    LOGGER.w(e, "USB debugging off: check failed")
+    UsbDebuggingOffOutcome.UNKNOWN
 }
+
+/**
+ * Once [target] is gone: turns USB debugging off unless a start is pending, another server is
+ * held, or Porter no longer reads STOPPED. Never throws.
+ */
+internal fun turnOffAfterStop(
+    context: Context,
+    target: IBinder,
+    enabled: () -> Boolean = { usbDebuggingOffActive() },
+    held: () -> IBinder? = { ServerBinder.binder.value },
+    state: () -> PorterStateMachine.State = { PorterStateMachine.instance.get() },
+    startPending: () -> Boolean?,
+    canWrite: () -> Boolean = { canWriteSecureSettings(context) },
+    write: (ContentResolver, String, Int) -> Boolean = SettingsHelper::tryPutGlobalInt,
+): UsbDebuggingOffOutcome = try {
+    // Before the binder and state checks: the work lookup blocks, and a start can land meanwhile.
+    val pending = startPending()
+    when {
+        pending == null -> UsbDebuggingOffOutcome.FAILED.also { LOGGER.w("USB debugging off: skipped, pending starts unknown") }
+        pending -> UsbDebuggingOffOutcome.RESTARTED.also { LOGGER.i("USB debugging off: skipped, an ADB start is pending") }
+        held().let { it != null && it !== target } ->
+            UsbDebuggingOffOutcome.RESTARTED.also { LOGGER.i("USB debugging off: skipped, another server is running") }
+        state() != PorterStateMachine.State.STOPPED ->
+            UsbDebuggingOffOutcome.RESTARTED.also { LOGGER.i("USB debugging off: skipped, Porter is %s", state()) }
+        !enabled() -> UsbDebuggingOffOutcome.NOT_SET
+        !canWrite() -> UsbDebuggingOffOutcome.FAILED.also { LOGGER.w("USB debugging off: WRITE_SECURE_SETTINGS not granted") }
+        !write(context.contentResolver, Settings.Global.ADB_ENABLED, 0) ->
+            UsbDebuggingOffOutcome.FAILED.also { LOGGER.w("USB debugging off: write denied") }
+        else -> UsbDebuggingOffOutcome.WRITTEN.also { LOGGER.i("USB debugging off: written") }
+    }
+} catch (e: Exception) {
+    LOGGER.e(e, "USB debugging off: failed")
+    UsbDebuggingOffOutcome.FAILED
+}
+
+/** The state follows a server's death on the main thread, a moment after the binder dies. Returns whether it did. */
+internal suspend fun awaitStopSettled(
+    state: () -> PorterStateMachine.State = { PorterStateMachine.instance.get() },
+    pause: suspend (Long) -> Unit = { delay(it) },
+): Boolean {
+    var waited = 0L
+    while (state() == PorterStateMachine.State.STOPPING) {
+        if (waited >= PORTER_STOP_WAIT_MS) return false
+        pause(STOP_POLL_MS)
+        waited += STOP_POLL_MS
+    }
+    return true
+}
+
+private fun canWriteSecureSettings(context: Context): Boolean =
+    context.checkSelfPermission(WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
 
 private fun serverUid(binder: IBinder): Int? = try {
     Porter.connection.value?.takeIf { it.binder === binder }?.uid
@@ -271,10 +300,18 @@ internal object UsbDebuggingOff {
         }
         val appContext = context.applicationContext
         val outcome = runBlocking { serialized { stopAndTurnOffUsbDebugging(appContext, it) } } ?: return
-        val message = automationNotice(outcome)
-        if (message != null) showUsbDebuggingOffNotification(appContext, message)
-        else if (clearsNotice(outcome)) cancelUsbDebuggingOffNotification(appContext)
+        reportUnattended(appContext, outcome)
     }
+
+    /** For a stop nobody watched: a notice when USB debugging stays on, none on success. */
+    fun reportUnattended(context: Context, outcome: UsbDebuggingOffOutcome) {
+        val message = automationNotice(outcome)
+        if (message != null) showUsbDebuggingOffNotification(context, message)
+        else if (clearsNotice(outcome)) cancelUsbDebuggingOffNotification(context)
+    }
+
+    /** Runs [block] while no user stop is in flight, and keeps the next one waiting until it ends. */
+    suspend fun <T> exclusive(block: suspend () -> T): T = mutex.withLock { block() }
 
     /**
      * One stop at a time; a request that waited acts only on a server still running then, so a

@@ -7,6 +7,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import java.io.Closeable
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +28,7 @@ import eu.darken.porter.manager.service.ServiceStatusRepository
 import eu.darken.porter.manager.utils.EnvironmentUtils
 import eu.darken.porter.manager.utils.LOGGER
 import eu.darken.porter.manager.utils.NotificationAlerts
+import eu.darken.porter.manager.utils.SettingsHelper
 
 internal sealed interface AdbTcpClose {
     /** ADB was not on TCP. */
@@ -42,7 +44,8 @@ internal sealed interface AdbTcpClose {
 
     enum class SkipReason { SHIZUKU, UNKNOWN }
 
-    enum class Reason { KEY, CONNECT, PORTER_STILL_RUNNING, STILL_ON_TCP, ERROR }
+    /** [USB_DEBUGGING_OFF]: ADB could not be reached while USB debugging is off, or unreadable as on Android 17. */
+    enum class Reason { KEY, CONNECT, USB_DEBUGGING_OFF, PORTER_STILL_RUNNING, STILL_ON_TCP, ERROR }
 }
 
 internal object AdbTcpMode {
@@ -55,13 +58,31 @@ internal object AdbTcpMode {
     /** True while [closeInBackground] runs. */
     val isClosing: StateFlow<Boolean> = closing.asStateFlow()
 
+    private val screens = AtomicInteger(0)
+
+    private val unreachable = MutableStateFlow<Int?>(null)
+
+    /** The port a close could not reach ADB for while USB debugging was off, for a screen to explain. */
+    val unreachablePort: StateFlow<Int?> = unreachable.asStateFlow()
+
+    /** Between a close screen's resume and pause: the explanation then goes to it, not to a toast. */
+    fun screenShown() { screens.incrementAndGet() }
+    fun screenHidden() { screens.decrementAndGet() }
+
+    fun dismissUnreachable() { unreachable.value = null }
+
     /** Closes the port and reports the result in a toast. Ignored while a close is still running. */
     fun closeInBackground(context: Context) {
         if (!closing.compareAndSet(false, true)) return
+        unreachable.value = null
         val appContext = context.applicationContext
         scope.launch {
             try {
-                val result = close()
+                val result = close(appContext)
+                if (result is AdbTcpClose.Failed && result.reason == AdbTcpClose.Reason.USB_DEBUGGING_OFF && screens.get() > 0) {
+                    unreachable.value = result.port
+                    return@launch
+                }
                 withContext(Dispatchers.Main) {
                     Toast.makeText(appContext, adbTcpCloseMessage(appContext, result), Toast.LENGTH_LONG).show()
                 }
@@ -71,7 +92,7 @@ internal object AdbTcpMode {
         }
     }
 
-    suspend fun close(): AdbTcpClose = withContext(Dispatchers.IO) {
+    suspend fun close(context: Context): AdbTcpClose = withContext(Dispatchers.IO) {
         var key: AdbKey? = null
         closeAdbTcpPort(
             connect = { port ->
@@ -91,9 +112,18 @@ internal object AdbTcpMode {
                 client
             },
             command = { client, cmd, listener -> client.command(cmd, listener) },
+            usbDebuggingMaybeOff = {
+                usbDebuggingMaybeOff(
+                    Settings.Global.getInt(context.contentResolver, Settings.Global.ADB_ENABLED, 1),
+                    SettingsHelper.isAdbEnabledSettingTrusted(),
+                )
+            },
         )
     }
 }
+
+/** Android 17 can report USB debugging off to apps while it is on, so there it might be either. */
+internal fun usbDebuggingMaybeOff(adbEnabled: Int, trusted: Boolean): Boolean = !trusted || adbEnabled == 0
 
 private fun adbTcpCloseMessage(context: Context, result: AdbTcpClose): String = when (result) {
     AdbTcpClose.NotOpen -> context.getString(R.string.settings_adb_tcp_mode_close_not_open)
@@ -107,13 +137,15 @@ private fun adbTcpCloseMessage(context: Context, result: AdbTcpClose): String = 
         },
         result.port,
     )
-    is AdbTcpClose.Failed -> context.getString(
+    is AdbTcpClose.Failed -> if (result.reason == AdbTcpClose.Reason.USB_DEBUGGING_OFF) {
+        context.getString(R.string.adb_tcp_close_unreachable_short, result.port)
+    } else context.getString(
         R.string.settings_adb_tcp_mode_close_failed,
         result.port,
         context.getString(
             when (result.reason) {
                 AdbTcpClose.Reason.KEY -> R.string.settings_adb_tcp_mode_close_failed_key
-                AdbTcpClose.Reason.CONNECT -> R.string.settings_adb_tcp_mode_close_failed_connect
+                AdbTcpClose.Reason.CONNECT, AdbTcpClose.Reason.USB_DEBUGGING_OFF -> R.string.settings_adb_tcp_mode_close_failed_connect
                 AdbTcpClose.Reason.PORTER_STILL_RUNNING -> R.string.settings_adb_tcp_mode_close_failed_porter
                 AdbTcpClose.Reason.STILL_ON_TCP -> R.string.settings_adb_tcp_mode_close_failed_still_tcp
                 AdbTcpClose.Reason.ERROR -> R.string.settings_adb_tcp_mode_close_failed_error
@@ -219,6 +251,7 @@ internal suspend fun <C : Closeable> closeAdbTcpPort(
     readTcpPort: () -> Int = EnvironmentUtils::getAdbTcpPort,
     isServerRunning: () -> Boolean = { PorterReceiverStarter.isServerRunning() },
     stopServer: () -> Unit = { ServiceStatusRepository.stop() },
+    usbDebuggingMaybeOff: () -> Boolean = { false },
     pause: suspend (Long) -> Unit = { delay(it) },
 ): AdbTcpClose {
     val port = readTcpPort()
@@ -226,7 +259,12 @@ internal suspend fun <C : Closeable> closeAdbTcpPort(
 
     fun connectFailure(e: Exception): AdbTcpClose.Failed {
         LOGGER.w(e, "Connect to close ADB TCP port $port failed")
-        val reason = if (e is AdbKeyException) AdbTcpClose.Reason.KEY else AdbTcpClose.Reason.CONNECT
+        val reason = when {
+            e is AdbKeyException -> AdbTcpClose.Reason.KEY
+            // The port stays set with adbd stopped; only turning USB debugging on reopens it to close.
+            usbDebuggingMaybeOff() -> AdbTcpClose.Reason.USB_DEBUGGING_OFF
+            else -> AdbTcpClose.Reason.CONNECT
+        }
         return AdbTcpClose.Failed(port, reason)
     }
 

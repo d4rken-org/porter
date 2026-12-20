@@ -140,11 +140,10 @@
     <string name="settings_wireless_debugging_off_details">Android อาจขอให้อนุญาตเครือข่ายอีกครั้งในการเริ่มครั้งถัดไป รวมถึงการเริ่มโดยอัตโนมัติ</string>
     <string name="settings_usb_debugging_off">ปิดการแก้ไขข้อบกพร่อง USB เมื่อหยุดทำงาน</string>
     <string name="settings_usb_debugging_off_summary">ปิดการแก้ไขข้อบกพร่อง USB หลังจากที่คุณหยุด Porter หากเริ่มผ่าน ADB คอมพิวเตอร์และแอปที่ใช้ ADB จะถูกตัดการเชื่อมต่อ และทุกอย่างที่เริ่มผ่าน ADB จะหยุดทำงาน</string>
-    <string name="settings_usb_debugging_off_details">การแก้ไขข้อบกพร่อง USB จะยังเปิดอยู่ขณะที่บริการ Shizuku ที่เริ่มผ่าน ADB กำลังทำงาน ขณะที่ ADB อยู่บน TCP และหลังจากการเริ่มด้วยรูท การเริ่มโดยไม่ใช้รูทจะเปิดการแก้ไขข้อบกพร่อง USB อีกครั้งหาก Porter ยังเปลี่ยนการตั้งค่านั้นได้ มิฉะนั้นให้เปิดในตัวเลือกสำหรับนักพัฒนาแอป</string>
+    <string name="settings_usb_debugging_off_details">การแก้ไขข้อบกพร่อง USB จะยังเปิดอยู่ขณะที่บริการ Shizuku ที่เริ่มผ่าน ADB กำลังทำงาน และหลังจากการเริ่มด้วยรูท ข้อนี้ใช้กับกรณีที่ Porter หยุดทำงานเองหลังการเริ่มทำงานหลังบูตเครื่องด้วย การเริ่มโดยไม่ใช้รูทจะเปิดการแก้ไขข้อบกพร่อง USB อีกครั้งหาก Porter ยังเปลี่ยนการตั้งค่านั้นได้ มิฉะนั้นให้เปิดในตัวเลือกสำหรับนักพัฒนาแอป พอร์ตที่ตั้งไว้โดย “คง ADB ไว้บน TCP จนกว่าจะรีบูต” จะยังคงตั้งไว้และเปิดอีกครั้งพร้อมกับการแก้ไขข้อบกพร่อง USB</string>
     <string name="usb_debugging_off_done">ปิดการแก้ไขข้อบกพร่อง USB แล้ว</string>
     <string name="usb_debugging_off_skip_shizuku">การแก้ไขข้อบกพร่อง USB ยังเปิดอยู่: บริการ Shizuku ที่เริ่มผ่าน ADB กำลังทำงาน</string>
     <string name="usb_debugging_off_skip_unknown">การแก้ไขข้อบกพร่อง USB ยังเปิดอยู่: ตรวจสอบไม่ได้ว่ามีอะไรทำงานผ่าน ADB</string>
-    <string name="usb_debugging_off_skip_tcp">การแก้ไขข้อบกพร่อง USB ยังเปิดอยู่: ADB อยู่บน TCP</string>
     <string name="usb_debugging_off_failed">ปิดการแก้ไขข้อบกพร่อง USB ไม่ได้</string>
     <string name="settings_adb_tcp_mode_plain">เปิดใช้หาก Porter รีสตาร์ทไม่ได้เมื่อคุณไม่ได้เชื่อมต่อ Wi-Fi</string>
     <string name="settings_adb_tcp_mode_caveat">จนกว่าจะรีบูต ADB จะเข้าถึงได้จากทุกเครือข่ายที่คุณเชื่อมต่อ</string>
@@ -226,6 +225,9 @@
     <string name="settings_adb_tcp_mode_close_not_open">ADB ไม่ได้อยู่บน TCP แล้ว</string>
     <string name="settings_adb_tcp_mode_close_shizuku_running">พอร์ต %1$d ยังเปิดอยู่: บริการ Shizuku ที่เริ่มผ่าน ADB กำลังทำงาน</string>
     <string name="settings_adb_tcp_mode_close_shizuku_unknown">พอร์ต %1$d ยังเปิดอยู่: ตรวจสอบไม่ได้ว่ามีอะไรทำงานผ่าน ADB</string>
+    <string name="adb_tcp_close_unreachable_title">เข้าถึง ADB ไม่ได้</string>
+    <string name="adb_tcp_close_unreachable_message">ADB ตั้งค่าให้ใช้พอร์ต TCP %1$d หากต้องการนำการกำหนดค่านี้ออก ให้เปิดการแก้ไขข้อบกพร่อง USB แล้วลองอีกครั้ง หรือรีบูตอุปกรณ์\n\nการเปิดการแก้ไขข้อบกพร่อง USB อาจทำให้เข้าถึง ADB ผ่านเครือข่ายได้ชั่วคราว</string>
+    <string name="adb_tcp_close_unreachable_short">ปิดพอร์ต %1$d ไม่ได้ เปิด “ADB ผ่าน TCP” เพื่อลองอีกครั้ง</string>
     <string name="settings_adb_tcp_mode_close_failed">ปิดพอร์ต %1$d ไม่ได้: %2$s</string>
     <string name="settings_adb_tcp_mode_close_failed_key">คีย์ ADB ไม่พร้อมใช้งาน</string>
     <string name="settings_adb_tcp_mode_close_failed_connect">เชื่อมต่อกับ ADB ไม่ได้</string>

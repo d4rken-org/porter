@@ -151,11 +151,10 @@
     <string name="settings_wireless_debugging_off_details">Android vas bo morda ob naslednjem zagonu, tudi samodejnem, znova prosil, da dovolite omrežje.</string>
     <string name="settings_usb_debugging_off">Izklopi odpravljanje napak prek USB-ja ob ustavitvi</string>
     <string name="settings_usb_debugging_off_summary">Izklopi odpravljanje napak prek USB-ja, ko ustavite Porter, če je bil zagnan prek ADB. Računalniki in aplikacije, ki uporabljajo ADB, se odklopijo, vse, kar je bilo zagnano prek ADB, pa se ustavi.</string>
-    <string name="settings_usb_debugging_off_details">Odpravljanje napak prek USB-ja ostane vklopljeno, dokler deluje storitev Shizuku, zagnana prek ADB, dokler ADB deluje prek TCP, in po zagonu z dostopom root. Zagon brez dostopa root znova vklopi odpravljanje napak prek USB-ja, če Porter to nastavitev še lahko spremeni. Sicer ga vklopite v Možnostih za razvijalce.</string>
+    <string name="settings_usb_debugging_off_details">Odpravljanje napak prek USB-ja ostane vklopljeno, dokler deluje storitev Shizuku, zagnana prek ADB, in po zagonu z dostopom root. To velja tudi, ko se Porter po zagonu ob zagonu naprave sam ustavi. Zagon brez dostopa root znova vklopi odpravljanje napak prek USB-ja, če Porter to nastavitev še lahko spremeni. Sicer ga vklopite v Možnostih za razvijalce. Vrata, nastavljena z »Ohrani ADB prek TCP do vnovičnega zagona«, ostanejo nastavljena in se znova odprejo skupaj z odpravljanjem napak prek USB-ja.</string>
     <string name="usb_debugging_off_done">Odpravljanje napak prek USB-ja je izklopljeno</string>
     <string name="usb_debugging_off_skip_shizuku">Odpravljanje napak prek USB-ja ostane vklopljeno: storitev Shizuku, zagnana prek ADB, deluje</string>
     <string name="usb_debugging_off_skip_unknown">Odpravljanje napak prek USB-ja ostane vklopljeno: ni bilo mogoče preveriti, kaj deluje prek ADB</string>
-    <string name="usb_debugging_off_skip_tcp">Odpravljanje napak prek USB-ja ostane vklopljeno: ADB deluje prek TCP</string>
     <string name="usb_debugging_off_failed">Odpravljanja napak prek USB-ja ni bilo mogoče izklopiti</string>
     <string name="settings_adb_tcp_mode_plain">Vklopite, če se Porter ne more znova zagnati, ko niste povezani z omrežjem Wi-Fi.</string>
     <string name="settings_adb_tcp_mode_caveat">Do vnovičnega zagona je ADB dosegljiv v vsakem omrežju, v katerega se povežete.</string>
@@ -237,6 +236,9 @@
     <string name="settings_adb_tcp_mode_close_not_open">ADB ne deluje več prek TCP</string>
     <string name="settings_adb_tcp_mode_close_shizuku_running">Vrata %1$d ostanejo odprta: storitev Shizuku, zagnana prek ADB, deluje</string>
     <string name="settings_adb_tcp_mode_close_shizuku_unknown">Vrata %1$d ostanejo odprta: ni bilo mogoče preveriti, kaj deluje prek ADB</string>
+    <string name="adb_tcp_close_unreachable_title">ADB ni dosegljiv</string>
+    <string name="adb_tcp_close_unreachable_message">ADB je nastavljen za uporabo vrat TCP %1$d. Če želite odstraniti to nastavitev, vklopite odpravljanje napak prek USB-ja in poskusite znova ali znova zaženite napravo.\n\nVklop odpravljanja napak prek USB-ja lahko ADB začasno naredi dostopen prek omrežja.</string>
+    <string name="adb_tcp_close_unreachable_short">Vrat %1$d ni bilo mogoče zapreti. Za ponovni poskus odprite »ADB prek TCP«.</string>
     <string name="settings_adb_tcp_mode_close_failed">Vrat %1$d ni bilo mogoče zapreti: %2$s</string>
     <string name="settings_adb_tcp_mode_close_failed_key">ključ ADB ni na voljo</string>
     <string name="settings_adb_tcp_mode_close_failed_connect">povezava z ADB ni bila mogoča</string>

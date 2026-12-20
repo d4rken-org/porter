@@ -140,11 +140,10 @@
     <string name="settings_wireless_debugging_off_details">Android kan be deg om å tillate nettverket på nytt ved neste start, også ved automatiske starter.</string>
     <string name="settings_usb_debugging_off">Slå av USB-feilsøking ved stopp</string>
     <string name="settings_usb_debugging_off_summary">Slå av USB-feilsøking etter at du stopper Porter, hvis den ble startet via ADB. Datamaskiner og apper som bruker ADB, kobles fra, og alt som er startet via ADB, stopper.</string>
-    <string name="settings_usb_debugging_off_details">USB-feilsøking forblir på mens Shizuku-tjenesten som ble startet via ADB, kjører, mens ADB er på TCP, og etter en start med root. En start uten root slår på USB-feilsøking igjen hvis Porter fortsatt kan endre den innstillingen. Ellers slår du den på i Utvikleralternativer.</string>
+    <string name="settings_usb_debugging_off_details">USB-feilsøking forblir på mens Shizuku-tjenesten som ble startet via ADB, kjører, og etter en start med root. Dette gjelder også når Porter stopper seg selv etter start ved oppstart. En start uten root slår på USB-feilsøking igjen hvis Porter fortsatt kan endre den innstillingen. Ellers slår du den på i Utvikleralternativer. En port som er satt med «Behold ADB på TCP til omstart», forblir satt og åpnes igjen sammen med USB-feilsøking.</string>
     <string name="usb_debugging_off_done">USB-feilsøking er slått av</string>
     <string name="usb_debugging_off_skip_shizuku">USB-feilsøking forblir på: Shizuku-tjenesten som ble startet via ADB, kjører</string>
     <string name="usb_debugging_off_skip_unknown">USB-feilsøking forblir på: kunne ikke sjekke hva som kjører via ADB</string>
-    <string name="usb_debugging_off_skip_tcp">USB-feilsøking forblir på: ADB er på TCP</string>
     <string name="usb_debugging_off_failed">Kunne ikke slå av USB-feilsøking</string>
     <string name="settings_adb_tcp_mode_plain">Slå på hvis Porter ikke kan starte på nytt når du ikke er på Wi-Fi.</string>
     <string name="settings_adb_tcp_mode_caveat">Frem til omstart kan ADB nås på alle nettverk du kobler deg til.</string>
@@ -226,6 +225,9 @@
     <string name="settings_adb_tcp_mode_close_not_open">ADB er ikke lenger på TCP</string>
     <string name="settings_adb_tcp_mode_close_shizuku_running">Port %1$d forblir åpen: Shizuku-tjenesten som ble startet via ADB, kjører</string>
     <string name="settings_adb_tcp_mode_close_shizuku_unknown">Port %1$d forblir åpen: kunne ikke sjekke hva som kjører via ADB</string>
+    <string name="adb_tcp_close_unreachable_title">Kunne ikke nå ADB</string>
+    <string name="adb_tcp_close_unreachable_message">ADB er satt til å bruke TCP-port %1$d. For å fjerne denne konfigurasjonen slår du på USB-feilsøking og prøver igjen, eller starter enheten på nytt.\n\nNår du slår på USB-feilsøking, kan ADB midlertidig bli tilgjengelig over nettverket.</string>
+    <string name="adb_tcp_close_unreachable_short">Kunne ikke lukke port %1$d. Åpne «ADB over TCP» for å prøve igjen.</string>
     <string name="settings_adb_tcp_mode_close_failed">Kunne ikke lukke port %1$d: %2$s</string>
     <string name="settings_adb_tcp_mode_close_failed_key">ADB-nøkkelen er ikke tilgjengelig</string>
     <string name="settings_adb_tcp_mode_close_failed_connect">kunne ikke koble til ADB</string>

@@ -127,11 +127,10 @@
     <string name="settings_wireless_debugging_off_details">அடுத்த தொடக்கத்தில், தானியங்கி தொடக்கங்கள் உட்பட, நெட்வொர்க்கை அனுமதிக்குமாறு Android மீண்டும் கேட்கலாம்.</string>
     <string name="settings_usb_debugging_off">நிறுத்தும்போது USB பிழைத்திருத்தத்தை முடக்கு</string>
     <string name="settings_usb_debugging_off_summary">Porter ADB மூலம் தொடங்கப்பட்டிருந்தால், நீங்கள் அதை நிறுத்திய பிறகு USB பிழைத்திருத்தத்தை முடக்கு. ADB ஐப் பயன்படுத்தும் கணினிகளும் பயன்பாடுகளும் துண்டிக்கப்படும், ADB மூலம் தொடங்கப்பட்ட அனைத்தும் நின்றுவிடும்.</string>
-    <string name="settings_usb_debugging_off_details">ADB மூலம் தொடங்கப்பட்ட Shizuku சேவை இயங்கும் வரையிலும், ADB TCP இல் இருக்கும் வரையிலும், ரூட் மூலம் தொடங்கிய பிறகும் USB பிழைத்திருத்தம் இயக்கத்திலேயே இருக்கும். Porter அந்த அமைப்பை இன்னும் மாற்ற முடிந்தால், ரூட் இல்லாத தொடக்கம் USB பிழைத்திருத்தத்தை மீண்டும் இயக்கும். இல்லையெனில், டெவலப்பர் விருப்பங்களில் அதை இயக்கவும்.</string>
+    <string name="settings_usb_debugging_off_details">ADB மூலம் தொடங்கப்பட்ட Shizuku சேவை இயங்கும் வரையிலும், ரூட் மூலம் தொடங்கிய பிறகும் USB பிழைத்திருத்தம் இயக்கத்திலேயே இருக்கும். துவக்கத் தொடக்கத்திற்குப் பிறகு Porter தானாக நின்றாலும் இது பொருந்தும். Porter அந்த அமைப்பை இன்னும் மாற்ற முடிந்தால், ரூட் இல்லாத தொடக்கம் USB பிழைத்திருத்தத்தை மீண்டும் இயக்கும். இல்லையெனில், டெவலப்பர் விருப்பங்களில் அதை இயக்கவும். “மறுதொடக்கம் வரை ADB ஐ TCP இல் வைத்திரு” அமைத்த போர்ட் அமைக்கப்பட்டபடியே இருக்கும், USB பிழைத்திருத்தத்துடன் மீண்டும் திறக்கும்.</string>
     <string name="usb_debugging_off_done">USB பிழைத்திருத்தம் முடக்கப்பட்டது</string>
     <string name="usb_debugging_off_skip_shizuku">USB பிழைத்திருத்தம் இயக்கத்திலேயே இருக்கும்: ADB மூலம் தொடங்கப்பட்ட Shizuku சேவை இயங்குகிறது</string>
     <string name="usb_debugging_off_skip_unknown">USB பிழைத்திருத்தம் இயக்கத்திலேயே இருக்கும்: ADB மூலம் என்ன இயங்குகிறது என்பதைச் சரிபார்க்க முடியவில்லை</string>
-    <string name="usb_debugging_off_skip_tcp">USB பிழைத்திருத்தம் இயக்கத்திலேயே இருக்கும்: ADB TCP இல் உள்ளது</string>
     <string name="usb_debugging_off_failed">USB பிழைத்திருத்தத்தை முடக்க முடியவில்லை</string>
     <string name="settings_adb_tcp_mode_plain">Wi-Fi இல் இணைக்கப்படாதபோது Porter ஆல் மறுதொடக்கம் செய்ய முடியவில்லை என்றால் இதை இயக்கவும்.</string>
     <string name="settings_adb_tcp_mode_caveat">மறுதொடக்கம் வரை, நீங்கள் இணையும் ஒவ்வொரு நெட்வொர்க்கிலும் ADB ஐ அணுக முடியும்.</string>
@@ -213,6 +212,9 @@
     <string name="settings_adb_tcp_mode_close_not_open">ADB இப்போது TCP இல் இல்லை</string>
     <string name="settings_adb_tcp_mode_close_shizuku_running">போர்ட் %1$d திறந்தே இருக்கும்: ADB மூலம் தொடங்கப்பட்ட Shizuku சேவை இயங்குகிறது</string>
     <string name="settings_adb_tcp_mode_close_shizuku_unknown">போர்ட் %1$d திறந்தே இருக்கும்: ADB மூலம் என்ன இயங்குகிறது என்பதைச் சரிபார்க்க முடியவில்லை</string>
+    <string name="adb_tcp_close_unreachable_title">ADB ஐ அணுக முடியவில்லை</string>
+    <string name="adb_tcp_close_unreachable_message">ADB, TCP போர்ட் %1$d ஐப் பயன்படுத்த அமைக்கப்பட்டுள்ளது. இந்த உள்ளமைவை அகற்ற, USB பிழைத்திருத்தத்தை இயக்கி மீண்டும் முயற்சிக்கவும், அல்லது உங்கள் சாதனத்தை மறுதொடக்கம் செய்யவும்.\n\nUSB பிழைத்திருத்தத்தை இயக்குவது ADB ஐத் தற்காலிகமாக நெட்வொர்க் மூலம் அணுகக்கூடியதாக மாற்றலாம்.</string>
+    <string name="adb_tcp_close_unreachable_short">போர்ட் %1$d ஐ மூட முடியவில்லை. மீண்டும் முயல “TCP வழியாக ADB” ஐத் திறக்கவும்.</string>
     <string name="settings_adb_tcp_mode_close_failed">போர்ட் %1$d ஐ மூட முடியவில்லை: %2$s</string>
     <string name="settings_adb_tcp_mode_close_failed_key">ADB விசை கிடைக்கவில்லை</string>
     <string name="settings_adb_tcp_mode_close_failed_connect">ADB உடன் இணைக்க முடியவில்லை</string>

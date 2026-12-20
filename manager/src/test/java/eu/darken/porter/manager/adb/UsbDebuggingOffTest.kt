@@ -13,6 +13,9 @@ import eu.darken.porter.manager.R
 import eu.darken.porter.manager.TestApplication
 import eu.darken.porter.manager.utils.PorterStateMachine.State
 import eu.darken.porter.manager.utils.SettingsHelper
+import java.util.UUID
+import eu.darken.porter.manager.worker.AdbStartWorker
+import androidx.work.WorkInfo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
@@ -44,11 +47,10 @@ class UsbDebuggingOffTest {
 
     private var enabled = true
     private var uid: Int? = 2000
-    private var tcpPort = -1
     private var group: AdbGroup = AdbGroup.Known(shizuku = false, others = emptyList())
     private var permitted = true
     private var writeAllowed = true
-    private var startPending = false
+    private var startPending: Boolean? = false
 
     /** The stopped server stays alive for this many polls after the stop; null forever. */
     private var aliveForPolls: Int? = 2
@@ -70,7 +72,6 @@ class UsbDebuggingOffTest {
         target,
         enabled = { enabled },
         serverUid = { assertSame(target, it); events += "uid"; uid },
-        adbTcpPort = { events += "tcp"; tcpPort },
         readGroup = { assertSame(target, it); events += "group"; group },
         markStopping = { events += "stopping" },
         stop = { assertSame(target, it); events += "stop"; stopped = true },
@@ -120,7 +121,7 @@ class UsbDebuggingOffTest {
 
     @Test fun anAdbStartIsMarkedStoppingCheckedStoppedAndWrittenOnceTheServerIsGone() = runTest {
         assertEquals(UsbDebuggingOffOutcome.WRITTEN, run())
-        assertEquals(listOf("stopping", "uid", "tcp", "group", "stop", "write adb_enabled=0"), events)
+        assertEquals(listOf("stopping", "uid", "group", "stop", "write adb_enabled=0"), events)
         assertEquals(2, polls)
         assertEquals(0, adbEnabled())
     }
@@ -144,17 +145,10 @@ class UsbDebuggingOffTest {
         assertEquals(listOf("stopping", "uid", "stop"), events)
     }
 
-    @Test fun adbOnTcpOnlyStops() = runTest {
-        tcpPort = 5555
-        assertEquals(UsbDebuggingOffOutcome.TCP, run())
-        assertEquals(listOf("stopping", "uid", "tcp", "stop"), events)
-        assertEquals(1, adbEnabled())
-    }
-
     @Test fun anOriginalShizukuOverAdbOnlyStops() = runTest {
         group = AdbGroup.Known(shizuku = true, others = emptyList())
         assertEquals(UsbDebuggingOffOutcome.SHIZUKU, run())
-        assertEquals(listOf("stopping", "uid", "tcp", "group", "stop"), events)
+        assertEquals(listOf("stopping", "uid", "group", "stop"), events)
         assertEquals(1, adbEnabled())
     }
 
@@ -176,7 +170,7 @@ class UsbDebuggingOffTest {
     @Test fun aCancelledCheckStillStopsAndRethrows() = runTest {
         try {
             stopAndTurnOffUsbDebugging(
-                application, target, enabled = { true }, serverUid = { 2000 }, adbTcpPort = { -1 },
+                application, target, enabled = { true }, serverUid = { 2000 },
                 readGroup = { throw CancellationException("cancelled") },
                 markStopping = {}, stop = { events += "stop" }, write = recordingWrite, pause = {},
             )
@@ -253,7 +247,7 @@ class UsbDebuggingOffTest {
 
     @Test fun aServerDeliveredWhileThePendingStartIsLookedUpKeepsUsbDebugging() = runTest {
         val outcome = stopAndTurnOffUsbDebugging(
-            application, target, enabled = { true }, serverUid = { 2000 }, adbTcpPort = { -1 },
+            application, target, enabled = { true }, serverUid = { 2000 },
             readGroup = { group }, markStopping = {}, stop = {}, alive = { false },
             held = { heldAfterStop }, state = { State.STOPPED },
             startPending = { heldAfterStop = other; false },
@@ -274,7 +268,7 @@ class UsbDebuggingOffTest {
         val outcome = stopAndTurnOffUsbDebugging(
             application, target,
             enabled = { "stop" !in events },
-            serverUid = { 2000 }, adbTcpPort = { -1 }, readGroup = { group },
+            serverUid = { 2000 }, readGroup = { group },
             markStopping = {}, stop = { events += "stop" }, alive = { false }, held = { null },
             state = { State.STOPPED }, startPending = { false },
             write = recordingWrite, pause = {},
@@ -297,7 +291,7 @@ class UsbDebuggingOffTest {
 
     @Test fun aThrowingWriteFails() = runTest {
         val outcome = stopAndTurnOffUsbDebugging(
-            application, target, enabled = { true }, serverUid = { 2000 }, adbTcpPort = { -1 },
+            application, target, enabled = { true }, serverUid = { 2000 },
             readGroup = { group }, markStopping = {}, stop = {}, alive = { false }, held = { null },
             state = { State.STOPPED }, startPending = { false }, canWrite = { true },
             write = { _, _, _ -> throw IllegalStateException("provider gone") }, pause = {},
@@ -334,10 +328,53 @@ class UsbDebuggingOffTest {
     @Test fun theButtonShowsEveryResultAndAnAutomationStopOnlyWhatLeftUsbDebuggingOn() {
         assertEquals(R.string.usb_debugging_off_done, UsbDebuggingOffOutcome.WRITTEN.message)
         assertNull(automationNotice(UsbDebuggingOffOutcome.WRITTEN))
-        listOf(UsbDebuggingOffOutcome.TCP, UsbDebuggingOffOutcome.SHIZUKU, UsbDebuggingOffOutcome.UNKNOWN, UsbDebuggingOffOutcome.FAILED)
+        listOf(UsbDebuggingOffOutcome.SHIZUKU, UsbDebuggingOffOutcome.UNKNOWN, UsbDebuggingOffOutcome.FAILED)
             .forEach { assertEquals(it.name, it.message, automationNotice(it)) }
         listOf(UsbDebuggingOffOutcome.NOT_SET, UsbDebuggingOffOutcome.ROOT, UsbDebuggingOffOutcome.RESTARTED)
             .forEach { assertNull(it.name, automationNotice(it)) }
+    }
+
+    @Test fun theBootPathWaitsForTheStateToFollowTheBinder() = runTest {
+        var reads = 0
+        var pauses = 0
+        assertTrue(awaitStopSettled(state = { if (reads++ < 3) State.STOPPING else State.STOPPED }, pause = { pauses++ }))
+        assertEquals(3, pauses)
+
+        pauses = 0
+        assertFalse(awaitStopSettled(state = { State.STOPPING }, pause = { pauses++ }))
+        assertEquals((PORTER_STOP_WAIT_MS / 100).toInt(), pauses)
+    }
+
+    /** The run that brought the server still reads as running while it finishes; a stop of that server must not wait for it. */
+    @Test fun theRunThatBroughtTheStoppedServerIsNoStartToWaitFor() = runTest {
+        val run = UUID.randomUUID()
+        val originalWork = AdbStartWorker.work
+        suspend fun stopWithDefaultLookup() = stopAndTurnOffUsbDebugging(
+            application, target, enabled = { true }, serverUid = { 2000 }, readGroup = { group },
+            markStopping = {}, stop = {}, alive = { false }, held = { null }, state = { State.STOPPED },
+            write = recordingWrite, pause = {},
+        )
+        try {
+            AdbStartWorker.work = { listOf(run to WorkInfo.State.RUNNING) }
+            assertEquals(UsbDebuggingOffOutcome.RESTARTED, stopWithDefaultLookup())
+            AdbStartWorker.deliveredForTest(run, target)
+            assertEquals(UsbDebuggingOffOutcome.WRITTEN, stopWithDefaultLookup())
+
+            // That request run again while the lookup ran: its new run may bring another server.
+            Settings.Global.putInt(application.contentResolver, Settings.Global.ADB_ENABLED, 1)
+            AdbStartWorker.work = { AdbStartWorker.resetDeliveredForTest(); listOf(run to WorkInfo.State.RUNNING) }
+            AdbStartWorker.deliveredForTest(run, target)
+            assertEquals(UsbDebuggingOffOutcome.RESTARTED, stopWithDefaultLookup())
+        } finally {
+            AdbStartWorker.work = originalWork
+            AdbStartWorker.resetDeliveredForTest()
+        }
+    }
+
+    @Test fun pendingStartsThatCouldNotBeLookedUpKeepUsbDebuggingAndSaySo() = runTest {
+        startPending = null
+        assertEquals(UsbDebuggingOffOutcome.FAILED, run())
+        noWrite()
     }
 
     @Test fun onlyAWriteClearsAnEarlierNotice() {

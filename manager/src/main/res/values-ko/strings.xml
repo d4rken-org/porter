@@ -111,11 +111,10 @@
     <string name="settings_wireless_debugging_off_details">다음 시작 시(자동 시작 포함) Android가 네트워크 허용을 다시 요청할 수 있습니다.</string>
     <string name="settings_usb_debugging_off">중지 시 USB 디버깅 끄기</string>
     <string name="settings_usb_debugging_off_summary">Porter가 ADB를 통해 시작된 경우 Porter를 중지한 후 USB 디버깅을 끕니다. ADB를 사용하는 컴퓨터와 앱의 연결이 끊어지고, ADB를 통해 시작된 모든 항목이 중지됩니다.</string>
-    <string name="settings_usb_debugging_off_details">ADB를 통해 시작된 Shizuku 서비스가 실행 중인 동안, ADB가 TCP 모드인 동안, 그리고 root로 시작한 후에는 USB 디버깅이 켜진 상태로 유지됩니다. root 없이 시작하면 Porter가 아직 해당 설정을 변경할 수 있는 경우 USB 디버깅이 다시 켜집니다. 그렇지 않으면 개발자 옵션에서 켜세요.</string>
+    <string name="settings_usb_debugging_off_details">ADB를 통해 시작된 Shizuku 서비스가 실행 중인 동안, 그리고 root로 시작한 후에는 USB 디버깅이 켜진 상태로 유지됩니다. 부팅 시 시작 후 Porter가 스스로 중지될 때도 마찬가지입니다. root 없이 시작하면 Porter가 아직 해당 설정을 변경할 수 있는 경우 USB 디버깅이 다시 켜집니다. 그렇지 않으면 개발자 옵션에서 켜세요. “재부팅할 때까지 ADB를 TCP로 유지”로 설정한 포트는 설정된 상태로 유지되며 USB 디버깅과 함께 다시 열립니다.</string>
     <string name="usb_debugging_off_done">USB 디버깅이 꺼졌습니다</string>
     <string name="usb_debugging_off_skip_shizuku">USB 디버깅이 켜진 상태로 유지됨: ADB를 통해 시작된 Shizuku 서비스가 실행 중입니다</string>
     <string name="usb_debugging_off_skip_unknown">USB 디버깅이 켜진 상태로 유지됨: ADB를 통해 실행 중인 항목을 확인할 수 없습니다</string>
-    <string name="usb_debugging_off_skip_tcp">USB 디버깅이 켜진 상태로 유지됨: ADB가 TCP 모드입니다</string>
     <string name="usb_debugging_off_failed">USB 디버깅을 끌 수 없습니다</string>
     <string name="settings_adb_tcp_mode_plain">Wi-Fi에 연결되어 있지 않을 때 Porter가 다시 시작하지 못하면 켜세요.</string>
     <string name="settings_adb_tcp_mode_caveat">재부팅할 때까지 연결하는 모든 네트워크에서 ADB에 접근할 수 있습니다.</string>
@@ -197,6 +196,9 @@
     <string name="settings_adb_tcp_mode_close_not_open">ADB가 더 이상 TCP 모드가 아닙니다</string>
     <string name="settings_adb_tcp_mode_close_shizuku_running">포트 %1$d이(가) 열린 상태로 유지됨: ADB를 통해 시작된 Shizuku 서비스가 실행 중입니다</string>
     <string name="settings_adb_tcp_mode_close_shizuku_unknown">포트 %1$d이(가) 열린 상태로 유지됨: ADB를 통해 실행 중인 항목을 확인할 수 없습니다</string>
+    <string name="adb_tcp_close_unreachable_title">ADB에 연결할 수 없음</string>
+    <string name="adb_tcp_close_unreachable_message">ADB가 TCP 포트 %1$d을(를) 사용하도록 설정되어 있습니다. 이 설정을 제거하려면 USB 디버깅을 켜고 다시 시도하거나 기기를 재부팅하세요.\n\nUSB 디버깅을 켜면 일시적으로 네트워크를 통해 ADB에 접근할 수 있게 될 수 있습니다.</string>
+    <string name="adb_tcp_close_unreachable_short">포트 %1$d을(를) 닫을 수 없습니다. 다시 시도하려면 “TCP를 통한 ADB”를 여세요.</string>
     <string name="settings_adb_tcp_mode_close_failed">포트 %1$d을(를) 닫을 수 없음: %2$s</string>
     <string name="settings_adb_tcp_mode_close_failed_key">ADB 키를 사용할 수 없음</string>
     <string name="settings_adb_tcp_mode_close_failed_connect">ADB에 연결할 수 없음</string>

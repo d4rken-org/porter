@@ -125,11 +125,10 @@
     <string name="settings_wireless_debugging_off_details">Android fragt beim nächsten Start, auch bei automatischen Starts, eventuell erneut, ob das Netzwerk zugelassen werden soll.</string>
     <string name="settings_usb_debugging_off">USB-Debugging beim Stoppen ausschalten</string>
     <string name="settings_usb_debugging_off_summary">USB-Debugging ausschalten, nachdem du Porter stoppst, falls es über ADB gestartet wurde. Computer und Apps, die ADB nutzen, werden getrennt, und alles, was über ADB gestartet wurde, wird beendet.</string>
-    <string name="settings_usb_debugging_off_details">USB-Debugging bleibt an, solange der über ADB gestartete Shizuku-Dienst läuft, solange ADB auf TCP ist und nach einem Start mit Root. Ein Start ohne Root schaltet USB-Debugging wieder ein, wenn Porter diese Einstellung noch ändern kann. Andernfalls schalte es in den Entwickleroptionen ein.</string>
+    <string name="settings_usb_debugging_off_details">USB-Debugging bleibt an, solange der über ADB gestartete Shizuku-Dienst läuft, und nach einem Start mit Root. Das gilt auch, wenn Porter sich nach dem Start beim Hochfahren selbst beendet. Ein Start ohne Root schaltet USB-Debugging wieder ein, wenn Porter diese Einstellung noch ändern kann. Andernfalls schalte es in den Entwickleroptionen ein. Ein mit „ADB bis zum Neustart auf TCP lassen“ gesetzter Port bleibt gesetzt und öffnet sich mit USB-Debugging wieder.</string>
     <string name="usb_debugging_off_done">USB-Debugging ausgeschaltet</string>
     <string name="usb_debugging_off_skip_shizuku">USB-Debugging bleibt an: Der über ADB gestartete Shizuku-Dienst läuft</string>
     <string name="usb_debugging_off_skip_unknown">USB-Debugging bleibt an: Es konnte nicht geprüft werden, was über ADB läuft</string>
-    <string name="usb_debugging_off_skip_tcp">USB-Debugging bleibt an: ADB ist auf TCP</string>
     <string name="usb_debugging_off_failed">USB-Debugging konnte nicht ausgeschaltet werden</string>
     <string name="settings_adb_tcp_mode_plain">Schalte das ein, wenn Porter nicht neu starten kann, während du nicht im WLAN bist.</string>
     <string name="settings_adb_tcp_mode_caveat">Bis zum Neustart ist ADB in jedem Netzwerk erreichbar, mit dem du dich verbindest.</string>
@@ -211,6 +210,9 @@
     <string name="settings_adb_tcp_mode_close_not_open">ADB ist nicht mehr auf TCP</string>
     <string name="settings_adb_tcp_mode_close_shizuku_running">Port %1$d bleibt offen: Der über ADB gestartete Shizuku-Dienst läuft</string>
     <string name="settings_adb_tcp_mode_close_shizuku_unknown">Port %1$d bleibt offen: Es konnte nicht geprüft werden, was über ADB läuft</string>
+    <string name="adb_tcp_close_unreachable_title">ADB nicht erreichbar</string>
+    <string name="adb_tcp_close_unreachable_message">ADB ist für TCP-Port %1$d konfiguriert. Um diese Konfiguration zu entfernen, schalte USB-Debugging ein und versuche es erneut, oder starte dein Gerät neu.\n\nWenn du USB-Debugging einschaltest, kann ADB vorübergehend über das Netzwerk erreichbar sein.</string>
+    <string name="adb_tcp_close_unreachable_short">Port %1$d konnte nicht geschlossen werden. Öffne \"ADB über TCP\", um es erneut zu versuchen.</string>
     <string name="settings_adb_tcp_mode_close_failed">Port %1$d konnte nicht geschlossen werden: %2$s</string>
     <string name="settings_adb_tcp_mode_close_failed_key">der ADB-Schlüssel ist nicht verfügbar</string>
     <string name="settings_adb_tcp_mode_close_failed_connect">keine Verbindung zu ADB möglich</string>

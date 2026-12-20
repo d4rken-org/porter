@@ -147,11 +147,10 @@
     <string name="settings_wireless_debugging_off_details">Android kan bij de volgende start, ook bij automatische starts, opnieuw vragen om het netwerk toe te staan.</string>
     <string name="settings_usb_debugging_off">USB-foutopsporing uitschakelen bij stoppen</string>
     <string name="settings_usb_debugging_off_summary">Schakel USB-foutopsporing uit nadat je Porter stopt, als het via ADB is gestart. Computers en apps die ADB gebruiken, worden losgekoppeld, en alles wat via ADB is gestart, stopt.</string>
-    <string name="settings_usb_debugging_off_details">USB-foutopsporing blijft aan zolang de via ADB gestarte Shizuku-service actief is, zolang ADB op TCP staat en na een start met root. Een start zonder root schakelt USB-foutopsporing weer in als Porter die instelling nog kan wijzigen. Schakel het anders in via Ontwikkelaarsopties.</string>
+    <string name="settings_usb_debugging_off_details">USB-foutopsporing blijft aan zolang de via ADB gestarte Shizuku-service actief is en na een start met root. Dit geldt ook wanneer Porter zichzelf stopt na de start bij het opstarten. Een start zonder root schakelt USB-foutopsporing weer in als Porter die instelling nog kan wijzigen. Schakel het anders in via Ontwikkelaarsopties. Een poort die is ingesteld met “ADB op TCP houden tot herstart” blijft ingesteld en gaat weer open met USB-foutopsporing.</string>
     <string name="usb_debugging_off_done">USB-foutopsporing uitgeschakeld</string>
     <string name="usb_debugging_off_skip_shizuku">USB-foutopsporing blijft aan: de via ADB gestarte Shizuku-service is actief</string>
     <string name="usb_debugging_off_skip_unknown">USB-foutopsporing blijft aan: kan niet controleren wat er via ADB actief is</string>
-    <string name="usb_debugging_off_skip_tcp">USB-foutopsporing blijft aan: ADB staat op TCP</string>
     <string name="usb_debugging_off_failed">Kan USB-foutopsporing niet uitschakelen</string>
     <string name="settings_adb_tcp_mode_plain">Schakel dit in als Porter niet opnieuw kan starten wanneer je niet met Wi-Fi verbonden bent.</string>
     <string name="settings_adb_tcp_mode_caveat">Tot de volgende herstart is ADB bereikbaar op elk netwerk waarmee je verbinding maakt.</string>
@@ -233,6 +232,9 @@
     <string name="settings_adb_tcp_mode_close_not_open">ADB staat niet meer op TCP</string>
     <string name="settings_adb_tcp_mode_close_shizuku_running">Poort %1$d blijft open: de via ADB gestarte Shizuku-service is actief</string>
     <string name="settings_adb_tcp_mode_close_shizuku_unknown">Poort %1$d blijft open: kan niet controleren wat er via ADB actief is</string>
+    <string name="adb_tcp_close_unreachable_title">Kan ADB niet bereiken</string>
+    <string name="adb_tcp_close_unreachable_message">ADB is ingesteld om TCP-poort %1$d te gebruiken. Om deze configuratie te verwijderen, schakel je USB-foutopsporing in en probeer je het opnieuw, of start je je apparaat opnieuw op.\n\nAls je USB-foutopsporing inschakelt, kan ADB tijdelijk via het netwerk toegankelijk worden.</string>
+    <string name="adb_tcp_close_unreachable_short">Kan poort %1$d niet sluiten. Open “ADB via TCP” om het opnieuw te proberen.</string>
     <string name="settings_adb_tcp_mode_close_failed">Kan poort %1$d niet sluiten: %2$s</string>
     <string name="settings_adb_tcp_mode_close_failed_key">de ADB-sleutel is niet beschikbaar</string>
     <string name="settings_adb_tcp_mode_close_failed_connect">kan geen verbinding maken met ADB</string>

@@ -82,10 +82,9 @@ class StartupSettingsActivity : StartupToggleActivity() {
                 onNotificationSettings = ::openNotificationSettings,
             ),
         )
-        if (isToggleDialog(dialog)) {
-            ToggleDialogs(dialog)
-            return
-        }
+        // Also hosts a close result, whatever dialog this screen shows meanwhile.
+        ToggleDialogs(dialog)
+        if (isToggleDialog(dialog)) return
         val dismiss = { model.show(null) }
         when (dialog) {
             "pairing" -> ChoiceDialog(stringResource(R.string.porter_pairing_method), pairings,
