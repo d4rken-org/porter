@@ -121,6 +121,13 @@
     <string name="settings_advanced">Lanjutan</string>
     <string name="settings_how_it_works">Cara kerjanya</string>
     <string name="settings_wireless_debugging_off_details">Android mungkin meminta izin untuk jaringan lagi saat dimulai berikutnya, termasuk saat dimulai secara otomatis.</string>
+    <string name="settings_usb_debugging_off">Nonaktifkan proses debug USB saat dihentikan</string>
+    <string name="settings_usb_debugging_off_summary">Nonaktifkan proses debug USB setelah Anda menghentikan Porter, jika Porter dimulai melalui ADB. Komputer dan aplikasi yang menggunakan ADB akan terputus, dan apa pun yang dimulai melalui ADB akan berhenti.</string>
+    <string name="settings_usb_debugging_off_details">Proses debug USB tetap aktif selama layanan Shizuku yang dimulai melalui ADB berjalan, dan setelah proses mulai dengan root. Hal ini juga berlaku saat Porter berhenti sendiri setelah mulai saat boot. Proses mulai tanpa root akan mengaktifkan proses debug USB lagi jika Porter masih dapat mengubah setelan tersebut. Jika tidak, aktifkan di Opsi developer. Port yang disetel oleh “Pertahankan ADB melalui TCP hingga dimulai ulang” tetap tersetel dan terbuka lagi bersama proses debug USB.</string>
+    <string name="usb_debugging_off_done">Proses debug USB dinonaktifkan</string>
+    <string name="usb_debugging_off_skip_shizuku">Proses debug USB tetap aktif: layanan Shizuku yang dimulai melalui ADB sedang berjalan</string>
+    <string name="usb_debugging_off_skip_unknown">Proses debug USB tetap aktif: tidak dapat memeriksa apa yang berjalan melalui ADB</string>
+    <string name="usb_debugging_off_failed">Tidak dapat menonaktifkan proses debug USB</string>
     <string name="settings_adb_tcp_mode_plain">Aktifkan jika Porter tidak dapat dimulai ulang saat Anda tidak terhubung ke Wi-Fi.</string>
     <string name="settings_adb_tcp_mode_caveat">Hingga perangkat dimulai ulang, ADB dapat dijangkau di setiap jaringan yang Anda sambungkan.</string>
     <string name="settings_adb_tcp_mode_details_link">Status dan detail</string>
@@ -201,6 +208,9 @@
     <string name="settings_adb_tcp_mode_close_not_open">ADB tidak lagi melalui TCP</string>
     <string name="settings_adb_tcp_mode_close_shizuku_running">Port %1$d tetap terbuka: layanan Shizuku yang dimulai melalui ADB sedang berjalan</string>
     <string name="settings_adb_tcp_mode_close_shizuku_unknown">Port %1$d tetap terbuka: tidak dapat memeriksa apa yang berjalan melalui ADB</string>
+    <string name="adb_tcp_close_unreachable_title">Tidak dapat menjangkau ADB</string>
+    <string name="adb_tcp_close_unreachable_message">ADB disetel untuk menggunakan port TCP %1$d. Untuk menghapus konfigurasi ini, aktifkan proses debug USB lalu coba lagi, atau mulai ulang perangkat Anda.\n\nMengaktifkan proses debug USB dapat membuat ADB dapat diakses melalui jaringan untuk sementara.</string>
+    <string name="adb_tcp_close_unreachable_short">Tidak dapat menutup port %1$d. Buka “ADB melalui TCP” untuk mencoba lagi.</string>
     <string name="settings_adb_tcp_mode_close_failed">Tidak dapat menutup port %1$d: %2$s</string>
     <string name="settings_adb_tcp_mode_close_failed_key">kunci ADB tidak tersedia</string>
     <string name="settings_adb_tcp_mode_close_failed_connect">tidak dapat terhubung ke ADB</string>
@@ -313,6 +323,7 @@
     <string name="notification_channel_watchdog">Watchdog</string>
     <string name="notification_channel_crash">Laporan crash</string>
     <string name="notification_channel_auth">Kesalahan autentikasi</string>
+    <string name="notification_channel_service_status">Status layanan</string>
     <string name="porter_pairing_restart">Mulai ulang penyambungan</string>
     <string name="porter_pairing_retry_instructions">Jika kode ditolak atau notifikasi menghilang, mulai ulang penyambungan di sini. Lalu tutup dialog kode penyambungan Android yang lama dan buka yang baru. Gunakan kode yang baru; Anda tidak perlu menghapus data Porter.</string>
     <string name="porter_pairing_search_timeout">Tidak ada kode penyambungan yang diterima dalam satu menit. Penyambungan dihentikan. Pilih Coba lagi, lalu buka dialog kode penyambungan baru di Proses debug nirkabel.</string>

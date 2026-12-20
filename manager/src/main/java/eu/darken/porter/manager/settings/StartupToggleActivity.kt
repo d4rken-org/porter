@@ -3,6 +3,7 @@ package eu.darken.porter.manager.settings
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -12,6 +13,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.porter.manager.BuildConfig
 import eu.darken.porter.manager.PorterSettings
 import eu.darken.porter.manager.R
@@ -42,7 +44,13 @@ abstract class StartupToggleActivity : ComposeActivity() {
     override fun onResume() {
         super.onResume()
         resumed++
+        AdbTcpMode.screenShown()
         if (model.awaitingAlerts.value) model.alertsResult()
+    }
+
+    override fun onPause() {
+        AdbTcpMode.screenHidden()
+        super.onPause()
     }
 
     protected fun setAdbTcpMode(enabled: Boolean) {
@@ -71,6 +79,8 @@ abstract class StartupToggleActivity : ComposeActivity() {
     /** Draws [dialog] when it is one of the toggle dialogs. */
     @Composable
     protected fun ToggleDialogs(dialog: String?) {
+        val unreachablePort by AdbTcpMode.unreachablePort.collectAsStateWithLifecycle()
+        unreachablePort?.let { AdbUnreachableDialog(it) }
         val dismiss = { model.show(null) }
         when (dialog) {
             DIALOG_ADB_TCP_MODE -> MessageDialog(stringResource(R.string.settings_adb_tcp_mode_enable_title), adbTcpEnableMessage(), dismiss,
@@ -118,6 +128,30 @@ abstract class StartupToggleActivity : ComposeActivity() {
                 },
             )
         }
+    }
+
+    /** Porter never turns USB debugging on for this itself: doing so would open the port it is asked to close. */
+    @Composable
+    private fun AdbUnreachableDialog(port: Int) {
+        AlertDialog(
+            onDismissRequest = AdbTcpMode::dismissUnreachable,
+            title = { Text(stringResource(R.string.adb_tcp_close_unreachable_title)) },
+            text = { Text(stringResource(R.string.adb_tcp_close_unreachable_message, port)) },
+            confirmButton = {
+                Row {
+                    TextButton(onClick = {
+                        AdbTcpMode.dismissUnreachable()
+                        SettingsPage.Developer.HighlightUsbDebugging.launch(this@StartupToggleActivity)
+                    }) { Text(stringResource(R.string.development_settings)) }
+                    TextButton(onClick = { AdbTcpMode.closeInBackground(this@StartupToggleActivity) }) {
+                        Text(stringResource(R.string.notification_adb_pairing_retry))
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = AdbTcpMode::dismissUnreachable) { Text(stringResource(android.R.string.cancel)) }
+            },
+        )
     }
 
     protected fun batteryScreenUnavailable() =

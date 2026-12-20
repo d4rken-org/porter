@@ -1,6 +1,7 @@
 package eu.darken.porter.manager.compatibility
 
 import android.os.Bundle
+import android.os.IBinder
 import android.os.Parcel
 import android.os.ParcelFileDescriptor
 import eu.darken.porter.common.CompatibilitySetup
@@ -38,8 +39,15 @@ internal object CompatibilityService {
         }
     }
 
-    suspend fun command(arguments: Array<String>, apk: File? = null): String = withContext(Dispatchers.IO) {
-        val process = ServerBinder.manager().newProcess(arguments, null, null)
+    /** Runs on [server], or whichever server is held. */
+    suspend fun command(
+        arguments: Array<String>,
+        apk: File? = null,
+        timeoutSeconds: Long = 90,
+        server: IBinder? = null,
+    ): String = withContext(Dispatchers.IO) {
+        val manager = if (server == null) ServerBinder.manager() else ServerBinder.managerOf(server)
+        val process = manager.newProcess(arguments, null, null)
         val stdout = ParcelFileDescriptor.AutoCloseInputStream(process.inputStream)
         val stderr = ParcelFileDescriptor.AutoCloseInputStream(process.errorStream)
         val stdin = ParcelFileDescriptor.AutoCloseOutputStream(process.outputStream)
@@ -50,7 +58,7 @@ internal object CompatibilityService {
             runCatching { stdin.close() }
             runCatching { stdout.close() }
             runCatching { stderr.close() }
-        }, 90, TimeUnit.SECONDS)
+        }, timeoutSeconds, TimeUnit.SECONDS)
         try {
             coroutineScope {
                 val output = async(Dispatchers.IO) { stdout.use { readBounded(it) } }

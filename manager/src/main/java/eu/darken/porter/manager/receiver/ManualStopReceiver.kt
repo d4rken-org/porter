@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import eu.darken.porter.manager.BuildConfig
 import eu.darken.porter.manager.R
-import eu.darken.porter.manager.service.ServiceStatusRepository
+import eu.darken.porter.manager.adb.UsbDebuggingOff
 import eu.darken.porter.manager.utils.PorterStateMachine
 
 class ManualStopReceiver : AuthenticatedReceiver() {
@@ -15,6 +15,6 @@ class ManualStopReceiver : AuthenticatedReceiver() {
         StopAfterBootStart.automationStop()
         if (!PorterStateMachine.instance.isRunning()) return
 
-        ServiceStatusRepository.stop()
+        UsbDebuggingOff.stopBlocking(context)
     }
 }

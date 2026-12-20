@@ -130,6 +130,13 @@
     <string name="settings_advanced">پیشرفته</string>
     <string name="settings_how_it_works">نحوه کار</string>
     <string name="settings_wireless_debugging_off_details">ممکن است Android در شروع بعدی، از جمله شروع‌های خودکار، دوباره برای مجاز کردن شبکه سؤال کند.</string>
+    <string name="settings_usb_debugging_off">خاموش کردن اشکال‌زدایی USB هنگام توقف</string>
+    <string name="settings_usb_debugging_off_summary">پس از توقف Porter، اگر از طریق ADB شروع شده بود، اشکال‌زدایی USB خاموش شود. اتصال رایانه‌ها و برنامه‌هایی که از ADB استفاده می‌کنند قطع می‌شود و هر چیزی که از طریق ADB شروع شده متوقف می‌شود.</string>
+    <string name="settings_usb_debugging_off_details">تا زمانی که سرویس Shizuku که از طریق ADB شروع شده در حال اجراست، و پس از شروع با root، اشکال‌زدایی USB روشن می‌ماند. این موضوع وقتی Porter پس از شروع در بوت خودش متوقف می‌شود نیز صدق می‌کند. اگر Porter هنوز بتواند این تنظیم را تغییر دهد، شروع بدون root اشکال‌زدایی USB را دوباره روشن می‌کند. در غیر این صورت، آن را در گزینه‌های توسعه‌دهنده روشن کنید. پورتی که با \"نگه داشتن ADB روی TCP تا راه‌اندازی مجدد\" تنظیم شده، تنظیم‌شده باقی می‌ماند و با روشن شدن اشکال‌زدایی USB دوباره باز می‌شود.</string>
+    <string name="usb_debugging_off_done">اشکال‌زدایی USB خاموش شد</string>
+    <string name="usb_debugging_off_skip_shizuku">اشکال‌زدایی USB روشن می‌ماند: سرویس Shizuku که از طریق ADB شروع شده در حال اجراست</string>
+    <string name="usb_debugging_off_skip_unknown">اشکال‌زدایی USB روشن می‌ماند: بررسی اینکه چه چیزی از طریق ADB اجرا می‌شود ممکن نبود</string>
+    <string name="usb_debugging_off_failed">خاموش کردن اشکال‌زدایی USB ممکن نبود</string>
     <string name="settings_adb_tcp_mode_plain">اگر Porter وقتی به Wi-Fi وصل نیستید نمی‌تواند دوباره راه‌اندازی شود، این را روشن کنید.</string>
     <string name="settings_adb_tcp_mode_caveat">تا راه‌اندازی مجدد، ADB در هر شبکه‌ای که به آن وصل شوید در دسترس است.</string>
     <string name="settings_adb_tcp_mode_details_link">وضعیت و جزئیات</string>
@@ -210,6 +217,9 @@
     <string name="settings_adb_tcp_mode_close_not_open">ADB دیگر روی TCP نیست</string>
     <string name="settings_adb_tcp_mode_close_shizuku_running">پورت %1$d باز می‌ماند: سرویس Shizuku که از طریق ADB شروع شده در حال اجراست</string>
     <string name="settings_adb_tcp_mode_close_shizuku_unknown">پورت %1$d باز می‌ماند: بررسی اینکه چه چیزی از طریق ADB اجرا می‌شود ممکن نبود</string>
+    <string name="adb_tcp_close_unreachable_title">دسترسی به ADB ممکن نبود</string>
+    <string name="adb_tcp_close_unreachable_message">ADB برای استفاده از پورت TCP %1$d پیکربندی شده است. برای حذف این پیکربندی، اشکال‌زدایی USB را روشن کنید و دوباره امتحان کنید، یا دستگاه خود را دوباره راه‌اندازی کنید.\n\nروشن کردن اشکال‌زدایی USB ممکن است ADB را به‌طور موقت از طریق شبکه در دسترس قرار دهد.</string>
+    <string name="adb_tcp_close_unreachable_short">بستن پورت %1$d ممکن نبود. برای تلاش دوباره، \"ADB از طریق TCP\" را باز کنید.</string>
     <string name="settings_adb_tcp_mode_close_failed">بستن پورت %1$d ممکن نبود: %2$s</string>
     <string name="settings_adb_tcp_mode_close_failed_key">کلید ADB در دسترس نیست</string>
     <string name="settings_adb_tcp_mode_close_failed_connect">اتصال به ADB ممکن نبود</string>
@@ -312,6 +322,7 @@
     <string name="notification_channel_watchdog">دیده‌بان</string>
     <string name="notification_channel_crash">گزارش‌های خرابی</string>
     <string name="notification_channel_auth">خطاهای احراز هویت</string>
+    <string name="notification_channel_service_status">وضعیت سرویس</string>
     <string name="notification_auth_invalid_title">توکن احراز هویت نامعتبر</string>
     <string name="notification_auth_invalid_message">مطمئن شوید توکن موجود در Intent شما با توکنی که در تنظیمات، بخش «کنترل Porter با برنامه‌های اتوماسیون» آمده است یکسان باشد.</string>
     <string name="porter_status_running_adb">در حال اجرا از طریق ADB</string>

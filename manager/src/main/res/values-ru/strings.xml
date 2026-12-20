@@ -127,6 +127,13 @@
     <string name="settings_advanced">Дополнительно</string>
     <string name="settings_how_it_works">Как это работает</string>
     <string name="settings_wireless_debugging_off_details">При следующем запуске, в том числе автоматическом, Android может снова попросить разрешить сеть.</string>
+    <string name="settings_usb_debugging_off">Выключать отладку по USB при остановке</string>
+    <string name="settings_usb_debugging_off_summary">Выключать отладку по USB после остановки Porter, если он был запущен через ADB. Компьютеры и приложения, использующие ADB, будут отключены, а всё, что запущено через ADB, остановится.</string>
+    <string name="settings_usb_debugging_off_details">Отладка по USB остаётся включённой, пока работает служба Shizuku, запущенная через ADB, а также после запуска с root. Это относится и к случаю, когда Porter сам останавливается после запуска при загрузке. Запуск без root снова включает отладку по USB, если Porter всё ещё может изменить эту настройку. Иначе включите её в разделе «Для разработчиков». Порт, заданный настройкой «Держать ADB по TCP до перезагрузки», остаётся заданным и снова открывается вместе с отладкой по USB.</string>
+    <string name="usb_debugging_off_done">Отладка по USB выключена</string>
+    <string name="usb_debugging_off_skip_shizuku">Отладка по USB остаётся включённой: работает служба Shizuku, запущенная через ADB</string>
+    <string name="usb_debugging_off_skip_unknown">Отладка по USB остаётся включённой: не удалось проверить, что работает через ADB</string>
+    <string name="usb_debugging_off_failed">Не удалось выключить отладку по USB</string>
     <string name="settings_adb_tcp_mode_plain">Включите, если Porter не может перезапуститься, когда вы не подключены к Wi-Fi.</string>
     <string name="settings_adb_tcp_mode_caveat">До перезагрузки ADB доступен в любой сети, к которой вы подключаетесь.</string>
     <string name="settings_adb_tcp_mode_details_link">Статус и подробности</string>
@@ -207,6 +214,9 @@
     <string name="settings_adb_tcp_mode_close_not_open">ADB больше не работает по TCP</string>
     <string name="settings_adb_tcp_mode_close_shizuku_running">Порт %1$d остаётся открытым: работает служба Shizuku, запущенная через ADB</string>
     <string name="settings_adb_tcp_mode_close_shizuku_unknown">Порт %1$d остаётся открытым: не удалось проверить, что работает через ADB</string>
+    <string name="adb_tcp_close_unreachable_title">Не удалось подключиться к ADB</string>
+    <string name="adb_tcp_close_unreachable_message">ADB настроен на использование TCP-порта %1$d. Чтобы удалить эту настройку, включите отладку по USB и повторите попытку или перезагрузите устройство.\n\nВключение отладки по USB может временно сделать ADB доступным по сети.</string>
+    <string name="adb_tcp_close_unreachable_short">Не удалось закрыть порт %1$d. Откройте «ADB по TCP», чтобы повторить попытку.</string>
     <string name="settings_adb_tcp_mode_close_failed">Не удалось закрыть порт %1$d: %2$s</string>
     <string name="settings_adb_tcp_mode_close_failed_key">ключ ADB недоступен</string>
     <string name="settings_adb_tcp_mode_close_failed_connect">не удалось подключиться к ADB</string>
@@ -319,6 +329,7 @@
     <string name="notification_channel_watchdog">Watchdog</string>
     <string name="notification_channel_crash">Отчёты о сбоях</string>
     <string name="notification_channel_auth">Ошибки аутентификации</string>
+    <string name="notification_channel_service_status">Состояние службы</string>
     <string name="porter_pairing_restart">Перезапустить сопряжение</string>
     <string name="porter_pairing_retry_instructions">Если код был отклонён или уведомление исчезло, перезапустите сопряжение здесь. Затем закройте старое окно Android с кодом сопряжения и откройте новое. Используйте новый код; очищать данные Porter не нужно.</string>
     <string name="porter_pairing_search_timeout">Код сопряжения не получен в течение минуты. Сопряжение остановлено. Нажмите «Повторить», затем откройте новое окно с кодом сопряжения в разделе «Отладка по Wi-Fi».</string>

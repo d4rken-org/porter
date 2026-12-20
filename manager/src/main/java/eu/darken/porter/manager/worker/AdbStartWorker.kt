@@ -10,6 +10,7 @@ import android.content.pm.ServiceInfo
 import android.database.ContentObserver
 import android.net.Uri
 import android.os.Build
+import android.os.IBinder
 import android.provider.Settings
 import androidx.annotation.VisibleForTesting
 import androidx.core.app.NotificationCompat
@@ -18,6 +19,7 @@ import androidx.work.*
 import java.io.EOFException
 import java.net.SocketTimeoutException
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.TimeoutException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +32,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import eu.darken.porter.manager.ServerBinder
 import eu.darken.porter.manager.R
 import eu.darken.porter.manager.NotificationChannels
 import eu.darken.porter.manager.adb.AdbMdns
@@ -59,6 +62,8 @@ class AdbStartWorker(context: Context, params: WorkerParameters) : CoroutineWork
     internal var handedOff = false
 
     override suspend fun doWork(): Result {
+        // A run again of this request brings its own server.
+        if (delivered?.first == id) delivered = null
         // As after WorkManager stopped this request during that stop, and runs it again.
         if (StopAfterBootStart.stoppedBy(id)) {
             cancelStartNotification(applicationContext)
@@ -191,15 +196,23 @@ class AdbStartWorker(context: Context, params: WorkerParameters) : CoroutineWork
             
             var launch: Any? = null
             var launchedOverTcp = false
+            var ownLaunch: Launch? = null
             try {
                 startServer(applicationContext, port, tcpPort == null) { overTcp ->
                     launch = LastBootStart.launched()
                     launchedOverTcp = overTcp
+                    // A run WorkManager already replaced must not take its successor's delivery.
+                    if (!isStopped) {
+                        ownLaunch = Launch(id, ServerBinder.binder.value).also { launching.set(it) }
+                        ServerBinder.onDelivery = { serverDelivered(it) }
+                    }
                 }
             } catch (e: Throwable) {
                 // A launch cancelled after its command may still bring its server.
                 if (e !is CancellationException) LastBootStart.launchFailed(launch)
                 throw e
+            } finally {
+                ownLaunch?.let { launching.compareAndSet(it, null) }
             }
 
             val nm = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -270,7 +283,7 @@ class AdbStartWorker(context: Context, params: WorkerParameters) : CoroutineWork
 
     private fun showErrorNotification(context: Context, e: Exception) {
         NotificationChannels.create(context, NotificationChannels.ADB_START,
-            context.getString(R.string.wadb_notification_title), NotificationManager.IMPORTANCE_LOW)
+            context.getString(R.string.notification_channel_service_status), NotificationManager.IMPORTANCE_LOW)
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         val nb = NotificationCompat.Builder(context, NotificationChannels.ADB_START)
@@ -299,7 +312,7 @@ class AdbStartWorker(context: Context, params: WorkerParameters) : CoroutineWork
 
     private fun showPairingRequiredNotification(context: Context) {
         NotificationChannels.create(context, NotificationChannels.ADB_START,
-            context.getString(R.string.wadb_notification_title), NotificationManager.IMPORTANCE_LOW)
+            context.getString(R.string.notification_channel_service_status), NotificationManager.IMPORTANCE_LOW)
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         val msg = context.getString(R.string.wadb_pair_required_notification)
@@ -365,6 +378,47 @@ class AdbStartWorker(context: Context, params: WorkerParameters) : CoroutineWork
             false
         }
 
+        /**
+         * Whether an attempt other than [except] is waiting or running; null when that could not be
+         * looked up. [except] counts only while it runs, as queued again it may bring another server,
+         * unless [exceptForGood]: a request that claimed its stop cannot start one again.
+         */
+        fun otherAttemptPending(context: Context, except: UUID? = null, exceptForGood: Boolean = false): Boolean? = try {
+            work(context).any { (id, state) ->
+                state in ACTIVE_STATES && (id != except || (!exceptForGood && state != WorkInfo.State.RUNNING))
+            }
+        } catch (e: Exception) {
+            LOGGER.w(e, "Look up the ADB start")
+            null
+        }
+
+        @Volatile private var delivered: Pair<UUID, IBinder>? = null
+
+        /** [before]: the server held when [run] launched, which is not the one it brings. */
+        internal class Launch(val run: UUID, val before: IBinder?)
+
+        private val launching = AtomicReference<Launch?>(null)
+
+        /** From [ServerBinder.deliver], before the state reads RUNNING and a stop can come. */
+        internal fun serverDelivered(server: IBinder) {
+            val launch = launching.get() ?: return
+            if (server !== launch.before) delivered = launch.run to server
+        }
+
+        @VisibleForTesting
+        internal fun launchingForTest(launch: Launch?) { launching.set(launch) }
+
+        /** The run whose start brought [server]: it still reads as running while it finishes, but brings no other. */
+        fun runThatDelivered(server: IBinder): UUID? = delivered?.takeIf { it.second === server }?.first
+
+        @VisibleForTesting
+        internal fun deliveredForTest(run: UUID, server: IBinder) { delivered = run to server }
+
+        @VisibleForTesting
+        internal fun resetDeliveredForTest() { delivered = null }
+
+        private val ACTIVE_STATES = setOf(WorkInfo.State.ENQUEUED, WorkInfo.State.RUNNING, WorkInfo.State.BLOCKED)
+
         @VisibleForTesting
         internal fun supersedes(states: List<WorkInfo.State>): Boolean =
             WorkInfo.State.ENQUEUED in states && WorkInfo.State.RUNNING !in states
@@ -399,6 +453,11 @@ class AdbStartWorker(context: Context, params: WorkerParameters) : CoroutineWork
         @VisibleForTesting
         internal var workStates: (Context) -> List<WorkInfo.State> = { context ->
             WorkManager.getInstance(context).getWorkInfosForUniqueWork(UNIQUE_WORK).get().map { it.state }
+        }
+
+        @VisibleForTesting
+        internal var work: (Context) -> List<Pair<UUID, WorkInfo.State>> = { context ->
+            WorkManager.getInstance(context).getWorkInfosForUniqueWork(UNIQUE_WORK).get().map { it.id to it.state }
         }
 
         @VisibleForTesting
