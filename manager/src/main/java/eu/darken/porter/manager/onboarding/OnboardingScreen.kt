@@ -26,6 +26,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -45,6 +46,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import eu.darken.porter.manager.R
+import eu.darken.porter.manager.ui.mascot.LocalMascotOccasion
+import eu.darken.porter.manager.ui.mascot.Mood
+import eu.darken.porter.manager.ui.mascot.PorterMascot
+import eu.darken.porter.manager.ui.mascot.rememberMascotOccasion
 
 internal const val PAGE_INDICATOR_TAG = "onboardingPageIndicator"
 
@@ -72,13 +77,16 @@ internal fun OnboardingScreenContent(state: OnboardingUiState, actions: Onboardi
     BackHandler(onBack = actions.onBack)
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            AnimatedContent(state.page, Modifier.weight(1f), label = "onboardingPage") { page ->
-                Column(
-                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    OnboardingPageBody(page, state, actions)
+            // Outgoing and incoming pages compose together during a transition; one occasion keeps them alike.
+            CompositionLocalProvider(LocalMascotOccasion provides rememberMascotOccasion()) {
+                AnimatedContent(state.page, Modifier.weight(1f), label = "onboardingPage") { page ->
+                    Column(
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        OnboardingPageBody(page, state, actions)
+                    }
                 }
             }
             OnboardingBottomBar(state, actions)
@@ -90,7 +98,7 @@ internal fun OnboardingScreenContent(state: OnboardingUiState, actions: Onboardi
 private fun OnboardingPageBody(page: OnboardingPage, state: OnboardingUiState, actions: OnboardingActions) {
     when (page) {
         OnboardingPage.WELCOME -> {
-            OnboardingMascot(R.drawable.porter_mascot_happy_large)
+            OnboardingMascot(Mood.HAPPY)
             OnboardingTitle(stringResource(R.string.onboarding_welcome_title))
             OnboardingParagraph(stringResource(R.string.onboarding_welcome_body))
             OnboardingParagraph(stringResource(R.string.onboarding_welcome_service))
@@ -102,7 +110,7 @@ private fun OnboardingPageBody(page: OnboardingPage, state: OnboardingUiState, a
         OnboardingPage.SHIZUKU -> {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Image(painterResource(R.drawable.ic_shizuku), contentDescription = null, modifier = Modifier.size(104.dp))
-                Image(painterResource(R.drawable.porter_mascot_large), contentDescription = null, modifier = Modifier.size(128.dp))
+                PorterMascot(Mood.NEUTRAL, Modifier.size(128.dp))
             }
             OnboardingTitle(stringResource(R.string.onboarding_shizuku_title))
             OnboardingParagraph(stringResource(R.string.onboarding_shizuku_body))
@@ -110,7 +118,7 @@ private fun OnboardingPageBody(page: OnboardingPage, state: OnboardingUiState, a
             OutlinedButton(onClick = actions.onCompatibilityGuide) { Text(stringResource(R.string.onboarding_shizuku_guide)) }
         }
         OnboardingPage.PRIVACY -> {
-            OnboardingMascot(R.drawable.porter_mascot_large)
+            OnboardingMascot(Mood.NEUTRAL)
             OnboardingTitle(stringResource(R.string.onboarding_privacy_title))
             OnboardingParagraph(stringResource(R.string.onboarding_privacy_body))
             OutlinedButton(onClick = actions.onPrivacyPolicy) { Text(stringResource(R.string.onboarding_privacy_policy)) }
@@ -123,8 +131,8 @@ private fun OnboardingPageBody(page: OnboardingPage, state: OnboardingUiState, a
 }
 
 @Composable
-private fun OnboardingMascot(mascot: Int) {
-    Image(painterResource(mascot), contentDescription = null, modifier = Modifier.size(160.dp))
+private fun OnboardingMascot(mood: Mood) {
+    PorterMascot(mood, Modifier.size(160.dp))
 }
 
 @Composable

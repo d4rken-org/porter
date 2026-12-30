@@ -42,7 +42,26 @@ between Cairo versions. Review generated images before committing them.
 
 Adaptive layers use a 108dp canvas with the artwork inside the central 66dp
 safe circle. The generator also produces legacy launcher icons, notification
-artwork, the three 44dp home-screen mascots, 640px neutral and happy mascots for
-onboarding, and an Android TV banner. The GitHub
-README and website share `docs/assets/porter-banner.png` at its original size
-and aspect ratio.
+artwork and an Android TV banner. The GitHub README and website share
+`docs/assets/porter-banner.png` at its original size and aspect ratio.
+
+## In-app mascot
+
+The app draws the mascot from vector layers in `manager/src/main/res/drawable/porter_mascot_*.xml`.
+Those files are the source of truth for the in-app mascot; the three mascot SVGs above stay as the
+artist's reference. Every layer uses the same 430 × 430 viewport, which is the neutral mascot's
+visible bounds centred in a square, and the app stacks them back to front:
+
+1. `body`: head, antennas, suit, legs and the lowered arm, without cap, eyes, key or raised arm
+2. `prop_*`: what the raised hand holds, `key` on ordinary days
+3. `hand`: the raised arm, in front of the prop's grip around (71, 207)
+4. `face_neutral`, `face_happy`, `face_unhappy`: the eyes, aligned to the one body
+5. `hat_*`: `cap` on ordinary days, trimmed to its visible part so it can sit in front of the head
+
+Seasonal hats and props replace the cap and the key on their occasion days. They have to stay
+inside the viewport: the mascot keeps its size on every day, so a hat taller than the cap leaves no
+room unless it is drawn to fit. The hats are adapted from Butler's
+(`app-common/src/main/res/drawable/mascot_hat_*.xml` in d4rken/butler): each keeps Butler's path
+data inside one group that places it on Porter's head. The props are drafts drawn for Porter.
+`tools/ci/test_artwork_assets.py` checks the layer set, the shared viewport and the bounds of every
+layer drawn without a placing group; the grouped hats are checked by rendering the previews.

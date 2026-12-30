@@ -9,6 +9,7 @@ import android.graphics.Typeface
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -32,23 +33,25 @@ import eu.darken.porter.manager.settings.SettingsScreenContent
 import eu.darken.porter.manager.settings.SettingsUiState
 import eu.darken.porter.manager.ui.PorterScaffold
 import eu.darken.porter.manager.ui.PorterTheme
+import eu.darken.porter.manager.ui.mascot.LocalMascotOccasion
+import eu.darken.porter.manager.ui.mascot.Occasion
 import eu.darken.porter.manager.utils.PorterStateMachine
 import java.util.Locale
 
 // Play rejects a screenshot whose long side is more than twice its short side, and only 9:16
 // portrait / 16:9 landscape are eligible for the promotional surfaces. 1440x2560 at 560 dpi is
-// 411x731 dp, exactly 16:9. The dpi also picks the density bucket: porter_mascot exists only under
-// drawable-xxxhdpi, which 560 dpi selects.
+// 411x731 dp, exactly 16:9.
 internal const val DS_PHONE = "spec:width=1440px,height=2560px,dpi=560"
 
 /**
  * Applies the theme with its inputs stated; the preference-reading [PorterTheme] would throw here.
+ * Pins the mascot to no occasion so a render does not depend on its date.
  *
  * Exactly one wrapper per render: nesting two would compose the theme twice.
  */
 @Composable
 internal fun PorterPreviewWrapper(dark: Boolean, content: @Composable () -> Unit) =
-    PorterTheme(dark = dark, content = content)
+    PorterTheme(dark = dark) { CompositionLocalProvider(LocalMascotOccasion provides Occasion.NONE, content) }
 
 // --- Mock data ---------------------------------------------------------------------------------
 

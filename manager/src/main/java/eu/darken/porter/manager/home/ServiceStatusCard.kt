@@ -2,7 +2,6 @@ package eu.darken.porter.manager.home
 
 import android.text.BidiFormatter
 import android.text.TextDirectionHeuristics
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -28,6 +27,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import eu.darken.porter.manager.R
 import eu.darken.porter.manager.management.AppsViewModel
+import eu.darken.porter.manager.ui.mascot.Mood
 import eu.darken.porter.manager.ui.plainText
 import eu.darken.porter.manager.utils.PorterStateMachine
 
@@ -72,10 +72,10 @@ internal fun serviceStatusUi(snapshot: eu.darken.porter.manager.service.ServiceS
     return ServiceStatusUi(snapshot.running, snapshot.restricted, snapshot.updateAvailable, title, subtitle, details, snapshot.busy)
 }
 
-@DrawableRes internal fun homeTitleIcon(running: Boolean, restricted: Boolean): Int = when {
-    !running -> R.drawable.porter_mascot
-    restricted -> R.drawable.porter_mascot_unhappy
-    else -> R.drawable.porter_mascot_happy
+internal fun homeMascotMood(running: Boolean, restricted: Boolean): Mood = when {
+    !running -> Mood.NEUTRAL
+    restricted -> Mood.UNHAPPY
+    else -> Mood.HAPPY
 }
 
 @Composable
