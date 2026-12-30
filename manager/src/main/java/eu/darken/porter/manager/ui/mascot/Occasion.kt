@@ -17,8 +17,8 @@ internal fun occasionOn(year: Int, month: Int, day: Int): Occasion = when {
     else -> Occasion.NONE
 }
 
-/** The September day two weeks after the first Saturday of September (or Sep 1 when that is one). */
-private fun oktoberfestStart(year: Int): Int = 1 + (SATURDAY - dayOfWeek(year, 9, 1) + 7) % 7 + 14
+/** The first Saturday on or after September 16, as a September day (16 to 22). */
+private fun oktoberfestStart(year: Int): Int = 16 + (SATURDAY - dayOfWeek(year, 9, 16) + 7) % 7
 
 private const val SATURDAY = 6
 

@@ -37,7 +37,7 @@ class OccasionTest {
         assertDays(2028, 9, 15 to NONE, 16 to OKTOBERFEST, 18 to OKTOBERFEST, 19 to NONE)
 
     @Test fun oktoberfestWhenSeptemberStartsOnASaturday() =
-        assertDays(2029, 9, 14 to NONE, 15 to OKTOBERFEST, 17 to OKTOBERFEST, 18 to NONE)
+        assertDays(2029, 9, 15 to NONE, 21 to NONE, 22 to OKTOBERFEST, 24 to OKTOBERFEST, 25 to NONE)
 
     @Test fun oktoberfestIncludesItsMiddleSunday() = assertDays(2024, 9, 22 to OKTOBERFEST)
 
