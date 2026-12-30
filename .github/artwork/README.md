@@ -62,6 +62,8 @@ Seasonal hats and props replace the cap and the key on their occasion days. They
 inside the viewport: the mascot keeps its size on every day, so a hat taller than the cap leaves no
 room unless it is drawn to fit. The hats are adapted from Butler's
 (`app-common/src/main/res/drawable/mascot_hat_*.xml` in d4rken/butler): each keeps Butler's path
-data inside one group that places it on Porter's head. The props are drafts drawn for Porter.
+data inside groups that stand it upright, scale it and rest its base on the dome between the
+antennas; a leaning hat is turned about the dome's centre so its base stays on the head. New Year
+uses only the cone of Butler's party popper. The props are drafts drawn for Porter.
 `tools/ci/test_artwork_assets.py` checks the layer set, the shared viewport and the bounds of every
 layer drawn without a placing group; the grouped hats are checked by rendering the previews.
