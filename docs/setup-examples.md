@@ -1,10 +1,10 @@
 ---
-title: Common setups
+title: Setup examples
 lang: en
-translation_key: common-setups
+translation_key: setup-examples
 language_name: English
 ---
-# Common setups
+# Setup examples
 
 Each setup below starts from a working Porter: installed and started successfully once. If you haven't done that yet, follow [Install and start](/setup) first. Automatic starts only work in the device's main user. They use root if you last started Porter with root. Otherwise, unless the device already accepts ADB over a TCP port, Porter needs to be [paired with wireless debugging](/setup#wireless-debugging), even if you usually start it from a computer.
 
