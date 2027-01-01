@@ -56,14 +56,17 @@ visible bounds centred in a square, and the app stacks them back to front:
 2. `prop_*`: what the raised hand holds, `key` on ordinary days
 3. `hand`: the raised arm, in front of the prop's grip around (71, 207)
 4. `face_neutral`, `face_happy`, `face_unhappy`: the eyes, aligned to the one body
-5. `hat_*`: `cap` on ordinary days, trimmed to its visible part so it can sit in front of the head
+5. `hat_*`: `cap` on ordinary days, trimmed so its lower edge follows the dome, or a seasonal hat
 
-Seasonal hats and props replace the cap and the key on their occasion days. They have to stay
-inside the viewport: the mascot keeps its size on every day, so a hat taller than the cap leaves no
-room unless it is drawn to fit. The hats are adapted from Butler's
-(`app-common/src/main/res/drawable/mascot_hat_*.xml` in d4rken/butler): each keeps Butler's path
-data inside groups that stand it upright, scale it and rest its base on the dome between the
-antennas; a leaning hat is turned about the dome's centre so its base stays on the head. New Year
-uses only the cone of Butler's party popper. The props are drafts drawn for Porter.
-`tools/ci/test_artwork_assets.py` checks the layer set, the shared viewport and the bounds of every
-layer drawn without a placing group; the grouped hats are checked by rendering the previews.
+Seasonal hats and props replace the cap and the key on their occasion days. Every hat, the cap
+included, sits tilted over the right antenna. Its outer group turns it 30° about the dome's centre
+(231.32, 200.91). Inside, a group scales the upright art about its base point and rests that point
+4 units below the dome top (231.32, 70.43) for seasonal hats and 2 below it for the cap, so the
+lower edge overlaps the head.
+Hats stay inside the viewport and clear of both eyes in every mood, and the mascot keeps its size
+on every day. Most hats are adapted from Butler's
+(`app-common/src/main/res/drawable/mascot_hat_*.xml` in d4rken/butler) and keep Butler's path data
+inside a group that stands them upright. New Year uses only the cone of Butler's party popper. The
+April Fools jester cap is drawn for Porter and repeats the jester stick's three points and bells.
+The props are drafts drawn for Porter. `tools/ci/test_artwork_assets.py` flattens every layer
+through its groups and checks that it stays inside the viewport and that no hat overlaps an eye.
