@@ -13,6 +13,14 @@ import eu.darken.porter.manager.PorterSettings.Keys
 import eu.darken.porter.manager.ServerBinder
 import eu.darken.porter.manager.adb.PORTER_STOP_WAIT_MS
 import eu.darken.porter.manager.adb.TCP_SWITCH_POLL_MS
+import eu.darken.porter.manager.adb.UsbDebuggingOff
+import eu.darken.porter.manager.adb.UsbDebuggingOffOutcome
+import eu.darken.porter.manager.adb.awaitStopSettled
+import eu.darken.porter.manager.adb.checkBeforeStop
+import eu.darken.porter.manager.adb.turnOffAfterStop
+import eu.darken.porter.manager.adb.usbDebuggingOffActive
+import eu.darken.porter.manager.utils.PorterStateMachine
+import eu.darken.porter.manager.worker.AdbStartWorker
 import eu.darken.porter.manager.service.ServiceStatusRepository
 import eu.darken.porter.manager.utils.LOGGER
 
@@ -55,10 +63,26 @@ internal object StopAfterBootStart {
     suspend fun stopIfDue(context: Context, workId: UUID, mark: Any?, overTcp: Boolean) {
         try {
             withContext(NonCancellable) {
-                stopIfDue(
+                val enabled = { PorterSettings.stopAfterBootStart && PorterSettings.adbTcpMode && PorterSettings.isStartOnBoot(context) }
+                val server = { if (LastBootStart.startedBy(context, mark)) LastBootStart.startedServer else null }
+                // Only a stop that is due waits for a user stop under way, or holds the next one up.
+                val usbOff = if (overTcp && enabled() && server() != null && usbDebuggingOffActive()) UsbOffSteps<IBinder>(
+                    checkBeforeStop = {
+                        // As a user stop does, so Stop and Update cannot race the check.
+                        PorterStateMachine.instance.set(PorterStateMachine.State.STOPPING)
+                        checkBeforeStop(it)
+                    },
+                    turnOffAfterStop = {
+                        if (!awaitStopSettled()) UsbDebuggingOffOutcome.FAILED
+                        // This start is the one being stopped, not one coming.
+                        else turnOffAfterStop(context, it, startPending = { AdbStartWorker.otherAttemptPending(context, except = workId, exceptForGood = true) })
+                    },
+                    report = { UsbDebuggingOff.reportUnattended(context, it) },
+                ) else null
+                val run: suspend () -> Boolean = { stopIfDue(
                     overTcp = overTcp,
-                    enabled = { PorterSettings.stopAfterBootStart && PorterSettings.adbTcpMode && PorterSettings.isStartOnBoot(context) },
-                    server = { if (LastBootStart.startedBy(context, mark)) LastBootStart.startedServer else null },
+                    enabled = enabled,
+                    server = server,
                     requested = { LastBootStart.requested(context) },
                     held = { ServerBinder.binder.value === it },
                     claim = { PorterSettings.bootPreferences.edit().putString(Keys.KEY_STOP_AFTER_BOOT_WORK, workId.toString()).commit() },
@@ -66,7 +90,9 @@ internal object StopAfterBootStart {
                     alive = IBinder::isBinderAlive,
                     stopped = { LastBootStart.stoppedAfterStart(context) },
                     start = { PorterReceiverStarter.start(context) },
-                )
+                    usbOff = usbOff,
+                ) }
+                if (usbOff != null) UsbDebuggingOff.exclusive(run) else run()
             }
         } catch (e: CancellationException) {
             throw e
@@ -88,6 +114,7 @@ internal object StopAfterBootStart {
         alive: (S) -> Boolean,
         stopped: () -> Unit,
         start: () -> Unit,
+        usbOff: UsbOffSteps<S>? = null,
         pause: suspend (Long) -> Unit = { delay(it) },
     ): Boolean {
         if (!overTcp || !enabled()) return false
@@ -106,6 +133,7 @@ internal object StopAfterBootStart {
         }
         var gone = false
         try {
+            val skip = usbOff?.checkBeforeStop?.invoke(target)
             LOGGER.i("Stopping Porter after the boot start, as set")
             claim()
             stop(target)
@@ -116,6 +144,15 @@ internal object StopAfterBootStart {
             }
             gone = !alive(target)
             if (gone) stopped() else LOGGER.w("Porter still runs after the stop that follows the boot start")
+            when {
+                usbOff == null -> Unit
+                !gone -> usbOff.report(UsbDebuggingOffOutcome.FAILED)
+                skip != null -> {
+                    LOGGER.i("USB debugging off: skipped, %s", skip)
+                    usbOff.report(skip)
+                }
+                else -> turnOffUnlessStartDeferred(usbOff, target)
+            }
         } finally {
             val startAgain = synchronized(lock) {
                 stopping = false
@@ -128,4 +165,20 @@ internal object StopAfterBootStart {
         }
         return gone
     }
+
+    /** Still inside the stop: an automation start from here on waits for it, then turns USB debugging on again. */
+    private suspend fun <S : Any> turnOffUnlessStartDeferred(usbOff: UsbOffSteps<S>, target: S) {
+        if (synchronized(lock) { deferred }) {
+            LOGGER.i("USB debugging off: skipped, an automation start came during the stop")
+            return
+        }
+        usbOff.report(usbOff.turnOffAfterStop(target))
+    }
 }
+
+/** What turning USB debugging off adds to the stop after a boot start. */
+internal class UsbOffSteps<S : Any>(
+    val checkBeforeStop: suspend (S) -> UsbDebuggingOffOutcome?,
+    val turnOffAfterStop: suspend (S) -> UsbDebuggingOffOutcome,
+    val report: (UsbDebuggingOffOutcome) -> Unit,
+)

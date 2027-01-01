@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import eu.darken.porter.manager.PorterSettings
 import eu.darken.porter.manager.TestApplication
+import eu.darken.porter.manager.adb.UsbDebuggingOffOutcome
 import java.util.UUID
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -39,6 +40,7 @@ class StopAfterBootStartTest {
         held: String = server,
         stopTakes: Int = 1,
         duringStop: () -> Unit = {},
+        usbOff: UsbOffSteps<String>? = null,
     ): Boolean {
         var polls = 0
         return StopAfterBootStart.stopIfDue(
@@ -56,9 +58,19 @@ class StopAfterBootStartTest {
             alive = { polls++ < stopTakes },
             stopped = { events += "recorded" },
             start = { events += "start" },
+            usbOff = usbOff,
             pause = { events += "pause $it" },
         )
     }
+
+    private fun usbOff(
+        before: UsbDebuggingOffOutcome? = null,
+        duringTurnOff: () -> Unit = {},
+    ) = UsbOffSteps<String>(
+        checkBeforeStop = { events += "check $it"; before },
+        turnOffAfterStop = { duringTurnOff(); events += "turn off $it"; UsbDebuggingOffOutcome.WRITTEN },
+        report = { events += "report $it" },
+    )
 
     @Test fun aBootStartOverTcpStopsItsOwnServerAndIsRecorded() = runTest {
         assertTrue(stopIfDue())
@@ -131,5 +143,56 @@ class StopAfterBootStartTest {
 
         assertTrue(StopAfterBootStart.stoppedBy(work))
         assertFalse(StopAfterBootStart.stoppedBy(UUID.randomUUID()))
+    }
+
+    @Test fun withUsbDebuggingOffItChecksWhileRunningAndTurnsItOffOnceGone() = runTest {
+        assertTrue(stopIfDue(usbOff = usbOff()))
+        assertEquals(listOf("check boot server", "claim", "stop boot server", "pause 250", "recorded",
+            "turn off boot server", "report WRITTEN"), events)
+    }
+
+    @Test fun aSkipFoundWhileRunningIsReportedAndNothingIsTurnedOff() = runTest {
+        assertTrue(stopIfDue(usbOff = usbOff(before = UsbDebuggingOffOutcome.SHIZUKU)))
+        assertEquals("report SHIZUKU", events.last())
+        assertFalse(events.any { it.startsWith("turn off") })
+    }
+
+    @Test fun anAutomationStartDuringTheStopKeepsUsbDebuggingOnAndStartsAgain() = runTest {
+        assertTrue(stopIfDue(usbOff = usbOff(), duringStop = { StopAfterBootStart.automationStart(application) }))
+        assertFalse(events.any { it.startsWith("turn off") })
+        assertEquals("start", events.last())
+    }
+
+    /** The stop is still under way while USB debugging goes off, so the start waits and turns it on again. */
+    @Test fun anAutomationStartWhileUsbDebuggingGoesOffRunsAfterIt() = runTest {
+        var waited: Boolean? = null
+        assertTrue(stopIfDue(usbOff = usbOff(duringTurnOff = { waited = StopAfterBootStart.automationStart(application) })))
+        assertEquals(true, waited)
+        assertEquals(listOf("turn off boot server", "report WRITTEN", "start"), events.takeLast(3))
+    }
+
+    @Test fun anAutomationStopAfterThatStartCancelsIt() = runTest {
+        assertTrue(stopIfDue(usbOff = usbOff(duringTurnOff = {
+            StopAfterBootStart.automationStart(application)
+            StopAfterBootStart.automationStop()
+        })))
+        assertFalse(events.contains("start"))
+    }
+
+    /** A user stop that came first turned USB debugging off itself, or decided not to. */
+    @Test fun aServerAUserStopEndedFirstIsLeftToThatStop() = runTest {
+        assertFalse(stopIfDue(held = "nothing", stopTakes = 0, usbOff = usbOff()))
+        assertTrue(events.isEmpty())
+    }
+
+    @Test fun aLiveReplacementKeepsRunningWithUsbDebuggingOn() = runTest {
+        assertFalse(stopIfDue(held = "another server", stopTakes = 1, usbOff = usbOff()))
+        assertTrue(events.isEmpty())
+    }
+
+    @Test fun aServerThatOutlivesTheStopKeepsUsbDebuggingOnAndSaysSo() = runTest {
+        assertFalse(stopIfDue(stopTakes = Int.MAX_VALUE, usbOff = usbOff()))
+        assertFalse(events.any { it.startsWith("turn off") })
+        assertEquals("report FAILED", events.last())
     }
 }

@@ -7,7 +7,7 @@
     <string name="home_adb_title"><![CDATA[Pokreni uz pomoć konekcije preko računara]]></string>
     <string name="home_adb_description"><![CDATA[Za uređaje koji nisu root-ovani, potrebno je izvršiti adb komandu radi pokretanja Porter aplikacije (zahteva konekciju sa računarom). Ovaj proces je neophodno svaki put ponoviti nakon restarta uređaja. Molim Vas <b><a href=\"%1$s\">pročitajte pomoć </a></b>.]]></string>
     <string name="home_adb_button_view_command">Pregled komande</string>
-    <string name="home_adb_dialog_view_command_message"><![CDATA[<font face="monospace">%1$s</font><br><br>* Постоје још нека разматрања, молимо вас да прво потврдите да сте прочитали помоћ.]]></string>
+    <string name="home_adb_dialog_command_hint"><![CDATA[<font face="monospace">%1$s</font><br><br>Ако је повезано више уређаја, додајте -s SERIAL после adb. После ажурирања Porter-а узмите нову команду. <b><a href=\"%2$s\">Помоћ за подешавање</a></b>]]></string>
     <string name="home_adb_dialog_view_command_button_send">Pošalji</string>
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[Pokreni preko Bežičnog otklanjanja grešaka]]></string>
@@ -133,6 +133,13 @@
     <string name="settings_advanced">Напредно</string>
     <string name="settings_how_it_works">Како функционише</string>
     <string name="settings_wireless_debugging_off_details">Android може поново тражити да дозволите мрежу при следећем покретању, укључујући аутоматска покретања.</string>
+    <string name="settings_usb_debugging_off">Искључи отклањање USB грешака при заустављању</string>
+    <string name="settings_usb_debugging_off_summary">Искључи отклањање USB грешака након што зауставите Porter, ако је покренут преко ADB-а. Веза рачунара и апликација које користе ADB се прекида, а све што је покренуто преко ADB-а се зауставља.</string>
+    <string name="settings_usb_debugging_off_details">Отклањање USB грешака остаје укључено док је активна Shizuku услуга покренута преко ADB-а и након покретања помоћу root-а. Ово важи и када се Porter сам заустави након покретања при покретању система. Покретање без root-а поново укључује отклањање USB грешака ако Porter и даље може да промени то подешавање. У супротном га укључите у Опцијама за програмере. Порт подешен опцијом „Задржи ADB на TCP-у до поновног покретања“ остаје подешен и поново се отвара заједно са отклањањем USB грешака.</string>
+    <string name="usb_debugging_off_done">Отклањање USB грешака је искључено</string>
+    <string name="usb_debugging_off_skip_shizuku">Отклањање USB грешака остаје укључено: Shizuku услуга покренута преко ADB-а је активна</string>
+    <string name="usb_debugging_off_skip_unknown">Отклањање USB грешака остаје укључено: није могуће проверити шта ради преко ADB-а</string>
+    <string name="usb_debugging_off_failed">Није могуће искључити отклањање USB грешака</string>
     <string name="settings_adb_tcp_mode_plain">Укључите ако Porter не може поново да се покрене када нисте на Wi-Fi мрежи.</string>
     <string name="settings_adb_tcp_mode_caveat">До поновног покретања, ADB је доступан на свакој мрежи на коју се повежете.</string>
     <string name="settings_adb_tcp_mode_details_link">Статус и детаљи</string>
@@ -213,6 +220,9 @@
     <string name="settings_adb_tcp_mode_close_not_open">ADB више није на TCP-у</string>
     <string name="settings_adb_tcp_mode_close_shizuku_running">Порт %1$d остаје отворен: Shizuku услуга покренута преко ADB-а је активна</string>
     <string name="settings_adb_tcp_mode_close_shizuku_unknown">Порт %1$d остаје отворен: није могуће проверити шта ради преко ADB-а</string>
+    <string name="adb_tcp_close_unreachable_title">Није могуће приступити ADB-у</string>
+    <string name="adb_tcp_close_unreachable_message">ADB је подешен да користи TCP порт %1$d. Да бисте уклонили ову конфигурацију, укључите отклањање USB грешака и покушајте поново или поново покрените уређај.\n\nУкључивање отклањања USB грешака може привремено учинити ADB доступним преко мреже.</string>
+    <string name="adb_tcp_close_unreachable_short">Није могуће затворити порт %1$d. Отворите „ADB преко TCP-а“ да бисте покушали поново.</string>
     <string name="settings_adb_tcp_mode_close_failed">Није могуће затворити порт %1$d: %2$s</string>
     <string name="settings_adb_tcp_mode_close_failed_key">ADB кључ није доступан</string>
     <string name="settings_adb_tcp_mode_close_failed_connect">повезивање са ADB-ом није успело</string>
@@ -311,6 +321,7 @@
     <string name="notification_channel_watchdog">Чувар</string>
     <string name="notification_channel_crash">Извештаји о отказивању</string>
     <string name="notification_channel_auth">Грешке при потврди идентитета</string>
+    <string name="notification_channel_service_status">Статус услуге</string>
     <string name="notification_auth_invalid_title">Неважећи токен за потврду идентитета</string>
     <string name="notification_auth_invalid_message">Проверите да ли се токен у интенту подудара са токеном у подешавањима под „Контролишите Porter помоћу апликација за аутоматизацију“.</string>
     <string name="porter_status_running_adb">Ради преко ADB-а</string>

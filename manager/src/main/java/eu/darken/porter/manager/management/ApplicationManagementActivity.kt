@@ -73,7 +73,7 @@ internal fun ApplicationManagementList(
     serviceBusy: Boolean = false,
 ) {
     if (!serviceAvailable) {
-        Column(modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.porter_apps_service_unavailable))
             if (serviceBusy) TextButton(onClick = onViewService) { Text(stringResource(R.string.porter_view_service)) }
         }
@@ -84,16 +84,16 @@ internal fun ApplicationManagementList(
         item {
             Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
-                SettingsSwitch(stringResource(R.string.porter_pause_access), Icons.TwoTone.Apps,
-                    state.effectiveAccessEnabled == false, enabled = !state.loading && state.accessEnabled != null,
-                    summary = stringResource(R.string.porter_pause_access_summary),
-                    onCheckedChange = { paused -> onGlobalAccess(!paused) })
+                SettingsDetailSwitch(stringResource(R.string.porter_pause_access), Icons.TwoTone.Apps,
+                    state.effectiveAccessEnabled == false, stringResource(R.string.porter_pause_access_summary),
+                    onCheckedChange = { paused -> onGlobalAccess(!paused) },
+                    enabled = !state.loading && state.accessEnabled != null)
                 val serviceNotice = !state.loading && state.error == null && (state.accessEnabled == null || state.legacy)
                 val notices = listOfNotNull(
                     if (serviceNotice && state.accessEnabled == null) stringResource(R.string.porter_global_access_update) else null,
                     if (serviceNotice && state.legacy) stringResource(R.string.porter_discovery_update) else null,
                 )
-                if (notices.isNotEmpty()) Column(Modifier.fillMaxWidth().padding(start = 56.dp, end = 16.dp, bottom = 12.dp),
+                if (notices.isNotEmpty()) Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(notices.joinToString("\n\n"), style = MaterialTheme.typography.bodyMedium)
                     TextButton(onClick = onViewService, Modifier.align(Alignment.End)) { Text(stringResource(R.string.porter_view_service)) }
@@ -102,7 +102,7 @@ internal fun ApplicationManagementList(
         }
         if (state.failedUsers.isNotEmpty()) item { Text(stringResource(R.string.porter_discovery_partial), Modifier.padding(16.dp)) }
         if (state.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-        if (!state.loading && state.apps.isEmpty()) item { Text(stringResource(R.string.home_app_management_empty), Modifier.padding(24.dp)) }
+        if (!state.loading && state.apps.isEmpty()) item { Text(stringResource(R.string.home_app_management_empty), Modifier.padding(16.dp)) }
         items(state.apps, key = { "${it.uid}:${it.packageName}" }) { app ->
             Row(Modifier.fillMaxWidth().toggleable(value = state.isGranted(app), enabled = !state.loading && !paused && app.canToggle, role = Role.Switch, onValueChange = { onToggle(app, it) })
                 .padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {

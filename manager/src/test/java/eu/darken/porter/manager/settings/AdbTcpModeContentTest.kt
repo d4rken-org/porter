@@ -120,29 +120,29 @@ class AdbTcpModeContentTest : ComposeTest() {
         stopAfterBootStart().assertIsEnabled().assertIsOff().performClick()
         assertEquals(listOf("stopAfterBootStart=true"), clicks.toList())
         stopAfterBootStart()
-            .assert(hasContentDescription(string(R.string.adb_tcp_stop_after_boot_needs_boot), substring = true).not())
-            .assert(hasContentDescription(string(R.string.adb_tcp_stop_after_boot_needs_tcp), substring = true).not())
+            .assert(hasText(string(R.string.adb_tcp_stop_after_boot_needs_boot), substring = true).not())
+            .assert(hasText(string(R.string.adb_tcp_stop_after_boot_needs_tcp), substring = true).not())
     }
 
     @Test fun stopAfterBootStartNeedsStartOnBoot() {
         render(adbTcpMode = true, stopAfterBootStart = true)
         stopAfterBootStart().assertIsNotEnabled().assertIsOn()
-            .assert(hasContentDescription(string(R.string.adb_tcp_stop_after_boot_needs_boot), substring = true))
-            .assert(hasContentDescription(string(R.string.adb_tcp_stop_after_boot_needs_tcp), substring = true).not())
+            .assert(hasText(string(R.string.adb_tcp_stop_after_boot_needs_boot), substring = true))
+            .assert(hasText(string(R.string.adb_tcp_stop_after_boot_needs_tcp), substring = true).not())
     }
 
     @Test fun stopAfterBootStartNeedsAdbOverTcp() {
         render(startOnBoot = true)
         stopAfterBootStart().assertIsNotEnabled()
-            .assert(hasContentDescription(string(R.string.adb_tcp_stop_after_boot_needs_tcp), substring = true))
-            .assert(hasContentDescription(string(R.string.adb_tcp_stop_after_boot_needs_boot), substring = true).not())
+            .assert(hasText(string(R.string.adb_tcp_stop_after_boot_needs_tcp), substring = true))
+            .assert(hasText(string(R.string.adb_tcp_stop_after_boot_needs_boot), substring = true).not())
     }
 
     @Test fun stopAfterBootStartNamesEveryMissingSetting() {
         render()
         stopAfterBootStart().assertIsNotEnabled()
-            .assert(hasContentDescription(string(R.string.adb_tcp_stop_after_boot_needs_boot), substring = true))
-            .assert(hasContentDescription(string(R.string.adb_tcp_stop_after_boot_needs_tcp), substring = true))
+            .assert(hasText(string(R.string.adb_tcp_stop_after_boot_needs_boot), substring = true))
+            .assert(hasText(string(R.string.adb_tcp_stop_after_boot_needs_tcp), substring = true))
     }
 
     @Test fun theDefaultPortIsPreselectedAndNamed() {

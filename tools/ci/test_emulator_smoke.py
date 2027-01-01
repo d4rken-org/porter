@@ -2227,6 +2227,8 @@ class SecondaryUserPromptTest(unittest.TestCase):
         self.assertEqual(self.runner.decision_flags.call_args_list,
                          [call(self.UID), call(self.OWNER_UID), call(self.UID)])
         self.runner.absent.assert_called_once_with("Allow all the time", smoke.MANAGER)
+        self.assertLess(calls.index(call.shell("am", "force-stop", "--user", "11", smoke.NATIVE)),
+                        calls.index(call.shell("am", "switch-user", "0")))
         self.runner.authorized.assert_called_once_with(smoke.NATIVE)
         self.assertLess(calls.index(call.shell("am", "stop-user", "-w", "11")),
                         calls.index(call.launch_probe(smoke.NATIVE)))

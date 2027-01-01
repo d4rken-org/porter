@@ -77,11 +77,15 @@ class CloseAdbTcpPortTest {
         }
     }
 
+    /** As USB debugging reading off, or unreadable as on Android 17. */
+    private var usbMaybeOff = false
+
     private suspend fun close() = closeAdbTcpPort(
         connect = connect,
         command = command,
         readTcpPort = { tcpPort },
         isServerRunning = { serverRunning },
+        usbDebuggingMaybeOff = { usbMaybeOff },
         stopServer = {
             events += "stop"
             stopRequested = true
@@ -162,6 +166,27 @@ class CloseAdbTcpPortTest {
         connectFailures[1] = ConnectException("refused")
         assertEquals(AdbTcpClose.Failed(PORT, AdbTcpClose.Reason.CONNECT), close())
         assertEquals(listOf("connect $PORT"), events)
+    }
+
+    /** USB debugging turned off after a stop leaves the port set with adbd stopped. */
+    @Test fun anUnreachableAdbWithUsbDebuggingOffSaysSo() = runTest {
+        usbMaybeOff = true
+        connectFailures[1] = ConnectException("refused")
+        assertEquals(AdbTcpClose.Failed(PORT, AdbTcpClose.Reason.USB_DEBUGGING_OFF), close())
+        assertEquals(listOf("connect $PORT"), events)
+    }
+
+    @Test fun aMissingKeyStaysAKeyFailureWhateverUsbDebuggingReads() = runTest {
+        usbMaybeOff = true
+        connectFailures[1] = AdbKeyException(IllegalStateException("keystore"))
+        assertEquals(AdbTcpClose.Failed(PORT, AdbTcpClose.Reason.KEY), close())
+    }
+
+    @Test fun usbDebuggingCountsAsMaybeOffWhenItReadsOffOrCannotBeRead() {
+        assertTrue(usbDebuggingMaybeOff(adbEnabled = 0, trusted = true))
+        assertFalse(usbDebuggingMaybeOff(adbEnabled = 1, trusted = true))
+        assertTrue("Android 17 reads 0 while on, so either way", usbDebuggingMaybeOff(adbEnabled = 0, trusted = false))
+        assertTrue(usbDebuggingMaybeOff(adbEnabled = 1, trusted = false))
     }
 
     @Test fun aMissingKeyFailsWithoutSendingAnything() = runTest {

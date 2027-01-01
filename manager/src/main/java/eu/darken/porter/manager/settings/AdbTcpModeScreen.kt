@@ -104,7 +104,7 @@ internal fun AdbTcpModeContent(state: AdbTcpModeUiState, actions: AdbTcpModeActi
             PageText(stringResource(R.string.settings_adb_tcp_mode_plain))
             if (state.adbTcpMode) {
                 val color = MaterialTheme.colorScheme.error
-                Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(Icons.TwoTone.Warning, null, Modifier.padding(top = 1.dp).size(18.dp), tint = color)
                     Text(stringResource(R.string.settings_adb_tcp_mode_caveat), style = MaterialTheme.typography.bodyMedium, color = color)
                 }
