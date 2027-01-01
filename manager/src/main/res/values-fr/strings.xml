@@ -125,6 +125,13 @@
     <string name="settings_advanced">Avancé</string>
     <string name="settings_how_it_works">Fonctionnement</string>
     <string name="settings_wireless_debugging_off_details">Android peut redemander d\'autoriser le réseau au prochain lancement, y compris lors des lancements automatiques.</string>
+    <string name="settings_usb_debugging_off">Désactiver le débogage USB à l\'arrêt</string>
+    <string name="settings_usb_debugging_off_summary">Désactive le débogage USB après l\'arrêt de Porter, s\'il a été lancé via ADB. Les ordinateurs et les applications qui utilisent ADB sont déconnectés, et tout ce qui a été lancé via ADB s\'arrête.</string>
+    <string name="settings_usb_debugging_off_details">Le débogage USB reste activé tant que le service Shizuku lancé via ADB est en cours d\'exécution, et après un lancement avec root. Cela s\'applique aussi lorsque Porter s\'arrête de lui-même après un lancement au démarrage. Un lancement sans root réactive le débogage USB si Porter peut encore modifier ce paramètre. Sinon, activez-le dans les Options pour les développeurs. Un port défini par « Garder ADB via TCP jusqu\'au redémarrage » reste défini et se rouvre avec le débogage USB.</string>
+    <string name="usb_debugging_off_done">Débogage USB désactivé</string>
+    <string name="usb_debugging_off_skip_shizuku">Le débogage USB reste activé : le service Shizuku lancé via ADB est en cours d\'exécution</string>
+    <string name="usb_debugging_off_skip_unknown">Le débogage USB reste activé : impossible de vérifier ce qui s\'exécute via ADB</string>
+    <string name="usb_debugging_off_failed">Impossible de désactiver le débogage USB</string>
     <string name="settings_adb_tcp_mode_plain">Activez cette option si Porter ne peut pas redémarrer lorsque vous n\'êtes pas connecté au Wi-Fi.</string>
     <string name="settings_adb_tcp_mode_caveat">Jusqu\'au redémarrage, ADB est accessible sur tous les réseaux que vous rejoignez.</string>
     <string name="settings_adb_tcp_mode_details_link">État et détails</string>
@@ -205,6 +212,9 @@
     <string name="settings_adb_tcp_mode_close_not_open">ADB n\'utilise plus TCP</string>
     <string name="settings_adb_tcp_mode_close_shizuku_running">Le port %1$d reste ouvert : le service Shizuku lancé via ADB est en cours d\'exécution</string>
     <string name="settings_adb_tcp_mode_close_shizuku_unknown">Le port %1$d reste ouvert : impossible de vérifier ce qui s\'exécute via ADB</string>
+    <string name="adb_tcp_close_unreachable_title">Impossible de joindre ADB</string>
+    <string name="adb_tcp_close_unreachable_message">ADB est configuré pour utiliser le port TCP %1$d. Pour supprimer cette configuration, activez le débogage USB et réessayez, ou redémarrez votre appareil.\n\nL\'activation du débogage USB peut rendre ADB temporairement accessible via le réseau.</string>
+    <string name="adb_tcp_close_unreachable_short">Impossible de fermer le port %1$d. Ouvrez « ADB via TCP » pour réessayer.</string>
     <string name="settings_adb_tcp_mode_close_failed">Impossible de fermer le port %1$d : %2$s</string>
     <string name="settings_adb_tcp_mode_close_failed_key">la clé ADB n\'est pas disponible</string>
     <string name="settings_adb_tcp_mode_close_failed_connect">impossible de se connecter à ADB</string>
@@ -318,6 +328,7 @@
     <string name="notification_channel_watchdog">Chien de garde</string>
     <string name="notification_channel_crash">Rapports de plantage</string>
     <string name="notification_channel_auth">Erreurs d\'authentification</string>
+    <string name="notification_channel_service_status">État du service</string>
     <string name="porter_pairing_restart">Relancer l\'association</string>
     <string name="porter_pairing_retry_instructions">Si un code a été refusé ou si la notification a disparu, relancez l\'association ici. Fermez ensuite l\'ancienne boîte de dialogue du code d\'association d\'Android et ouvrez-en une nouvelle. Utilisez le nouveau code ; il n\'est pas nécessaire d\'effacer les données de Porter.</string>
     <string name="porter_pairing_search_timeout">Aucun code d\'association n\'a été reçu en une minute. L\'association est arrêtée. Choisissez Réessayer, puis ouvrez une nouvelle boîte de dialogue du code d\'association dans Débogage sans fil.</string>

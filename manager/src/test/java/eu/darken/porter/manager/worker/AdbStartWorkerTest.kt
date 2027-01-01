@@ -335,6 +335,81 @@ class AdbStartWorkerTest {
         assertEquals(listOf(5555), starts)
     }
 
+    @Test fun anotherAttemptIsPendingOnlyWhenAnotherIsWaitingOrRunning() {
+        val own = UUID.randomUUID()
+        val other = UUID.randomUUID()
+        val original = AdbStartWorker.work
+        try {
+            AdbStartWorker.work = { listOf(own to WorkInfo.State.RUNNING) }
+            assertEquals("its own run is not a start coming", false, AdbStartWorker.otherAttemptPending(application, except = own))
+            listOf(WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED).forEach { state ->
+                AdbStartWorker.work = { listOf(own to state) }
+                assertEquals("queued again it may bring another server: $state", true,
+                    AdbStartWorker.otherAttemptPending(application, except = own))
+            }
+            assertEquals(true, AdbStartWorker.otherAttemptPending(application))
+            listOf(WorkInfo.State.ENQUEUED, WorkInfo.State.RUNNING, WorkInfo.State.BLOCKED).forEach { state ->
+                AdbStartWorker.work = { listOf(own to WorkInfo.State.RUNNING, other to state) }
+                assertEquals(state.name, true, AdbStartWorker.otherAttemptPending(application, except = own))
+            }
+            listOf(WorkInfo.State.SUCCEEDED, WorkInfo.State.FAILED, WorkInfo.State.CANCELLED).forEach { state ->
+                AdbStartWorker.work = { listOf(other to state) }
+                assertEquals(state.name, false, AdbStartWorker.otherAttemptPending(application))
+            }
+            AdbStartWorker.work = { error("WorkManager unavailable") }
+            assertNull("a lookup that failed rules nothing in or out", AdbStartWorker.otherAttemptPending(application, except = own))
+        } finally {
+            AdbStartWorker.work = original
+        }
+    }
+
+    @Test fun aClaimedBootStopIgnoresItsOwnRequestQueuedAgain() {
+        val own = UUID.randomUUID()
+        val original = AdbStartWorker.work
+        try {
+            AdbStartWorker.work = { listOf(own to WorkInfo.State.ENQUEUED) }
+            assertEquals(false, AdbStartWorker.otherAttemptPending(application, except = own, exceptForGood = true))
+            assertEquals(true, AdbStartWorker.otherAttemptPending(application, except = own))
+        } finally {
+            AdbStartWorker.work = original
+        }
+    }
+
+    /** Learned in the delivery itself, before a stop can see the server running; the server held before the launch is not its own. */
+    @Test fun aLaunchOwnsOnlyAServerDeliveredAfterIt() {
+        val run = UUID.randomUUID()
+        val before = android.os.Binder()
+        val brought = android.os.Binder()
+        try {
+            AdbStartWorker.launchingForTest(AdbStartWorker.Companion.Launch(run, before))
+            AdbStartWorker.serverDelivered(before)
+            assertNull(AdbStartWorker.runThatDelivered(before))
+            AdbStartWorker.serverDelivered(brought)
+            assertEquals(run, AdbStartWorker.runThatDelivered(brought))
+
+            AdbStartWorker.launchingForTest(null)
+            val unrelated = android.os.Binder()
+            AdbStartWorker.serverDelivered(unrelated)
+            assertNull("no launch under way", AdbStartWorker.runThatDelivered(unrelated))
+        } finally {
+            AdbStartWorker.launchingForTest(null)
+            AdbStartWorker.resetDeliveredForTest()
+        }
+    }
+
+    /** A stop of that server must not wait for the run that brought it, which still reads as running. */
+    @Test fun theRunThatDeliveredAServerIsKnownForThatServerOnly() {
+        val run = UUID.randomUUID()
+        val server = android.os.Binder()
+        try {
+            AdbStartWorker.deliveredForTest(run, server)
+            assertEquals(run, AdbStartWorker.runThatDelivered(server))
+            assertNull(AdbStartWorker.runThatDelivered(android.os.Binder()))
+        } finally {
+            AdbStartWorker.resetDeliveredForTest()
+        }
+    }
+
     @Test fun onlyAWaitingOrRunningAttemptIsOne() {
         val original = AdbStartWorker.workStates
         try {

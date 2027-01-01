@@ -33,6 +33,9 @@ object ServerBinder {
         }
     }
 
+    /** Told of each new server before [binder] shows it, so a start knows its own server first. */
+    @Volatile var onDelivery: ((IBinder) -> Unit)? = null
+
     /** Takes [newBinder] as the server, replacing whatever was delivered before. */
     fun deliver(newBinder: IBinder) {
         synchronized(lock) {
@@ -46,6 +49,7 @@ object ServerBinder {
             held?.let { previous -> runCatching { previous.unlinkToDeath(deathRecipient, 0) } }
             held = newBinder
             manager = null
+            onDelivery?.invoke(newBinder)
             _binder.value = newBinder
         }
     }

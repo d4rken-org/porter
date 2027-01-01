@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.darken.porter.manager.adb.UsbDebuggingOff
 import eu.darken.porter.manager.starter.ServiceReplacement
 import eu.darken.porter.manager.ui.ComposeActivity
 
@@ -29,7 +30,7 @@ class ServiceActivity : ComposeActivity() {
             }
             if (dialog == "stop" && snapshot.canStop) StopServiceDialog(!snapshot.primaryUser, { dialog = null }) {
                 dialog = null
-                if (repository.state.value.canStop) ServiceStatusRepository.stop()
+                if (repository.state.value.canStop) UsbDebuggingOff.stopInBackground(this@ServiceActivity)
             }
         }
     }

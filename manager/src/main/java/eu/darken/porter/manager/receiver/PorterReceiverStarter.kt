@@ -79,7 +79,7 @@ object PorterReceiverStarter {
 
     fun buildNotification(context: Context, msg: String? = null): Notification {
         NotificationChannels.create(context, NotificationChannels.ADB_START,
-            context.getString(R.string.wadb_notification_title), NotificationManager.IMPORTANCE_LOW)
+            context.getString(R.string.notification_channel_service_status), NotificationManager.IMPORTANCE_LOW)
 
         val cancelIntent = Intent(context, NotifCancelReceiver::class.java).setAction(NotifCancelReceiver.ACTION_CANCEL_FROM_NOTIFICATION)
         val cancelPendingIntent = PendingIntent.getBroadcast(
@@ -162,7 +162,7 @@ object PorterReceiverStarter {
     private fun showPermissionErrorNotification(context: Context) {
 
         NotificationChannels.create(context, NotificationChannels.ADB_START,
-            context.getString(R.string.wadb_notification_title), NotificationManager.IMPORTANCE_LOW)
+            context.getString(R.string.notification_channel_service_status), NotificationManager.IMPORTANCE_LOW)
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         val webpageIntent = Intent(Intent.ACTION_VIEW, Uri.parse(Helps.STARTUP))

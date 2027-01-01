@@ -151,6 +151,13 @@
     <string name="settings_advanced">Avançado</string>
     <string name="settings_how_it_works">Como funciona</string>
     <string name="settings_wireless_debugging_off_details">O Android pode pedir-lhe que permita novamente a rede no próximo início, incluindo inícios automáticos.</string>
+    <string name="settings_usb_debugging_off">Desativar a depuração USB ao parar</string>
+    <string name="settings_usb_debugging_off_summary">Desativar a depuração USB depois de parar o Porter, se tiver sido iniciado através do ADB. Os computadores e as aplicações que utilizam o ADB são desligados, e tudo o que foi iniciado através do ADB para.</string>
+    <string name="settings_usb_debugging_off_details">A depuração USB continua ativada enquanto o serviço Shizuku iniciado através do ADB estiver em execução e depois de um início com root. Isto também se aplica quando o Porter para sozinho após o início no arranque. Um início sem root volta a ativar a depuração USB se o Porter ainda puder alterar essa definição. Caso contrário, ative-a nas Opções de programador. Uma porta definida por “Manter o ADB por TCP até reiniciar” continua definida e volta a abrir com a depuração USB.</string>
+    <string name="usb_debugging_off_done">Depuração USB desativada</string>
+    <string name="usb_debugging_off_skip_shizuku">A depuração USB continua ativada: o serviço Shizuku iniciado através do ADB está em execução</string>
+    <string name="usb_debugging_off_skip_unknown">A depuração USB continua ativada: não foi possível verificar o que está em execução através do ADB</string>
+    <string name="usb_debugging_off_failed">Não foi possível desativar a depuração USB</string>
     <string name="settings_adb_tcp_mode_plain">Ative se o Porter não conseguir reiniciar quando não estiver ligado a uma rede Wi-Fi.</string>
     <string name="settings_adb_tcp_mode_caveat">Até reiniciar, o ADB fica acessível em todas as redes a que se ligar.</string>
     <string name="settings_adb_tcp_mode_details_link">Estado e detalhes</string>
@@ -231,6 +238,9 @@
     <string name="settings_adb_tcp_mode_close_not_open">O ADB já não está por TCP</string>
     <string name="settings_adb_tcp_mode_close_shizuku_running">A porta %1$d continua aberta: o serviço Shizuku iniciado através do ADB está em execução</string>
     <string name="settings_adb_tcp_mode_close_shizuku_unknown">A porta %1$d continua aberta: não foi possível verificar o que está em execução através do ADB</string>
+    <string name="adb_tcp_close_unreachable_title">Não foi possível aceder ao ADB</string>
+    <string name="adb_tcp_close_unreachable_message">O ADB está configurado para usar a porta TCP %1$d. Para remover esta configuração, ative a depuração USB e tente novamente, ou reinicie o dispositivo.\n\nAtivar a depuração USB pode tornar o ADB temporariamente acessível através da rede.</string>
+    <string name="adb_tcp_close_unreachable_short">Não foi possível fechar a porta %1$d. Abra “ADB por TCP” para tentar novamente.</string>
     <string name="settings_adb_tcp_mode_close_failed">Não foi possível fechar a porta %1$d: %2$s</string>
     <string name="settings_adb_tcp_mode_close_failed_key">a chave ADB não está disponível</string>
     <string name="settings_adb_tcp_mode_close_failed_connect">não foi possível ligar ao ADB</string>
@@ -335,6 +345,7 @@
     <string name="notification_channel_watchdog">Cão de guarda</string>
     <string name="notification_channel_crash">Relatórios de falhas</string>
     <string name="notification_channel_auth">Erros de autenticação</string>
+    <string name="notification_channel_service_status">Estado do serviço</string>
     <string name="notification_auth_invalid_title">Token de autenticação inválido</string>
     <string name="notification_auth_invalid_message">Certifique-se de que o token na sua intent corresponde ao indicado em Definições, em “Controle o Porter com aplicações de automação”.</string>
     <string name="porter_status_running_adb">Em execução via ADB</string>
