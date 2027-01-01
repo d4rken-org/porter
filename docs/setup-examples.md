@@ -23,7 +23,7 @@ Porter starts after the device restarts and starts again if it stops unexpectedl
 Works with: root, or wireless debugging on Android 11 or newer (Android TV: 13 or newer) with Wi-Fi after a restart. Older Android TVs can also use this setup if they already accept ADB over TCP.
 
 1. Under **Settings**, **Startup**, turn on **Start on boot** and **Watchdog**. If you use **Keep ADB on TCP until reboot**, open its **Status and details** and make sure **Stop Porter after a boot start** is off.
-2. If Porter shows **Background operation** or **Background alerts** on that screen, tap it and follow the steps. Without them Android can stop Porter in the background, and Porter can't tell you when a start fails.
+2. If Porter shows **Background operation** or **Background alerts** under **Settings**, **Startup**, tap it and follow the steps. Without them Android can stop Porter in the background, and Porter can't tell you when a start fails.
 3. Without root, if Porter may go more than 7 days without a start, turn on **Disable adb authorization timeout** in Developer options; otherwise Android forgets the pairing. This also keeps every computer and app you authorized earlier authorized while unused. [More about authorization expiry](/setup#authorization-timeout).
 
 Without root, automatic starts need Wi-Fi unless ADB is already configured to use a TCP port. For wireless debugging, Porter waits for a network Android considers unmetered. On Android 11 and 12, Android asks you to allow the Wi-Fi network again after every restart; tap **Allow** when the prompt appears. To restart Porter during the day without Wi-Fi as well, add [Restarts without Wi-Fi](#restarts-without-wi-fi).

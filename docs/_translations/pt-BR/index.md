@@ -21,7 +21,7 @@ Você escolhe quais apps podem usá-lo.
 
 É necessário Android 7.0 ou mais recente. No Android 11 ou mais recente, a depuração por Wi-Fi permite iniciar o Porter sem computador. Dispositivos mais antigos precisam de um computador ou root.
 
-Mais ajuda: [compatibilidade de apps](/compatibility) e [solução de problemas](/troubleshooting).
+Mais ajuda: [exemplos de configuração](/setup-examples), [compatibilidade de apps](/compatibility) e [solução de problemas](/troubleshooting).
 
 ## Já usa o Shizuku?
 {: #already-using-shizuku }

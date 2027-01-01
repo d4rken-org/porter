@@ -21,7 +21,7 @@ Vous choisissez quelles applications peuvent l’utiliser.
 
 Android 7.0 ou version ultérieure est requis. À partir d’Android 11, le débogage sans fil permet de démarrer Porter sans ordinateur. Les appareils plus anciens nécessitent un ordinateur ou un accès root.
 
-Aide complémentaire : [compatibilité des applications](/compatibility) et [dépannage](/troubleshooting).
+Aide complémentaire : [exemples de configuration](/setup-examples), [compatibilité des applications](/compatibility) et [dépannage](/troubleshooting).
 
 ## Vous utilisez déjà Shizuku ?
 {: #already-using-shizuku }

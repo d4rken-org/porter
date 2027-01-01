@@ -21,7 +21,7 @@ Porter 是 [Shizuku](https://github.com/RikkaApps/Shizuku) 的精简分支，持
 
 需要 Android 7.0 或更高版本。在 Android 11 及更高版本上，可通过无线调试启动 Porter，无需电脑。较旧的设备需要电脑或 root。
 
-更多帮助：[应用兼容性](/compatibility)和[故障排除](/troubleshooting)。
+更多帮助：[配置示例](/setup-examples)、[应用兼容性](/compatibility)和[故障排除](/troubleshooting)。
 
 ## 已经在使用 Shizuku？
 {: #already-using-shizuku }
