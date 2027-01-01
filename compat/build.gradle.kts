@@ -18,13 +18,6 @@ android {
         versionCode = rootProject.extra["compatVersionCode"] as Int
         versionName = rootProject.extra["versionName"] as String
     }
-    signingConfigs {
-        create("sign")
-    }
-    buildTypes {
-        debug { signingConfig = signingConfigs.getByName("debug") }
-        release { signingConfig = signingConfigs.getByName("sign") }
-    }
     applicationVariants.configureEach {
         val variant = this
         outputs.configureEach {
