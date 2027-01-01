@@ -21,7 +21,7 @@ Du entscheidest, welche Apps darauf zugreifen dürfen.
 
 Du brauchst Android 7.0 oder neuer. Ab Android 11 kannst du Porter über drahtloses Debugging ohne Computer starten. Ältere Geräte brauchen einen Computer oder Root.
 
-Weitere Hilfe: [App-Kompatibilität](/compatibility) und [Probleme lösen](/troubleshooting).
+Weitere Hilfe: [Einrichtungsbeispiele](/setup-examples), [App-Kompatibilität](/compatibility) und [Probleme lösen](/troubleshooting).
 
 ## Du nutzt bereits Shizuku?
 {: #already-using-shizuku }

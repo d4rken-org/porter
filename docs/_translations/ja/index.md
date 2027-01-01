@@ -21,7 +21,7 @@ Porter は [Shizuku](https://github.com/RikkaApps/Shizuku) をもとにした、
 
 Android 7.0 以降が必要です。Android 11 以降では、ワイヤレスデバッグでパソコンなしに起動できます。それ以前の端末にはパソコンまたは root が必要です。
 
-詳しくは[アプリの互換性](/compatibility)と[トラブルシューティング](/troubleshooting)をご覧ください。
+詳しくは[セットアップ例](/setup-examples)、[アプリの互換性](/compatibility)と[トラブルシューティング](/troubleshooting)をご覧ください。
 
 ## すでに Shizuku をお使いですか？
 {: #already-using-shizuku }

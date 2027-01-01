@@ -21,7 +21,7 @@ Porter هو فرع بسيط ومستمر الصيانة من [Shizuku](https://g
 
 يلزم Android 7.0 أو أحدث. في Android 11 أو أحدث، يمكنك تشغيل Porter دون حاسوب باستخدام تصحيح الأخطاء اللاسلكي. تحتاج الأجهزة الأقدم إلى حاسوب أو روت.
 
-للمزيد: [توافق التطبيقات](/compatibility) و[حل المشكلات](/troubleshooting).
+للمزيد: [أمثلة على الإعداد](/setup-examples) و[توافق التطبيقات](/compatibility) و[حل المشكلات](/troubleshooting).
 
 ## هل تستخدم Shizuku بالفعل؟
 {: #already-using-shizuku }

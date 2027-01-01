@@ -21,7 +21,7 @@ Tú eliges qué apps pueden usarlo.
 
 Se requiere Android 7.0 o posterior. En Android 11 o posterior, la depuración inalámbrica permite iniciar Porter sin un ordenador. Los dispositivos más antiguos necesitan un ordenador o root.
 
-Más ayuda: [compatibilidad de apps](/compatibility) y [solución de problemas](/troubleshooting).
+Más ayuda: [ejemplos de configuración](/setup-examples), [compatibilidad de apps](/compatibility) y [solución de problemas](/troubleshooting).
 
 ## ¿Ya usas Shizuku?
 {: #already-using-shizuku }

@@ -21,7 +21,7 @@ Anda memilih aplikasi yang boleh menggunakannya.
 
 Diperlukan Android 7.0 atau lebih baru. Pada Android 11 atau lebih baru, proses debug nirkabel memungkinkan Porter dijalankan tanpa komputer. Perangkat lama memerlukan komputer atau root.
 
-Bantuan lainnya: [kompatibilitas aplikasi](/compatibility) dan [pemecahan masalah](/troubleshooting).
+Bantuan lainnya: [contoh penyiapan](/setup-examples), [kompatibilitas aplikasi](/compatibility) dan [pemecahan masalah](/troubleshooting).
 
 ## Sudah menggunakan Shizuku?
 {: #already-using-shizuku }

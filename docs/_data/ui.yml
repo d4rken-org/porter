@@ -6,6 +6,7 @@ en:
   language: Page language
   index: Overview
   setup: Install and start
+  setup-examples: Setup examples
   compatibility: App compatibility
   troubleshooting: Troubleshooting
   users: For users
@@ -24,6 +25,7 @@ de:
   language: Seitensprache
   index: Übersicht
   setup: Installieren und starten
+  setup-examples: Einrichtungsbeispiele
   compatibility: App-Kompatibilität
   troubleshooting: Probleme lösen
   users: Für Nutzer
@@ -42,6 +44,7 @@ es:
   language: Idioma de la página
   index: Resumen
   setup: Instalar e iniciar
+  setup-examples: Ejemplos de configuración
   compatibility: Compatibilidad de apps
   troubleshooting: Solución de problemas
   users: Para usuarios
@@ -60,6 +63,7 @@ pt-BR:
   language: Idioma da página
   index: Visão geral
   setup: Instalar e iniciar
+  setup-examples: Exemplos de configuração
   compatibility: Compatibilidade de apps
   troubleshooting: Solução de problemas
   users: Para usuários
@@ -78,6 +82,7 @@ zh-Hans:
   language: 页面语言
   index: 概览
   setup: 安装与启动
+  setup-examples: 配置示例
   compatibility: 应用兼容性
   troubleshooting: 故障排除
   users: 用户指南
@@ -96,6 +101,7 @@ fr:
   language: Langue de la page
   index: Présentation
   setup: Installer et démarrer
+  setup-examples: Exemples de configuration
   compatibility: Compatibilité des applications
   troubleshooting: Dépannage
   users: Pour les utilisateurs
@@ -114,6 +120,7 @@ ru:
   language: Язык страницы
   index: Обзор
   setup: Установка и запуск
+  setup-examples: Примеры настройки
   compatibility: Совместимость приложений
   troubleshooting: Решение проблем
   users: Пользователям
@@ -132,6 +139,7 @@ id:
   language: Bahasa halaman
   index: Ringkasan
   setup: Pasang dan jalankan
+  setup-examples: Contoh penyiapan
   compatibility: Kompatibilitas aplikasi
   troubleshooting: Pemecahan masalah
   users: Untuk pengguna
@@ -150,6 +158,7 @@ ja:
   language: ページの言語
   index: 概要
   setup: インストールと起動
+  setup-examples: セットアップ例
   compatibility: アプリの互換性
   troubleshooting: トラブルシューティング
   users: ユーザー向け
@@ -168,6 +177,7 @@ ar:
   language: لغة الصفحة
   index: نظرة عامة
   setup: التثبيت والتشغيل
+  setup-examples: أمثلة على الإعداد
   compatibility: توافق التطبيقات
   troubleshooting: حل المشكلات
   users: للمستخدمين
