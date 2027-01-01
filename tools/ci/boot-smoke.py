@@ -35,7 +35,7 @@ AUTOMATION_TOKEN = "porter-ci-automation-token"
 AUTOMATION_SECRETS = ('<?xml version="1.0" encoding="utf-8" standalone="yes" ?>'
                       f'<map><string name="auth_token">{AUTOMATION_TOKEN}</string></map>')
 SETTINGS = "com.android.settings"
-SYSTEMUI = "com.android.systemui"
+SYSTEMUI = base.SYSTEMUI
 # Where the system keeps paired keys and the networks wireless debugging is always allowed on.
 ADB_KEYSTORE = "/data/misc/adb/adb_temp_keys.xml"
 SECURE_SETTINGS = "android.permission.WRITE_SECURE_SETTINGS"

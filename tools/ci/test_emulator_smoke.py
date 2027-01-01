@@ -449,6 +449,44 @@ class OpenHomeTest(unittest.TestCase):
         self.runner.open_home()
         self.assertEqual(self.runner.ui.call_count, 4)
 
+    def network_prompt(self, title="Allow wireless debugging on this network?"):
+        return ET.fromstring(f'''<hierarchy><node package="com.android.systemui">
+            <node text="{title}" resource-id="android:id/alertTitle" package="com.android.systemui"
+            enabled="true" bounds="[133,653][947,771]" />
+            <node text="Always allow on this network" resource-id="android:id/alwaysUse"
+            package="com.android.systemui" enabled="true" bounds="[107,1024][971,1108]" />
+            <node text="Cancel" resource-id="android:id/button2" package="com.android.systemui"
+            enabled="true" bounds="[636,1161][810,1303]" />
+            <node text="Allow" resource-id="android:id/button1" package="com.android.systemui"
+            enabled="true" bounds="[810,1161][978,1303]" /></node></hierarchy>''')
+
+    def test_the_wireless_debugging_network_prompt_over_home_is_allowed_once(self):
+        # Cancel would turn wireless debugging off and "Always allow" would trust the network for
+        # later cases; Allow alone leaves the device as the case set it up.
+        self.runner.ui = Mock(side_effect=[self.network_prompt(), self.home()])
+        with contextlib.redirect_stdout(io.StringIO()) as printed:
+            self.runner.open_home()
+        self.assertEqual(self.runner.shell.call_args_list, [self.START, call("input", "tap", 894, 1232)])
+        self.runner.tap.assert_not_called()
+        self.assertIn("wireless debugging", printed.getvalue())
+
+    def test_another_systemui_dialog_over_home_is_left_alone(self):
+        # Same layout, but a host asking for USB access is nothing this wait should answer.
+        self.runner.ui = Mock(side_effect=[self.network_prompt("Allow USB debugging?"), self.home()])
+        self.runner.open_home()
+        self.assertEqual(self.runner.shell.call_args_list, [self.START])
+
+    def test_the_phrase_alone_is_not_the_prompt(self):
+        # A notification in the shade can carry the words next to an unrelated Allow action.
+        shade = ET.fromstring('''<hierarchy><node package="com.android.systemui">
+            <node text="Allow wireless debugging on this network?" resource-id="android:id/text"
+            package="com.android.systemui" enabled="true" bounds="[0,100][1080,160]" />
+            <node text="Allow" resource-id="android:id/action0" package="com.android.systemui"
+            enabled="true" bounds="[0,200][200,260]" /></node></hierarchy>''')
+        self.runner.ui = Mock(side_effect=[shade, self.home()])
+        self.runner.open_home()
+        self.assertEqual(self.runner.shell.call_args_list, [self.START])
+
     def test_no_ui_dump_runs_until_onboarding_has_been_destroyed(self):
         events = []
         self.dumps = [self.activities(self.ONBOARDING, self.MAIN, resumed=self.ONBOARDING),
