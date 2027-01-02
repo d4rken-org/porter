@@ -124,6 +124,12 @@ PROMPT_ANSWER_GUARD = 1
 FRAMEWORK_ERROR_BUTTON = "Close app"
 FRAMEWORK_ERROR_TEXT = re.compile(r"(keeps stopping|kept stopping|has stopped)")
 FRAMEWORK_ERROR_DISMISSALS = 2
+# SystemUI asks "Allow wireless debugging on this network?" when Wi-Fi joins a network it does not
+# trust while wireless debugging is on, and the dialog covers the window Home was started into.
+# Allow, with "Always allow" left unticked, answers it for this connection only. Cancel is not
+# neutral: it turns wireless debugging off (AOSP AdbDebuggingManager, MSG_ADBWIFI_DENY).
+WIFI_DEBUGGING_PROMPT = re.compile(r"wireless debugging on this network")
+SYSTEMUI = "com.android.systemui"
 # Which app a crash dialog is about, which the dialog itself says only as a label. The crash buffer
 # names the package, and the newest entry in it is the crash whose dialog is in front.
 CRASHED_PROCESS = re.compile(r"\bProcess: (\S+?),", re.MULTILINE)
@@ -1176,7 +1182,11 @@ class Smoke:
 
         def manager_screen():
             nodes = self.settled_screen()
-            return nodes if any(node.get("package") == MANAGER for node in nodes) else None
+            if any(node.get("package") == MANAGER for node in nodes):
+                return nodes
+            # Only here: cases that drive wireless debugging wait for this prompt themselves.
+            self.allow_wifi_debugging_prompt(nodes)
+            return None
 
         def page(nodes):
             return next((title for title in ONBOARDING_TITLES if self.find(nodes, title) is not None), None)
@@ -1206,6 +1216,21 @@ class Smoke:
         self.until("Home resumed and onboarding destroyed", self.onboarding_gone)
         self.until("onboarding completed and Home in front",
                    lambda: (n := manager_screen()) and page(n) is None and self.find(n, "Get started") is None)
+
+    def allow_wifi_debugging_prompt(self, nodes):
+        """Taps Allow when the nodes are SystemUI's wireless-debugging network prompt."""
+        def node(resource_id):
+            return next((n for n in nodes if n.get("package") == SYSTEMUI
+                         and n.get("resource-id") == resource_id), None)
+        title, allow = node("android:id/alertTitle"), node("android:id/button1")
+        if title is None or allow is None or not WIFI_DEBUGGING_PROMPT.search(title.get("text", "")):
+            return
+        bounds = list(map(int, re.findall(r"\d+", allow.get("bounds", ""))))
+        if len(bounds) != 4 or allow.get("enabled") != "true":
+            return
+        print("NOTE allowing wireless debugging on this network for the connection", flush=True)
+        left, top, right, bottom = bounds
+        self.shell("input", "tap", (left + right) // 2, (top + bottom) // 2)
 
     def onboarding_gone(self):
         activities = self.shell("dumpsys", "activity", "activities", check=False)
