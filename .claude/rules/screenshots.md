@@ -66,9 +66,10 @@ annotation rewrite and restore across more than one batch, region-coded resource
 Exactly 16:9. Play rejects a screenshot whose long side exceeds twice its short side, and only 9:16
 portrait / 16:9 landscape are eligible for the promotional surfaces.
 
-The dpi picks the density bucket as well as the dp size. The three mascot PNGs exist **only** under
-`drawable-xxxhdpi`, which 560 dpi selects; a lower-dpi spec would leave the home top bar without its
-icon unless another density is added first.
+The dpi picks the density bucket as well as the dp size.
+
+`PorterPreviewWrapper` pins the mascot to no occasion, so a render on a seasonal date still shows the
+cap and key.
 
 `DS_PHONE` lives in `ScreenshotContent.kt`, not in `PlayStoreLocales.kt`: the generator rewrites the
 annotation file wholesale on every batch, so a constant declared there would not survive.

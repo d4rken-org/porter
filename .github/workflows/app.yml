@@ -68,6 +68,10 @@ jobs:
           bats tools/release/bump.bats
       - name: Unit tests
         run: ./gradlew :buildSrc:test :manager:testFossDebugUnitTest :manager:testGplayDebugUnitTest :server:testDebugUnitTest
+      - name: Release-only unit tests
+        run: |
+          ./gradlew :compat:validateSigningDebug
+          ./gradlew :manager:testFossReleaseUnitTest --tests 'eu.darken.porter.manager.ui.mascot.OccasionDebugOverrideTest' -Pporter.developmentSigning=true
       - name: Upload unit test reports
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f #v6.0.0

@@ -1,7 +1,5 @@
 package eu.darken.porter.manager.ui
 
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -18,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -33,7 +30,7 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PorterScaffold(title: String, onBack: (() -> Unit)? = null, subtitle: String? = null,
-                   @DrawableRes titleIcon: Int? = null,
+                   titleIcon: (@Composable () -> Unit)? = null,
                    titleBadge: String? = null,
                    snackbarHost: @Composable () -> Unit = {},
                    actions: @Composable RowScope.() -> Unit = {}, content: @Composable (PaddingValues) -> Unit) {
@@ -43,7 +40,7 @@ fun PorterScaffold(title: String, onBack: (() -> Unit)? = null, subtitle: String
         topBar = {
             TopAppBar(title = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    titleIcon?.let { Image(painterResource(it), contentDescription = null, modifier = Modifier.size(44.dp)) }
+                    titleIcon?.let { Box(Modifier.size(44.dp)) { it() } }
                     Column(Modifier.weight(1f)) {
                         if (titleBadge == null) Text(title) else {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

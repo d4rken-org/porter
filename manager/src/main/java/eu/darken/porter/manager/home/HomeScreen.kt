@@ -24,6 +24,7 @@ import eu.darken.porter.manager.compatibility.CompatibilityRepository
 import eu.darken.porter.manager.management.AppsViewModel
 import eu.darken.porter.manager.ui.HtmlText
 import eu.darken.porter.manager.ui.PorterScaffold
+import eu.darken.porter.manager.ui.mascot.PorterMascot
 
 internal data class HomeUiState(
     val statusUi: ServiceStatusUi,
@@ -67,7 +68,7 @@ internal fun HomeScreenContent(state: HomeUiState, actions: HomeActions, modifie
     val countsAvailable = running && !apps.loading && apps.error == null
     val discoveryAvailable = countsAvailable && !apps.legacy && apps.failedUsers.isEmpty()
     PorterScaffold(stringResource(R.string.app_name), subtitle = stringResource(R.string.porter_home_subtitle),
-        titleIcon = homeTitleIcon(running, state.statusUi.restricted), titleBadge = state.buildBadge,
+        titleIcon = { PorterMascot(homeMascotMood(running, state.statusUi.restricted)) }, titleBadge = state.buildBadge,
         snackbarHost = { SnackbarHost(snackbarHostState) }, actions = {
             IconButton(onClick = actions.onOpenSettings) {
                 Icon(Icons.TwoTone.Settings, stringResource(R.string.settings_title))

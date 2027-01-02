@@ -9,6 +9,8 @@ import eu.darken.porter.manager.R
 import eu.darken.porter.manager.compatibility.CompatibilityRepository
 import eu.darken.porter.manager.management.AppsViewModel
 import eu.darken.porter.manager.ui.PorterTheme
+import eu.darken.porter.manager.ui.mascot.MascotMoodKey
+import eu.darken.porter.manager.ui.mascot.Mood
 import eu.darken.porter.manager.updater.Asset
 import eu.darken.porter.manager.updater.AvailableUpdate
 import eu.darken.porter.manager.updater.Release
@@ -261,5 +263,23 @@ class HomeScreenContentTest : ComposeTest() {
         composeTestRule.onNodeWithText(string(R.string.porter_background_operation)).performClick()
         assertEquals(1, startup)
         assertEquals(0, settings)
+    }
+
+    private fun assertMascotMood(mood: Mood) =
+        composeTestRule.onNode(SemanticsMatcher.expectValue(MascotMoodKey, mood)).assertExists()
+
+    @Test fun aStoppedServiceShowsTheNeutralMascot() {
+        render(state(running = false))
+        assertMascotMood(Mood.NEUTRAL)
+    }
+
+    @Test fun aRunningServiceMakesTheMascotHappy() {
+        render(state(running = true))
+        assertMascotMood(Mood.HAPPY)
+    }
+
+    @Test fun restrictedPermissionsMakeTheMascotUnhappy() {
+        render(state(running = true).let { it.copy(statusUi = it.statusUi.copy(restricted = true)) })
+        assertMascotMood(Mood.UNHAPPY)
     }
 }
