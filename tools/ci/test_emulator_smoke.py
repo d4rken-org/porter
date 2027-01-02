@@ -18,6 +18,8 @@ spec.loader.exec_module(smoke)
 # One entry of the crash buffer, which is where the package behind a crash dialog is named.
 CRASH = "E AndroidRuntime: FATAL EXCEPTION: main\nE AndroidRuntime: Process: %s, PID: 4242\n"
 
+SETTINGS = "com.android.settings"
+
 OFFLINE = b"adb: device offline\n"
 NOT_FOUND = b"adb: device 'emulator-5554' not found\n"
 
@@ -271,6 +273,148 @@ class ScrollToActionTest(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "Timed out"):
             self.runner.tap("Install automatically")
         self.runner.shell.assert_not_called()
+
+
+def developer_options(title):
+    """Settings' Developer options as an API 36 dump lays it out, the navigation bar below 1857: an
+    outer list that also scrolls the app bar away, and the list of rows inside it."""
+    return ET.fromstring(f'''<hierarchy><node package="com.android.settings" bounds="[0,0][1080,1920]">
+        <node package="com.android.settings" scrollable="true" bounds="[0,63][1080,1857]">
+        <node package="com.android.settings" scrollable="true" bounds="[0,491][1080,1857]">
+        <node package="com.android.settings" clickable="true" bounds="[0,1616][1080,1857]">
+        <node text="Wireless debugging" package="com.android.settings" enabled="true"
+        bounds="{title}" /></node></node></node></node></hierarchy>''')
+
+
+# The swipes that move the rows' list [0,491][1080,1857] a third of its height from its middle.
+ROWS_UP = call("input", "swipe", 540, 1401, 540, 947, smoke.INTO_VIEW_SWIPE_MS)
+ROWS_DOWN = call("input", "swipe", 540, 947, 540, 1401, smoke.INTO_VIEW_SWIPE_MS)
+# Run 53259197225: the row's title as the dump read it, with only its padding left above the bar.
+CUT_OFF_TITLE = "[63,1864][526,1857]"
+# Whole, and flush with the list's end.
+FLUSH_TITLE = "[63,1786][526,1857]"
+RAISED_TITLE = "[63,1200][526,1271]"
+
+
+def wireless_debugging_page():
+    """Where a tap on the row leads."""
+    return ET.fromstring('''<hierarchy><node package="com.android.settings">
+        <node text="Use wireless debugging" package="com.android.settings" enabled="true"
+        bounds="[116,315][785,386]" /></node></hierarchy>''')
+
+
+class IntoViewTest(unittest.TestCase):
+    """A row its list shows only part of is tapped at the centre of what is left, which can be the
+    navigation bar."""
+
+    def setUp(self):
+        self.runner = smoke.Smoke.__new__(smoke.Smoke)
+        self.runner.shell = Mock()
+        self.page = wireless_debugging_page()
+        stdout = contextlib.redirect_stdout(io.StringIO())
+        stdout.__enter__()
+        self.addCleanup(stdout.__exit__, None, None, None)
+
+    def swipe(self, title):
+        root = developer_options(title)
+        node = next(n for n in root.iter("node") if n.get("text"))
+        return smoke.into_view(root, node)
+
+    def test_a_title_cut_off_at_the_bottom_moves_the_rows_up(self):
+        self.assertEqual(self.swipe(CUT_OFF_TITLE), ROWS_UP.args[2:6])
+        self.assertEqual(self.swipe("[63,1822][526,1857]"), ROWS_UP.args[2:6])
+
+    def test_a_title_cut_off_at_the_top_moves_the_rows_down(self):
+        # Well inside the outer list: the rows' own list is the one that hides it.
+        self.assertEqual(self.swipe("[63,491][526,530]"), ROWS_DOWN.args[2:6])
+
+    def test_a_title_clear_of_both_edges_stays_where_it_is(self):
+        self.assertIsNone(self.swipe("[63,1658][423,1729]"))
+
+    def test_a_title_taller_than_the_list_stays_where_it_is(self):
+        self.assertIsNone(self.swipe("[63,491][526,1857]"))
+
+    def test_a_button_nothing_scrolls_stays_where_it_is(self):
+        self.assertIsNone(smoke.into_view(self.page, next(n for n in self.page.iter("node") if n.get("text"))))
+
+    @patch.object(smoke.time, "sleep")
+    def test_a_scrolling_tap_brings_a_cut_off_row_in_before_tapping_it(self, sleep):
+        self.runner.ui = Mock(side_effect=[developer_options(CUT_OFF_TITLE),
+                                           developer_options(RAISED_TITLE), self.page])
+        self.runner.tap("Wireless debugging", SETTINGS, scroll=True)
+        self.assertEqual(self.runner.shell.call_args_list, [ROWS_UP, call("input", "tap", 294, 1235)])
+
+    @patch.object(smoke.time, "sleep")
+    def test_a_row_the_swipe_did_not_move_is_the_end_of_the_list_and_tapped_there(self, sleep):
+        self.runner.ui = Mock(side_effect=[developer_options(FLUSH_TITLE), developer_options(FLUSH_TITLE),
+                                           self.page])
+        self.runner.tap("Wireless debugging", SETTINGS, scroll=True)
+        self.assertEqual(self.runner.shell.call_args_list, [ROWS_UP, call("input", "tap", 294, 1821)])
+
+    @patch.object(smoke.time, "sleep")
+    def test_a_look_that_missed_the_row_in_between_says_nothing_about_the_swipe(self, sleep):
+        self.runner.ui = Mock(side_effect=[developer_options(FLUSH_TITLE), self.page,
+                                           developer_options(FLUSH_TITLE), developer_options(RAISED_TITLE),
+                                           self.page])
+        self.runner.tap("Wireless debugging", SETTINGS, scroll=True)
+        self.assertEqual(self.runner.shell.call_args_list,
+                         [ROWS_UP, ROWS_UP, call("input", "tap", 294, 1235)])
+
+    @patch.object(smoke.time, "sleep")
+    def test_a_row_read_upside_down_is_swiped_again_rather_than_tapped(self, sleep):
+        self.runner.ui = Mock(side_effect=[developer_options(CUT_OFF_TITLE), developer_options(CUT_OFF_TITLE),
+                                           developer_options(RAISED_TITLE), self.page])
+        self.runner.tap("Wireless debugging", SETTINGS, scroll=True)
+        self.assertEqual(self.runner.shell.call_args_list,
+                         [ROWS_UP, ROWS_UP, call("input", "tap", 294, 1235)])
+
+    def test_a_tap_that_may_not_scroll_taps_a_cut_off_row_where_it_is(self):
+        self.runner.ui = Mock(side_effect=[developer_options(CUT_OFF_TITLE), self.page])
+        self.runner.tap("Wireless debugging", SETTINGS)
+        self.assertEqual(self.runner.shell.call_args_list, [call("input", "tap", 294, 1860)])
+
+    def test_a_lookup_that_does_not_tap_still_finds_a_cut_off_row(self):
+        self.runner.ui = Mock(return_value=developer_options(CUT_OFF_TITLE))
+        self.assertEqual(self.runner.locate("Wireless debugging", SETTINGS, scroll=True),
+                         [63, 1864, 526, 1857])
+        self.runner.shell.assert_not_called()
+
+
+class IntoViewRetryTest(unittest.TestCase):
+    """A retry that finds the row cut off brings it back in rather than taking it for gone."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.runner = smoke.Smoke(argparse.Namespace(serial="emulator-5554", output=Path(directory.name)))
+        self.runner.shell = Mock()
+        for patcher in (patch.object(smoke, "TAP_SETTLE", 0), patch.object(smoke.time, "sleep"),
+                        patch.object(smoke.subprocess, "run", return_value=completed(0)),
+                        contextlib.redirect_stdout(io.StringIO())):
+            patcher.__enter__()
+            self.addCleanup(patcher.__exit__, None, None, None)
+
+        self.whole = developer_options("[63,1658][526,1729]")
+        self.first_tap = call("input", "tap", 294, 1693)
+
+    def test_a_row_cut_off_after_an_unanswered_tap_is_scrolled_in_and_tapped_again(self):
+        self.runner.ui = Mock(side_effect=[self.whole, self.whole, developer_options(CUT_OFF_TITLE),
+                                           developer_options(RAISED_TITLE), wireless_debugging_page()])
+        self.runner.tap("Wireless debugging", SETTINGS, scroll=True)
+        self.assertEqual(self.runner.shell.call_args_list,
+                         [self.first_tap, ROWS_UP, call("input", "tap", 294, 1235)])
+
+    def test_a_tap_answered_late_while_the_row_is_scrolled_in_is_not_repeated(self):
+        # The page leaves the button out, which is the first tap having landed after all.
+        self.runner.ui = Mock(side_effect=[self.whole, self.whole, developer_options(CUT_OFF_TITLE),
+                                           wireless_debugging_page()])
+        self.runner.tap("Wireless debugging", SETTINGS, scroll=True)
+        self.assertEqual(self.runner.shell.call_args_list, [self.first_tap, ROWS_UP])
+
+    def test_a_tap_answered_late_before_the_retry_looks_is_not_repeated(self):
+        self.runner.ui = Mock(side_effect=[self.whole, self.whole, wireless_debugging_page()])
+        self.runner.tap("Wireless debugging", SETTINGS, scroll=True)
+        self.assertEqual(self.runner.shell.call_args_list, [self.first_tap])
 
 
 class ContentDescriptionTapTest(unittest.TestCase):
