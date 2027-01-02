@@ -103,6 +103,8 @@ UI_STABLE_POLLS = 2
 # injected gesture outright, and a dropped one is indistinguishable from a tap nobody acted on.
 TAP_SETTLE = 3
 TAP_ATTEMPTS = 3
+# Slow, so the list flings only a little past where the finger lifts.
+INTO_VIEW_SWIPE_MS = 800
 # What is asked of the device when a tap goes unanswered, and how long all of it may take.
 # SurfaceFlinger comes last, being the largest; it says whether a window the window manager counts
 # as shown ever became a visible layer, which is where the input dispatcher's windows come from.
@@ -284,6 +286,44 @@ class PushTracker:
             if lines[:len(kept)] == kept:
                 return lines[len(kept):]
         return lines
+
+
+def node_bounds(node):
+    """A dump node's [left, top, right, bottom], or None when it has none."""
+    bounds = list(map(int, re.findall(r"\d+", node.get("bounds", ""))))
+    return bounds if len(bounds) == 4 else None
+
+
+def into_view(root, node):
+    """The swipe that shows all of [node] inside the nearest list scrolling it, as (x1, y1, x2, y2),
+    or None when the list already does or nothing scrolls it.
+
+    A node cut off by its list reads as touching the edge, or upside down once only its padding is
+    left, so whole means clear of both edges. Settings' Developer options on API 36, where the
+    navigation bar starts at 1857:
+
+        list   bounds="[0,491][1080,1857]"
+        title  bounds="[63,1864][526,1857]"
+
+    Moves a third of the list from its middle, toward the cut-off side.
+    """
+    parents = {child: parent for parent in root.iter() for child in parent}
+    container = parents.get(node)
+    while container is not None and not (container.get("scrollable") == "true"
+                                         and node_bounds(container) is not None):
+        container = parents.get(container)
+    if container is None:
+        return None
+    left, top, right, bottom = node_bounds(container)
+    _, node_top, _, node_bottom = node_bounds(node)
+    x, middle, half = (left + right) // 2, (top + bottom) // 2, (bottom - top) // 6
+    below, above = node_bottom >= bottom, node_top <= top
+    # Cut at both edges, it is taller than the list and no position shows all of it.
+    if below and not above:
+        return x, middle + half, x, middle - half
+    if above and not below:
+        return x, middle - half, x, middle + half
+    return None
 
 
 def apksigner():
@@ -555,9 +595,9 @@ class Smoke:
             return nodes
         return []
 
-    def find(self, nodes, text=None, package=MANAGER, prefix=False, occurrence=0, desc=None):
-        """The button's bounds among nodes already read, or None while it is not there."""
-        found = []
+    def find_node(self, nodes, text=None, package=MANAGER, prefix=False, occurrence=0, desc=None):
+        """The button's node among nodes already read, or None while it is not there."""
+        found = 0
         for node in nodes:
             if desc is not None:
                 matches = node.get("content-desc", "") == desc
@@ -565,12 +605,16 @@ class Smoke:
                 label = node.get("text", "")
                 matches = label.startswith(text) if prefix else label == text
             if node.get("package") == package and matches and node.get("enabled") == "true":
-                bounds = list(map(int, re.findall(r"\d+", node.get("bounds", ""))))
-                if len(bounds) == 4:
-                    found.append(bounds)
-                    if len(found) > occurrence:
-                        return found[occurrence]
+                if node_bounds(node) is not None:
+                    if found == occurrence:
+                        return node
+                    found += 1
         return None
+
+    def find(self, nodes, text=None, package=MANAGER, prefix=False, occurrence=0, desc=None):
+        """The button's bounds among nodes already read, or None while it is not there."""
+        node = self.find_node(nodes, text, package, prefix, occurrence, desc)
+        return None if node is None else node_bounds(node)
 
     def absent(self, text, package=MANAGER, timeout=USER_SWITCH_TIMEOUT):
         """Whether a button stays missing across consecutive settled reads.
@@ -601,15 +645,33 @@ class Smoke:
         return True
 
     def locate(self, text=None, package=MANAGER, prefix=False, scroll=False, occurrence=0, desc=None,
-               budget=UI_DUMP_TIMEOUT):
-        """One look at the current window: the button's bounds, or None while it is not there."""
+               budget=UI_DUMP_TIMEOUT, whole=False):
+        """One look at the current window: the button's bounds, or None while it is not there.
+
+        With [whole], a button its list shows only part of counts as not there yet, and the list is
+        moved to show all of it, because a tap at the centre of what is left can miss the button.
+        """
         root = self.ui(budget)
         # Kept so that whoever acts on these bounds can tell the screen it acted on from the one
         # it is looking at afterwards.
         self.last_screen = ET.tostring(root)
-        bounds = self.find(root.iter("node"), text, package, prefix, occurrence, desc)
-        if bounds is not None:
-            return bounds
+        node = self.find_node(root.iter("node"), text, package, prefix, occurrence, desc)
+        # Only ever the look just before this one.
+        swiped_from, self.swiped_from = getattr(self, "swiped_from", None), None
+        if node is not None:
+            bounds = node_bounds(node)
+            seen = (text, package, prefix, occurrence, desc, bounds)
+            swipe = into_view(root, node) if whole else None
+            # Read at the same place after the swipe: the list was at its end, and a button flush
+            # with that end is all of it. One read upside down is never all of it.
+            if swipe is not None and bounds[1] < bounds[3] and swiped_from == seen:
+                swipe = None
+            if swipe is None:
+                return bounds
+            print(f"NOTE scrolling {text or desc!r} into view; its list cut it off at {bounds}", flush=True)
+            self.shell("input", "swipe", *swipe, INTO_VIEW_SWIPE_MS)
+            self.swiped_from = seen
+            return None
         if scroll:
             container = next((n for n in root.iter("node") if n.get("package") == package
                               and n.get("scrollable") == "true"), None)
@@ -700,7 +762,16 @@ class Smoke:
         ordinal = f" #{occurrence}" if occurrence else ""
         description = f"button {wanted}{ordinal} in {package}"
         def find():
-            return self.locate(text, package, prefix, scroll, occurrence, desc)
+            return self.locate(text, package, prefix, scroll, occurrence, desc, whole=scroll)
+
+        def refind():
+            """The button's bounds, "gone" once a look misses it, or None while it is only cut off
+            and the look has moved its list."""
+            bounds = find()
+            if bounds is not None:
+                return bounds
+            seen = self.find(ET.fromstring(self.last_screen).iter("node"), text, package, prefix, occurrence, desc)
+            return "gone" if seen is None else None
 
         rebuilt, reacquire = False, True
         for attempt in range(TAP_ATTEMPTS):
@@ -713,10 +784,10 @@ class Smoke:
                     time.sleep(PROMPT_ANSWER_GUARD)
                     bounds = self.until(description, find)
             else:
-                bounds = find()
-                # Gone between the failed tap and this look: it was acted on after all, and
-                # tapping where it used to be would hit whatever took its place.
-                if bounds is None:
+                bounds = self.until(description, refind)
+                # Gone between the failed tap and a look: it was acted on after all, and tapping
+                # where it used to be would hit whatever took its place.
+                if bounds == "gone":
                     return
             before = self.last_screen
             # Once: the screenshot records what was tapped, and a retry taps the same screen.
